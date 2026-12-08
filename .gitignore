@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+dist/
+*.tsbuildinfo
+test-results/
+playwright-report/
+.env
+.superpowers/
+__screenshots__/
+.turbo/
+docs/superpowers/

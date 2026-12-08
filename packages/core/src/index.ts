@@ -14,5 +14,14 @@ export { type SpringOptions, spring, springPhysics } from './generators/spring.t
 export { type SpringParams, springPresets } from './generators/spring-presets.ts';
 export { type TweenOptions, tween } from './generators/tween.ts';
 export type { Generator, GeneratorState, Peak } from './generators/types.ts';
+export { defineTarget, resolveTarget } from './targets/registry.ts';
+export type { Keyframe, Target } from './targets/types.ts';
+export { isColor, mixColor } from './utils/color.ts';
 export { clamp, mix, progress } from './utils/math.ts';
+export {
+  assertCompatible,
+  formatValue,
+  type ParsedValue,
+  parseValue,
+} from './utils/parse-value.ts';
 export { type MotionValue, type MotionValueEvent, motionValue } from './value/motion-value.ts';

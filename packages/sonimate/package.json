@@ -45,6 +45,10 @@
       "types": "./dist/icons.d.ts",
       "default": "./dist/icons.js"
     },
+    "./effects": {
+      "types": "./dist/effects.d.ts",
+      "default": "./dist/effects.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

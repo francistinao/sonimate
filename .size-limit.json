@@ -66,5 +66,12 @@
     "ignore": ["vue", "sonimate"],
     "limit": "2 KB",
     "brotli": true
+  },
+  {
+    "name": "sonimate/effects",
+    "path": "packages/sonimate/dist/effects.js",
+    "ignore": ["@sonimate/core", "@sonimate/audio"],
+    "limit": "4 KB",
+    "brotli": true
   }
 ]

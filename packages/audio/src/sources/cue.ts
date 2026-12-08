@@ -2,6 +2,7 @@ import { materials as defaultMaterials, type Material, type MaterialName } from 
 import { normalize } from './normalize.ts';
 import { seededRandom } from './random.ts';
 import { renderStrike } from './render-strike.ts';
+import { renderSweep } from './render-sweep.ts';
 import { seedOf } from './seed.ts';
 
 export interface Strike {
@@ -11,7 +12,22 @@ export interface Strike {
   gain?: number;
 }
 
-export type Cue = readonly Strike[];
+export interface Sweep {
+  kind: 'sweep';
+  atSeconds: number;
+  durationSeconds: number;
+  fromHz: number;
+  toHz: number;
+  q: number;
+  peakAt: number;
+  gain?: number;
+}
+
+export type CueEvent = Strike | Sweep;
+
+export type Cue = readonly CueEvent[];
+
+export const isSweep = (event: CueEvent): event is Sweep => 'kind' in event;
 
 export interface CueRenderOptions {
   id: string;
@@ -32,12 +48,16 @@ export function renderCue(cue: Cue, options: CueRenderOptions): Float32Array<Arr
   const { sampleRate } = options;
   const table = options.materials ?? defaultMaterials;
   const random = seededRandom(seedOf(`${options.id}#${options.variant}`));
-  const rendered = cue.map((strike) => {
-    const pitch = (strike.pitch ?? 1) * (1 + detune * random());
-    const gain = mixHeadroom * (strike.gain ?? 1) * 10 ** ((levelSpreadDb * random()) / 20);
+  const rendered = cue.map((event) => {
+    const pitch = (isSweep(event) ? 1 : (event.pitch ?? 1)) * (1 + detune * random());
+    const level = isSweep(event) ? 1 : (event.gain ?? 1);
+    const gain = mixHeadroom * level * 10 ** ((levelSpreadDb * random()) / 20);
     const seed = Math.floor((random() + 1) * 2 ** 31);
-    const offset = Math.round(strike.atSeconds * sampleRate);
-    const samples = renderStrike(table[strike.material], { pitch, gain, seed, sampleRate });
+    const offset = Math.round(event.atSeconds * sampleRate);
+    const render = { pitch, gain, seed, sampleRate };
+    const samples = isSweep(event)
+      ? renderSweep(event, render)
+      : renderStrike(table[event.material], render);
     return { offset, samples };
   });
   const length = rendered.reduce(

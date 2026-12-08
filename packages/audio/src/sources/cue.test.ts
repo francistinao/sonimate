@@ -89,4 +89,24 @@ describe('cues', () => {
     });
     expect(peak(half) / peak(full)).toBeCloseTo(0.5, 2);
   });
+
+  it('mixes a sweep and a strike', () => {
+    const strike: Cue = [{ material: 'wood', atSeconds: 0 }];
+    const mixed: Cue = [
+      ...strike,
+      {
+        kind: 'sweep',
+        atSeconds: 0.05,
+        durationSeconds: 0.2,
+        fromHz: 500,
+        toHz: 1500,
+        q: 1.5,
+        peakAt: 0.4,
+      },
+    ];
+    const options = { id: 'mix', variant: 0, sampleRate };
+    const samples = renderCue(mixed, options);
+    expect(samples.length).toBeGreaterThanOrEqual(Math.round(0.25 * sampleRate));
+    expect(samples).not.toEqual(renderCue(strike, options));
+  });
 });

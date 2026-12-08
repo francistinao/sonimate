@@ -121,3 +121,20 @@ h2 {
   color: #248a3d;
   font-weight: 600;
 }
+
+.slider {
+  position: relative;
+  width: 280px;
+  height: 40px;
+  border-radius: 20px;
+  background: #e5e5ea;
+}
+
+.slider-knob {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #0071e3;
+  touch-action: none;
+  cursor: grab;
+}

@@ -2,6 +2,7 @@ import { CardList } from './components/card-list.tsx';
 import { EmailForm } from './components/email-form.tsx';
 import { PressButton } from './components/press-button.tsx';
 import { Sheet } from './components/sheet.tsx';
+import { SnapSlider } from './components/snap-slider.tsx';
 import { Toast } from './components/toast.tsx';
 import { ToggleSwitch } from './components/toggle-switch.tsx';
 import { SoundControls } from './sound-controls.tsx';
@@ -20,6 +21,10 @@ export function App() {
       <section>
         <h2>Toggle</h2>
         <ToggleSwitch label="Notifications" />
+      </section>
+      <section>
+        <h2>Drag</h2>
+        <SnapSlider />
       </section>
       <section>
         <h2>Sheet</h2>

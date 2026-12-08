@@ -11,6 +11,8 @@ import {
   parseValue,
 } from '../utils/parse-value.ts';
 import { frameDriver } from './drivers/frame.ts';
+import { selectDriver } from './drivers/select-driver.ts';
+import { type WaapiDriver, waapiDriver } from './drivers/waapi.ts';
 import { createGenerator } from './transition.ts';
 import type { AnimationControls, AnimationOptions } from './types.ts';
 
@@ -150,9 +152,15 @@ export function animate(
       null,
     );
 
+  const useWaapi = selectDriver(resolved, [...channels.keys()], options) === 'waapi';
+  let compositor: WaapiDriver | null = null;
   let pending: Record<string, string | number> | null = null;
-  const finish = (reason: 'settle' | 'interrupt') => {
+  const finish = (reason: 'settle' | 'interrupt', commit = true) => {
     if (done) return;
+    if (compositor) {
+      if (commit && channels.size > 0) resolved.write(valuesAt(secondsAt(loop.now())));
+      compositor.cancel();
+    }
     done = true;
     driver.stop();
     for (const key of channels.keys()) {
@@ -166,7 +174,7 @@ export function animate(
   const running: Running = {
     sample(key) {
       const channel = channels.get(key);
-      if (!channel || !channel.numeric || done) return null;
+      if (!channel?.numeric || done) return null;
       const seconds = secondsAt(loop.now());
       const states = channel.generators.map((generator) => generator.next(seconds));
       return {
@@ -175,8 +183,9 @@ export function animate(
       };
     },
     release(key) {
+      if (compositor && !done) resolved.write(valuesAt(secondsAt(loop.now())));
       channels.delete(key);
-      if (channels.size === 0) finish('interrupt');
+      if (channels.size === 0) finish('interrupt', false);
     },
   };
   for (const key of channels.keys()) owned.set(key, running);
@@ -200,16 +209,20 @@ export function animate(
         resolved.write(pending);
         options.onUpdate?.(pending);
         pending = null;
-        finish('settle');
+        finish('settle', false);
       }
     },
     () => {
-      if (!pending) return;
+      if (!pending || compositor) return;
       resolved.write(pending);
       options.onUpdate?.(pending);
       pending = null;
     },
   );
+
+  if (useWaapi && resolved.element) {
+    compositor = waapiDriver(resolved.element, [...channels.values()], delayMs);
+  }
 
   motionEvents().emit('start', {
     id,
@@ -231,11 +244,13 @@ export function animate(
       if (!paused) return;
       lastTickMs = loop.now();
       paused = false;
+      compositor?.play();
     },
     pause() {
       elapsedMs = elapsedAt(loop.now());
       lastTickMs = loop.now();
       paused = true;
+      compositor?.pause();
     },
     stop() {
       finish('interrupt');
@@ -244,7 +259,7 @@ export function animate(
       const start: Record<string, string | number> = {};
       for (const channel of channels.values()) start[channel.key] = channel.startValue;
       resolved.write(start);
-      finish('interrupt');
+      finish('interrupt', false);
     },
     get timeMs() {
       return Math.max(0, elapsedAt(loop.now()));
@@ -252,6 +267,7 @@ export function animate(
     set timeMs(value: number) {
       elapsedMs = value;
       lastTickMs = loop.now();
+      compositor?.setTimeMs(value);
     },
     get speed() {
       return speed;
@@ -260,6 +276,7 @@ export function animate(
       elapsedMs = elapsedAt(loop.now());
       lastTickMs = loop.now();
       speed = value;
+      compositor?.setSpeed(value);
     },
   };
 }

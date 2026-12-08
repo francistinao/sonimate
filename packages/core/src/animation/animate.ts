@@ -10,11 +10,12 @@ import {
   type ParsedValue,
   parseValue,
 } from '../utils/parse-value.ts';
+import { prefersReducedMotion } from '../utils/reduced-motion.ts';
 import { frameDriver } from './drivers/frame.ts';
 import { selectDriver } from './drivers/select-driver.ts';
 import { type WaapiDriver, waapiDriver } from './drivers/waapi.ts';
 import { createGenerator } from './transition.ts';
-import type { AnimationControls, AnimationOptions } from './types.ts';
+import type { AnimationControls, AnimationOptions, Transition } from './types.ts';
 
 interface Channel {
   key: string;
@@ -58,7 +59,7 @@ function buildChannel(
   carried: Sample | null,
   options: AnimationOptions,
 ): Channel {
-  const transition = options.transition ?? 'smooth';
+  const transition = reducedTransition(key, options) ?? options.transition ?? 'smooth';
   const list = frames.length === 1 ? [current, ...frames] : [...frames];
   const last = list[list.length - 1] ?? current;
 
@@ -84,17 +85,24 @@ function buildChannel(
   });
   const template = target.template.every((part) => part === '') ? (parsed[0] ?? target) : target;
   const plain = template.template.every((part) => part === '');
-  const generators = target.numbers.map((_, index) => {
-    const frameNumbers =
-      frames.length === 1 && carried
-        ? [carried.values[index] ?? 0, ...parsed.slice(1).map((p) => p.numbers[index] ?? 0)]
-        : parsed.map((p) => p.numbers[index] ?? 0);
-    return createGenerator(transition, frameNumbers, carried?.velocities[index] ?? 0);
-  });
+  const frameNumbers = target.numbers.map((_, index) =>
+    frames.length === 1 && carried
+      ? [carried.values[index] ?? 0, ...parsed.slice(1).map((p) => p.numbers[index] ?? 0)]
+      : parsed.map((p) => p.numbers[index] ?? 0),
+  );
+  const generators = frameNumbers.map((numbers, index) =>
+    createGenerator(transition, numbers, carried?.velocities[index] ?? 0),
+  );
   const format = (values: readonly number[]) =>
     plain && values.length === 1 ? (values[0] ?? 0) : formatValue(template, values);
-  const firstNumbers = generators.map((generator) => generator.next(0).value);
+  const firstNumbers = frameNumbers.map((numbers) => numbers[0] ?? 0);
   return { key, generators, numeric: true, startValue: format(firstNumbers), format };
+}
+
+function reducedTransition(key: string, options: AnimationOptions): Transition | null {
+  const mode = options.reducedMotion ?? 'user';
+  if (mode === 'never' || (mode === 'user' && !prefersReducedMotion())) return null;
+  return { type: 'tween', duration: key === 'opacity' ? 0.15 : 0 };
 }
 
 export function animate(

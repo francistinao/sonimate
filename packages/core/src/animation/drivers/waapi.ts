@@ -36,6 +36,10 @@ function keyframesFor(channel: WaapiChannel): {
   const durationMs = Math.round((longest?.durationSeconds ?? 0) * 1000);
   const valuesAt = (seconds: number) =>
     channel.format(channel.generators.map((generator) => generator.next(seconds).value));
+  if (durationMs === 0) {
+    const final = String(valuesAt(longest?.durationSeconds ?? 0));
+    return { frames: [{ [name]: final }, { [name]: final }], durationMs, easing: 'linear' };
+  }
   const moving = channel.generators.filter((generator) => generator.durationSeconds > 0);
   const proportional = moving.length <= 1 || moving.every((g) => g.next(0).velocity === 0);
   if (longest && proportional) {
@@ -64,12 +68,9 @@ export function waapiDriver(
   channels: readonly WaapiChannel[],
   delayMs: number,
 ): WaapiDriver {
-  const animations = channels.flatMap((channel) => {
+  const animations = channels.map((channel) => {
     const { frames, durationMs, easing } = keyframesFor(channel);
-    if (durationMs === 0) return [];
-    return [
-      element.animate(frames, { duration: durationMs, delay: delayMs, easing, fill: 'both' }),
-    ];
+    return element.animate(frames, { duration: durationMs, delay: delayMs, easing, fill: 'both' });
   });
   return {
     pause: () => {

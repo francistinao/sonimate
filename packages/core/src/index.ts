@@ -32,4 +32,5 @@ export {
   type ParsedValue,
   parseValue,
 } from './utils/parse-value.ts';
+export { prefersReducedMotion } from './utils/reduced-motion.ts';
 export { type MotionValue, type MotionValueEvent, motionValue } from './value/motion-value.ts';

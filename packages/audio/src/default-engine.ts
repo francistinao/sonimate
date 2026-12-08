@@ -8,6 +8,7 @@ import {
   type Voice,
 } from './engine/create-audio.ts';
 import type { CueName } from './palette/types.ts';
+import type { Cue } from './sources/cue.ts';
 
 interface SharedAudio {
   engine: AudioEngine;
@@ -38,6 +39,10 @@ export function configureAudio(options: Omit<AudioOptions, 'context'> = {}): Aud
 
 export function play(cue: CueName, options?: PlayOptions): Promise<Voice | null> {
   return shared()?.engine.play(cue, options) ?? Promise.resolve(null);
+}
+
+export function playCue(id: string, strikes: Cue, options?: PlayOptions): Promise<Voice | null> {
+  return shared()?.engine.playCue(id, strikes, options) ?? Promise.resolve(null);
 }
 
 const silent: LiveFollow = { set() {}, stop() {} };

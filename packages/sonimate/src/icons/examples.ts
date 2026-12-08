@@ -56,7 +56,7 @@ export const check: Choreography = {
   },
   strikes: [
     { material: 'tick', atSeconds: 0, gain: 0.5 },
-    { material: 'glass', atSeconds: 0.1, pitch: 1.2, gain: 0.45 },
+    { material: 'glass', atSeconds: 0.1, pitch: 1.1, gain: 0.45 },
   ],
 };
 

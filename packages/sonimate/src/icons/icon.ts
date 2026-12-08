@@ -33,7 +33,6 @@ export function icon(element: HTMLElement, options: IconOptions): PlayableContro
     play,
     dispose() {
       listening.abort();
-      current?.abort();
     },
   };
 }

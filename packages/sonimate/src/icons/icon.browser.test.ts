@@ -81,3 +81,17 @@ describe('icon intent', () => {
     expect(sounds.calls).toHaveLength(0);
   });
 });
+
+describe('icon intent disposal', () => {
+  it('lets a running choreography finish when disposed by the click it answered', async () => {
+    const sounds = recordSounds();
+    const element = button();
+    const controls = icon(element, { choreography: blink });
+    element.click();
+    controls.dispose();
+    await wait(150);
+    expect(sounds.calls.map((call) => call.aborted)).toEqual([false]);
+    const part = element.querySelector('[data-part="mark"]');
+    expect(part instanceof SVGElement ? part.style.length : -1).toBe(0);
+  });
+});

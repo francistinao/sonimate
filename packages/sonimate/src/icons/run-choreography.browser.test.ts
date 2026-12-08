@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { recordSounds } from '../../test/record-sounds.ts';
 import type { Choreography } from './choreography.ts';
 import { runChoreography } from './run-choreography.ts';
@@ -105,5 +105,21 @@ describe('runChoreography', () => {
     await wait(100);
     expect(getComputedStyle(part(svg, 'body')).opacity).toBe(opacity);
     expect(sounds.calls[0]?.aborted).toBe(true);
+  });
+});
+
+describe('runChoreography without CSS.escape', () => {
+  it('finds its parts where the CSS global is missing', async () => {
+    recordSounds();
+    const svg = icon(['body']);
+    vi.stubGlobal('CSS', undefined);
+    try {
+      const running = runChoreography(svg, fade);
+      await wait(90);
+      expect(Number(getComputedStyle(part(svg, 'body')).opacity)).toBeLessThan(0.9);
+      await running;
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

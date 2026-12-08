@@ -45,11 +45,11 @@ export async function runChoreography(
     });
   }
   if (options.motion === false) return;
-  const parts = Object.entries(choreography.parts).flatMap(([name, part]) =>
-    [...icon.querySelectorAll(`[data-part="${CSS.escape(name)}"]`)]
-      .filter(isStyled)
-      .map((element) => ({ element, part, controls: animatePart(element, part, options) })),
-  );
+  const parts = [...icon.querySelectorAll('[data-part]')].filter(isStyled).flatMap((element) => {
+    const name = element.getAttribute('data-part') ?? '';
+    const part = Object.hasOwn(choreography.parts, name) ? choreography.parts[name] : undefined;
+    return part ? [{ element, part, controls: animatePart(element, part, options) }] : [];
+  });
   signal?.addEventListener(
     'abort',
     () => {

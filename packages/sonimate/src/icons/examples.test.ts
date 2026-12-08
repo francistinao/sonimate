@@ -26,3 +26,12 @@ describe('example choreographies', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 });
+
+describe('example strike ranges', () => {
+  it.each(all)('%s rings nothing above 2.7 kHz', (_, choreography) => {
+    for (const strike of choreography.strikes) {
+      const top = Math.max(...materials[strike.material].modes.map((mode) => mode.hz));
+      expect(top * (strike.pitch ?? 1)).toBeLessThanOrEqual(2700);
+    }
+  });
+});

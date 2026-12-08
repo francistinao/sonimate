@@ -80,6 +80,29 @@ const sheet = useIntent(useTemplateRef('sheet'), 'open'${trailingOptions(options
     <button @click="sheet.hide()">Done</button>
   </dialog>
 </template>`,
+      svelte: `<script lang="ts">
+  import { intent } from '@sonimate/svelte';
+
+  const sheet = intent('open'${trailingOptions(options)});
+</script>
+
+<button onclick={() => sheet.show()}>Share</button>
+<dialog {@attach sheet}>
+  <button onclick={() => sheet.hide()}>Done</button>
+</dialog>`,
+      solid: `import { intent } from '@sonimate/solid';
+
+export function ShareSheet() {
+  const sheet = intent('open'${trailingOptions(options)});
+  return (
+    <>
+      <button onClick={() => sheet.show()}>Share</button>
+      <dialog ref={sheet}>
+        <button onClick={() => sheet.hide()}>Done</button>
+      </dialog>
+    </>
+  );
+}`,
       html: plain
         ? `<button onclick="share.showModal()">Share</button>
 <dialog id="share" data-sonimate="open"${htmlAttributes({ transition: presetAttribute(state), ...feedbackAttributes(state) })}>

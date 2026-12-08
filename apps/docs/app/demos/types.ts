@@ -19,6 +19,8 @@ export type Control =
 export interface Snippets {
   react: string;
   vue: string;
+  svelte: string;
+  solid: string;
   html: string | null;
   js: string;
 }

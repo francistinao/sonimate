@@ -2,6 +2,7 @@ import { attributes } from '@sonimate/cli/reference';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { CodeBlock } from '../components/code-block.tsx';
+import { frameworkLabels } from '../lib/framework.ts';
 
 export function Prose({ children }: { children: ReactNode }) {
   return (
@@ -52,6 +53,10 @@ export function InstallationPage() {
       <CodeBlock language="bash" code="pnpm add sonimate @sonimate/react" />
       <h2>Vue</h2>
       <CodeBlock language="bash" code="pnpm add sonimate @sonimate/vue" />
+      <h2>Svelte</h2>
+      <CodeBlock language="bash" code="pnpm add sonimate @sonimate/svelte" />
+      <h2>Solid</h2>
+      <CodeBlock language="bash" code="pnpm add sonimate @sonimate/solid" />
       <h2>Plain HTML, Blade or Inertia</h2>
       <CodeBlock language="bash" code="pnpm add sonimate" />
       <p>
@@ -160,6 +165,61 @@ const hooks = presenceHooks({ enter: { opacity: 0 }, exit: { opacity: 0 }, trans
 </template>`,
     extraTitle: 'Transition hooks',
   },
+  svelte: {
+    intro:
+      'intent(name, options) returns an attachment. Put it on any element with {@attach}. It attaches when the element mounts and cleans up when it leaves. Keep the value in a const when you need show() and hide() for dialogs and toasts, or play() for success and error. Needs Svelte 5.29 or later.',
+    code: `<script lang="ts">
+  import { intent } from '@sonimate/svelte';
+
+  const sheet = intent('open');
+</script>
+
+<button {@attach intent(['press', 'hover'])} onclick={() => sheet.show()}>Share</button>
+<dialog {@attach sheet}>
+  <button onclick={() => sheet.hide()}>Done</button>
+</dialog>`,
+    language: 'svelte',
+    extra: `<script lang="ts">
+  import { enter, exit } from '@sonimate/svelte';
+</script>
+
+{#if open}
+  <div
+    in:enter={{ values: { opacity: 0, scale: 0.96 } }}
+    out:exit={{ values: { opacity: 0, scale: 0.96 }, transition: 'snappy' }}
+  >
+    Panel
+  </div>
+{/if}`,
+    extraTitle: 'Exit animations',
+  },
+  solid: {
+    intro:
+      'intent(name, options) returns a ref. Put it on any element with ref={...}. It attaches when the element is created and cleans up with its owner. The same value has show() and hide() for dialogs and toasts, and play() for success and error. Solid 2 keeps aria-checked and aria-invalid only as strings, so pass String(value).',
+    code: `import { intent } from '@sonimate/solid';
+
+export function Toolbar() {
+  const sheet = intent('open');
+  return (
+    <>
+      <button ref={intent(['press', 'hover'])} onClick={() => sheet.show()}>Share</button>
+      <dialog ref={sheet}>
+        <button onClick={() => sheet.hide()}>Done</button>
+      </dialog>
+    </>
+  );
+}`,
+    language: 'tsx',
+    extra: `import { Presence } from '@sonimate/solid';
+import { Show } from 'solid-js';
+
+<Presence enter={{ opacity: 0, scale: 0.96 }} exit={{ opacity: 0, scale: 0.96 }} transition="snappy">
+  <Show when={open()}>
+    <Panel />
+  </Show>
+</Presence>`,
+    extraTitle: 'Exit animations',
+  },
 } as const;
 
 export function FrameworkPage({ framework }: { framework: keyof typeof frameworkGuides }) {
@@ -171,8 +231,8 @@ export function FrameworkPage({ framework }: { framework: keyof typeof framework
       <h2>{guide.extraTitle}</h2>
       <CodeBlock language={guide.language} code={guide.extra} />
       <p>
-        Every intent page shows its code for {framework === 'react' ? 'React' : 'Vue'}. Pick the tab
-        once and the whole site remembers it.
+        Every intent page shows its code for {frameworkLabels[framework]}. Pick the tab once and the
+        whole site remembers it.
       </p>
     </Prose>
   );

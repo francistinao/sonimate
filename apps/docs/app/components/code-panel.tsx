@@ -12,6 +12,8 @@ import { CodeFrame, CopyButton, HighlightedCode } from './code-block.tsx';
 const languages: Record<Framework, CodeLanguage> = {
   react: 'tsx',
   vue: 'vue',
+  svelte: 'svelte',
+  solid: 'tsx',
   html: 'html',
   js: 'ts',
 };

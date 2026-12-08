@@ -1,12 +1,18 @@
+import { countDemo } from './count.tsx';
 import { dragDemo } from './drag.tsx';
 import { easingsDemo } from './easings.tsx';
 import { effectsDemo } from './effects.tsx';
 import { enterDemo } from './enter.tsx';
 import { feedbackDemo } from './feedback.tsx';
+import { focusDemo } from './focus.tsx';
+import { hoverDemo } from './hover.tsx';
+import { loadingDemo } from './loading.tsx';
 import { notifyDemo } from './notify.tsx';
 import { openDemo } from './open.tsx';
 import { pressDemo } from './press.tsx';
+import { progressDemo } from './progress.tsx';
 import { pullDemo } from './pull.tsx';
+import { scrollDemo } from './scroll.tsx';
 import { soundsDemo } from './sounds.tsx';
 import { swipeDemo } from './swipe.tsx';
 import { toggleDemo } from './toggle.tsx';
@@ -25,6 +31,12 @@ export const demos: readonly Demo[] = [
   feedbackDemo,
   pullDemo,
   enterDemo,
+  hoverDemo,
+  focusDemo,
+  progressDemo,
+  countDemo,
+  loadingDemo,
+  scrollDemo,
   transitionDemo,
   easingsDemo,
 ];

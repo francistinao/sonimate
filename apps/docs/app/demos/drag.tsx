@@ -64,6 +64,14 @@ import { vSonimate } from '@sonimate/vue';
 <template>
   <div v-sonimate="${vueBinding('drag', options)}" class="puck" />
 </template>`,
+      svelte: `<script lang="ts">
+  import { intent } from '@sonimate/svelte';
+</script>
+
+<div class="puck" {@attach intent('drag'${trailingOptions(options)})}></div>`,
+      solid: `import { intent } from '@sonimate/solid';
+
+export const Puck = () => <div class="puck" ref={intent('drag'${trailingOptions(options)})} />;`,
       html: null,
       js: `import { drag } from 'sonimate/intents';
 

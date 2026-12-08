@@ -81,6 +81,25 @@ import { vSonimate } from '@sonimate/vue';
     <li v-for="name in names" :key="name">{{ name }}</li>
   </ul>
 </template>`,
+      svelte: `<script lang="ts">
+  import { intent } from '@sonimate/svelte';
+
+  let { names }: { names: string[] } = $props();
+</script>
+
+<ul {@attach intent('enter'${trailingOptions(options)})}>
+  {#each names as name (name)}
+    <li>{name}</li>
+  {/each}
+</ul>`,
+      solid: `import { For } from 'solid-js';
+import { intent } from '@sonimate/solid';
+
+export const Mailboxes = (props: { names: string[] }) => (
+  <ul ref={intent('enter'${trailingOptions(options)})}>
+    <For each={props.names}>{(name) => <li>{name}</li>}</For>
+  </ul>
+);`,
       html: null,
       js: `import { enter } from 'sonimate/intents';
 

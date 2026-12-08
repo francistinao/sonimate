@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { HighlighterCore } from 'shiki/core';
 
-export type CodeLanguage = 'tsx' | 'vue' | 'html' | 'ts' | 'bash' | 'json';
+export type CodeLanguage = 'tsx' | 'vue' | 'svelte' | 'html' | 'ts' | 'bash' | 'json';
 
 let loading: Promise<HighlighterCore> | null = null;
 
@@ -16,6 +16,7 @@ function loadHighlighter(): Promise<HighlighterCore> {
         langs: [
           import('shiki/langs/tsx.mjs'),
           import('shiki/langs/vue.mjs'),
+          import('shiki/langs/svelte.mjs'),
           import('shiki/langs/html.mjs'),
           import('shiki/langs/typescript.mjs'),
           import('shiki/langs/bash.mjs'),
@@ -30,6 +31,7 @@ function loadHighlighter(): Promise<HighlighterCore> {
 const languageIds: Record<CodeLanguage, string> = {
   tsx: 'tsx',
   vue: 'vue',
+  svelte: 'svelte',
   html: 'html',
   ts: 'typescript',
   bash: 'bash',

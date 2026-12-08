@@ -14,7 +14,7 @@ export const meta = () => [
   {
     name: 'description',
     content:
-      'Headless motion and generated interface sounds for React, Vue and plain HTML. One line per element.',
+      'Headless motion and generated interface sounds for React, Vue, Svelte, Solid and plain HTML. One line per element.',
   },
 ];
 
@@ -40,7 +40,16 @@ const reasons = [
 ] as const;
 
 const wideTiles = new Set(['effects', 'page-transitions']);
-const frameworks = ['React 19', 'Vue 3.5', 'Plain HTML', 'Laravel Blade', 'Inertia', 'Any bundler'];
+const frameworks = [
+  'React 19',
+  'Vue 3.5',
+  'Svelte 5',
+  'Solid 2',
+  'Plain HTML',
+  'Laravel Blade',
+  'Inertia',
+  'Any bundler',
+];
 
 function HeroButton() {
   const ref = useIntent<HTMLAnchorElement>('press', { transition: 'bouncy' });
@@ -97,8 +106,8 @@ export default function Home() {
             felt and heard.
           </h1>
           <p className="mx-auto mt-6 mb-0 max-w-[620px] text-[19px] text-ink-soft leading-snug sm:text-[21px]">
-            Headless motion and generated sound for React, Vue and plain HTML. Springs, gestures and
-            tiny interface sounds that move together, in one line per element.
+            Headless motion and generated sound for React, Vue, Svelte, Solid and plain HTML.
+            Springs, gestures and tiny interface sounds that move together, in one line per element.
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
             <HeroButton />

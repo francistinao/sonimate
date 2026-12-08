@@ -83,3 +83,19 @@ export function presetAttribute(state: DemoState): string | undefined {
   const name = text(state, 'transition');
   return name === 'smooth' || name === 'snappy' || name === 'bouncy' ? name : undefined;
 }
+
+export const optInFeedbackInitial = { sound: false, motion: true } as const;
+
+export function optInFeedbackOf(state: DemoState): { sound?: true; motion?: false } {
+  return {
+    ...(flag(state, 'sound') ? { sound: true as const } : {}),
+    ...(flag(state, 'motion') ? {} : { motion: false as const }),
+  };
+}
+
+export function optInFeedbackAttributes(state: DemoState): Record<string, string | undefined> {
+  return {
+    sound: flag(state, 'sound') ? 'true' : undefined,
+    motion: flag(state, 'motion') ? undefined : 'false',
+  };
+}

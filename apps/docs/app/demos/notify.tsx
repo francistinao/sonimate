@@ -72,6 +72,33 @@ const send = () => {
   <button @click="send">Send message</button>
   <output ref="toast" hidden>Message sent</output>
 </template>`,
+      svelte: `<script lang="ts">
+  import { intent } from '@sonimate/svelte';
+
+  const toast = intent('notify'${trailingOptions(options)});
+  const send = () => {
+    toast.show();
+    setTimeout(() => toast.hide(), 2600);
+  };
+</script>
+
+<button onclick={send}>Send message</button>
+<output {@attach toast} hidden>Message sent</output>`,
+      solid: `import { intent } from '@sonimate/solid';
+
+export function SentToast() {
+  const toast = intent('notify'${trailingOptions(options)});
+  const send = () => {
+    toast.show();
+    setTimeout(() => toast.hide(), 2600);
+  };
+  return (
+    <>
+      <button onClick={send}>Send message</button>
+      <output ref={toast} hidden>Message sent</output>
+    </>
+  );
+}`,
       html: null,
       js: `import { notify } from 'sonimate/intents';
 

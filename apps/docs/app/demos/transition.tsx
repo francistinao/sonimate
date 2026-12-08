@@ -77,6 +77,27 @@ const go = (path: string) =>
     await nextTick();
   }${trailingOptions(options)});
 </script>`,
+      svelte: `<script lang="ts">
+  import { goto } from '$app/navigation';
+  import { tick } from 'svelte';
+  import { viewTransition } from 'sonimate';
+
+  const go = (path: string) =>
+    viewTransition(async () => {
+      await goto(path);
+      await tick();
+    }${trailingOptions(options)});
+</script>`,
+      solid: `import { useNavigate } from '@solidjs/router';
+import { flush } from 'solid-js';
+import { viewTransition } from 'sonimate';
+
+const navigate = useNavigate();
+const go = (path: string) =>
+  viewTransition(() => {
+    navigate(path);
+    flush();
+  }${trailingOptions(options)});`,
       html: null,
       js: `import { viewTransition } from 'sonimate';
 

@@ -42,6 +42,16 @@ import { vSonimate } from '@sonimate/vue';
 <template>
   ${element(` v-sonimate="${vueBinding(spec.intent, spec.options)}"`)}
 </template>`,
+    svelte: `<script lang="ts">
+  import { intent } from '@sonimate/svelte';
+</script>
+
+${element(` {@attach intent('${spec.intent}'${trailingOptions(spec.options)})}`)}`,
+    solid: `import { intent } from '@sonimate/solid';
+
+export const ${spec.component} = () => (
+  ${element(` ref={intent('${spec.intent}'${trailingOptions(spec.options)})}`)}
+);`,
     html: spec.attributes
       ? `${element(` data-sonimate="${spec.intent}"${htmlAttributes(spec.attributes)}`)}
 

@@ -99,6 +99,22 @@ useIntent(useTemplateRef('inbox'), 'pull'${trailingOptions(options)});
     <ul><!-- messages --></ul>
   </div>
 </template>`,
+      svelte: `<script lang="ts">
+  import { intent } from '@sonimate/svelte';
+
+  let { reload }: { reload(): Promise<void> } = $props();
+</script>
+
+<div {@attach intent('pull'${trailingOptions(options)})} style="overflow: auto">
+  <ul><!-- messages --></ul>
+</div>`,
+      solid: `import { intent } from '@sonimate/solid';
+
+export const Inbox = (props: { reload(): Promise<void> }) => (
+  <div ref={intent('pull'${trailingOptions({ ...options, onRefresh: new Code('props.reload') })})} style={{ overflow: 'auto' }}>
+    <ul>{/* messages */}</ul>
+  </div>
+);`,
       html: `<div data-sonimate="pull"${htmlAttributes({
         threshold: String(num(state, 'threshold')),
         sound: flag(state, 'sound') ? undefined : 'false',

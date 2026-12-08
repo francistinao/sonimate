@@ -87,6 +87,14 @@ import { ${imports} } from 'sonimate';
 
 ${call}
 </script>`,
+      svelte: `<script lang="ts">
+import { ${imports} } from 'sonimate';
+
+${call}
+</script>`,
+      solid: `import { ${imports} } from 'sonimate';
+
+${call}`,
       html: null,
       js: `import { ${imports} } from 'sonimate';
 

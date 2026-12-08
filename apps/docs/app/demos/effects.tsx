@@ -84,6 +84,16 @@ import { ${name} } from 'sonimate/effects';
 <template>
   <div v-sonimate="${vueBinding('effect', intentOptions)}">Card</div>
 </template>`,
+      svelte: `<script lang="ts">
+  import { intent } from '@sonimate/svelte';
+  import { ${name} } from 'sonimate/effects';
+</script>
+
+<div {@attach intent('effect'${trailingOptions(intentOptions)})}>Card</div>`,
+      solid: `import { intent } from '@sonimate/solid';
+import { ${name} } from 'sonimate/effects';
+
+export const Card = () => <div ref={intent('effect'${trailingOptions(intentOptions)})}>Card</div>;`,
       html: `<div data-sonimate="effect" data-sonimate-effect="${name}" data-sonimate-trigger="click"${flag(state, 'sound') ? '' : ' data-sonimate-sound="false"'}>
   Card
 </div>

@@ -83,6 +83,42 @@ const invalid = ref(false);
 <template>
   <input v-sonimate="'error'" :aria-invalid="invalid" />
 </template>`,
+      svelte: `<script lang="ts">
+  import { intent } from '@sonimate/svelte';
+
+  const badge = intent('success'${trailingOptions(options)});
+  let email = $state('');
+  let invalid = $state(false);
+  const submit = () => {
+    invalid = !email.includes('@');
+    if (!invalid) badge.play();
+  };
+</script>
+
+<input {@attach intent('error'${trailingOptions(options)})} bind:value={email} aria-invalid={invalid} />
+<button onclick={submit}>Subscribe</button>
+<span {@attach badge}>Subscribed</span>`,
+      solid: `import { createSignal } from 'solid-js';
+import { intent } from '@sonimate/solid';
+
+export function Subscribe() {
+  const badge = intent('success'${trailingOptions(options)});
+  const [email, setEmail] = createSignal('');
+  const [invalid, setInvalid] = createSignal(false);
+  const submit = () => {
+    const ok = email().includes('@');
+    setInvalid(!ok);
+    if (ok) badge.play();
+  };
+  return (
+    <>
+      <input ref={intent('error'${trailingOptions(options)})} value={email()} aria-invalid={String(invalid())}
+        onInput={(event) => setEmail(event.currentTarget.value)} />
+      <button onClick={submit}>Subscribe</button>
+      <span ref={badge}>Subscribed</span>
+    </>
+  );
+}`,
       html: `<input name="email" data-sonimate="error" aria-invalid="false" />
 
 <script type="module">

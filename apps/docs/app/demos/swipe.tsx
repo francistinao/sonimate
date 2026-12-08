@@ -124,6 +124,18 @@ import { vSonimate } from '@sonimate/vue';
     Weekly report.pdf
   </div>
 </template>`,
+      svelte: `<script lang="ts">
+  import { intent } from '@sonimate/svelte';
+
+  let { remove }: { remove(): void } = $props();
+</script>
+
+<div {@attach intent('swipe'${withCallback})}>Weekly report.pdf</div>`,
+      solid: `import { intent } from '@sonimate/solid';
+
+export const FileRow = (props: { remove(): void }) => (
+  <div ref={intent('swipe'${trailingOptions({ ...options, onSwipe: new Code('props.remove') })})}>Weekly report.pdf</div>
+);`,
       html: `<div data-sonimate="swipe"${htmlAttributes({
         directions: directionsOf(state).join(' '),
         reveal: reveal > 0 ? String(reveal) : undefined,

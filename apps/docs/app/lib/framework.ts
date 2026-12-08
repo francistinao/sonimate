@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from 'react';
 
-export const frameworks = ['react', 'vue', 'html', 'js'] as const;
+export const frameworks = ['react', 'vue', 'svelte', 'solid', 'html', 'js'] as const;
 export type Framework = (typeof frameworks)[number];
 
 export const frameworkLabels: Record<Framework, string> = {
   react: 'React',
   vue: 'Vue',
+  svelte: 'Svelte',
+  solid: 'Solid',
   html: 'HTML',
   js: 'JS',
 };

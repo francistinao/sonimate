@@ -33,6 +33,22 @@ describe('solid intent', () => {
     expect(sounds.heard()).toEqual([]);
   });
 
+  it('attaches several intents', async () => {
+    const button = document.createElement('button');
+    document.body.append(button);
+    let both = intent('press');
+    const dispose = createRoot((disposeRoot) => {
+      both = intent(['press', 'success']);
+      return disposeRoot;
+    });
+    both(button);
+    pointerDown(button);
+    await both.play();
+    await sounds.settle(20);
+    expect(sounds.heard()).toEqual(['press', 'success']);
+    dispose();
+  });
+
   it('exposes show and hide for open', async () => {
     const dialog = document.createElement('dialog');
     document.body.append(dialog);

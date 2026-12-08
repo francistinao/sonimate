@@ -79,6 +79,26 @@ describe('init', () => {
     expect(cues(sounds.calls)).toEqual(['success']);
   });
 
+  it('binds several space separated intents and drops removed ones', async () => {
+    const sounds = recordSounds();
+    const button = node(
+      '<button data-sonimate="press success" data-sonimate-on="click">Done</button>',
+    );
+    document.body.append(button);
+    stop = init({ audio: false });
+    down(button);
+    button.dispatchEvent(new PointerEvent('pointerup'));
+    button.click();
+    await sounds.settle(20);
+    expect(cues(sounds.calls)).toEqual(['press', 'release', 'success']);
+    sounds.calls.length = 0;
+    button.dataset.sonimate = 'press';
+    await sounds.settle(0);
+    button.click();
+    await sounds.settle(20);
+    expect(cues(sounds.calls)).toEqual([]);
+  });
+
   it('reads options from data attributes', async () => {
     const sounds = recordSounds();
     const button = node('<button data-sonimate="press" data-sonimate-sound="false">Save</button>');

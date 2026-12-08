@@ -3,7 +3,9 @@ export {
   type AnyIntentOptions,
   attachIntent,
   type IntentName,
+  type IntentNames,
   isIntentName,
+  parseIntentNames,
 } from './attach-intent.ts';
 export { type DragIntentOptions, drag } from './drag.ts';
 export { type EffectIntentOptions, type EffectTrigger, effectIntent } from './effect.ts';

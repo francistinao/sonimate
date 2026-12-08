@@ -3,7 +3,7 @@ import {
   type AnyIntentControls,
   type AnyIntentOptions,
   attachIntent,
-  type IntentName,
+  type IntentNames,
 } from 'sonimate/intents';
 
 export type IntentRef = ((element: HTMLElement) => void) & {
@@ -12,7 +12,7 @@ export type IntentRef = ((element: HTMLElement) => void) & {
   hide(): Promise<void>;
 };
 
-export function intent(name: IntentName, options?: AnyIntentOptions): IntentRef {
+export function intent(names: IntentNames, options?: AnyIntentOptions): IntentRef {
   const attached = new Set<AnyIntentControls>();
   let controls: AnyIntentControls | null = null;
   if (getOwner()) {
@@ -23,7 +23,7 @@ export function intent(name: IntentName, options?: AnyIntentOptions): IntentRef 
     });
   }
   const ref = (element: HTMLElement) => {
-    controls = attachIntent(name, element, options);
+    controls = attachIntent(names, element, options);
     attached.add(controls);
   };
   return Object.assign(ref, {

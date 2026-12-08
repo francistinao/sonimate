@@ -3,7 +3,8 @@ import {
   type AnyIntentControls,
   type AnyIntentOptions,
   attachIntent,
-  type IntentName,
+  type IntentNames,
+  parseIntentNames,
 } from 'sonimate/intents';
 
 export type IntentRef<E extends HTMLElement> = RefCallback<E> & {
@@ -13,9 +14,10 @@ export type IntentRef<E extends HTMLElement> = RefCallback<E> & {
 };
 
 export function useIntent<E extends HTMLElement>(
-  name: IntentName,
+  names: IntentNames,
   options?: AnyIntentOptions,
 ): IntentRef<E> {
+  const joined = typeof names === 'string' ? names : names.join(' ');
   const key = JSON.stringify(options ?? {});
   const [kept, setKept] = useState({ key, options });
   if (kept.key !== key) setKept({ key, options });
@@ -24,7 +26,7 @@ export function useIntent<E extends HTMLElement>(
     let controls: AnyIntentControls | null = null;
     const ref: RefCallback<E> = (element) => {
       if (!element) return;
-      const attached = attachIntent(name, element, current);
+      const attached = attachIntent(parseIntentNames(joined), element, current);
       controls = attached;
       return () => {
         attached.dispose();
@@ -36,5 +38,5 @@ export function useIntent<E extends HTMLElement>(
       show: () => controls?.show?.() ?? Promise.resolve(),
       hide: () => controls?.hide?.() ?? Promise.resolve(),
     });
-  }, [name, current]);
+  }, [joined, current]);
 }

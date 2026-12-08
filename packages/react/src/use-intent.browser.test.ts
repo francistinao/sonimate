@@ -55,7 +55,24 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
+function PressAndConfirm({ label }: { label: string }) {
+  return createElement(
+    'button',
+    { type: 'button', ref: useIntent<HTMLButtonElement>(['press', 'success']) },
+    label,
+  );
+}
+
 describe('useIntent', () => {
+  it('keeps one binding for an equal list of names across re-renders', async () => {
+    const sounds = recordSounds();
+    const container = render(createElement(PressAndConfirm, { label: 'Save' }));
+    flushSync(() => root?.render(createElement(PressAndConfirm, { label: 'Saving' })));
+    container.querySelector('button')?.dispatchEvent(new PointerEvent('pointerdown'));
+    await sounds.settle(20);
+    expect(cues(sounds.calls)).toEqual(['press']);
+  });
+
   it('binds once under StrictMode', async () => {
     const sounds = recordSounds();
     const container = render(

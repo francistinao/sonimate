@@ -2,7 +2,7 @@ import {
   type AnyIntentControls,
   type AnyIntentOptions,
   attachIntent,
-  type IntentName,
+  type IntentNames,
 } from 'sonimate/intents';
 import type { Attachment } from 'svelte/attachments';
 
@@ -12,10 +12,10 @@ export type IntentAttachment = Attachment<HTMLElement> & {
   hide(): Promise<void>;
 };
 
-export function intent(name: IntentName, options?: AnyIntentOptions): IntentAttachment {
+export function intent(names: IntentNames, options?: AnyIntentOptions): IntentAttachment {
   let controls: AnyIntentControls | null = null;
   const attachment: Attachment<HTMLElement> = (element) => {
-    const attached = attachIntent(name, element, options);
+    const attached = attachIntent(names, element, options);
     controls = attached;
     return () => {
       attached.dispose();

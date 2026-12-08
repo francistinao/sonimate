@@ -32,6 +32,18 @@ describe('svelte intent', () => {
     expect(sounds.heard()).toEqual([]);
   });
 
+  it('attaches several intents', async () => {
+    const button = document.createElement('button');
+    document.body.append(button);
+    const both = intent(['press', 'success']);
+    const cleanup = both(button);
+    pointerDown(button);
+    await both.play();
+    await sounds.settle(20);
+    expect(sounds.heard()).toEqual(['press', 'success']);
+    if (typeof cleanup === 'function') cleanup();
+  });
+
   it('exposes show and hide for open', async () => {
     const dialog = document.createElement('dialog');
     document.body.append(dialog);

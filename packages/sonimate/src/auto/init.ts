@@ -3,8 +3,7 @@ import { type EffectName, effects } from '../effects/effect-table.ts';
 import {
   type AnyIntentControls,
   attachIntent,
-  type IntentName,
-  isIntentName,
+  parseIntentNames,
 } from '../intents/attach-intent.ts';
 import { readOptions } from './read-options.ts';
 
@@ -14,7 +13,7 @@ export interface AutoOptions {
 }
 
 interface Binding {
-  name: IntentName;
+  names: string;
   controls: AnyIntentControls;
   listening: AbortController;
 }
@@ -38,13 +37,14 @@ export function init(options: AutoOptions = {}): () => void {
   };
 
   const bind = (element: HTMLElement) => {
-    const name = element.dataset.sonimate;
-    if (bound.get(element)?.name === name) return;
+    const names = parseIntentNames(element.dataset.sonimate);
+    const joined = names.join(' ');
+    if (bound.get(element)?.names === joined) return;
     unbind(element);
-    if (!isIntentName(name)) return;
+    if (names.length === 0) return;
     const { effectName, ...read } = readOptions(element.dataset);
     const controls = attachIntent(
-      name,
+      names,
       element,
       isEffectName(effectName) ? { ...read, effect: effects[effectName] } : read,
     );
@@ -54,7 +54,7 @@ export function init(options: AutoOptions = {}): () => void {
         signal: listening.signal,
       });
     }
-    bound.set(element, { name, controls, listening });
+    bound.set(element, { names: joined, controls, listening });
   };
 
   const scan = (node: Node) => {

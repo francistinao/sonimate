@@ -25,6 +25,22 @@ afterEach(() => {
 });
 
 describe('v-sonimate', () => {
+  it('binds space separated intent names', async () => {
+    const sounds = recordSounds();
+    const container = mount(() => 'press success');
+    down(container.querySelector('button'));
+    await sounds.settle(20);
+    expect(cues(sounds.calls)).toEqual(['press']);
+  });
+
+  it('binds a list of intents with options', async () => {
+    const sounds = recordSounds();
+    const container = mount(() => ({ intent: ['press', 'success'], sound: false }));
+    down(container.querySelector('button'));
+    await sounds.settle(20);
+    expect(sounds.calls).toEqual([]);
+  });
+
   it('binds the named intent', async () => {
     const sounds = recordSounds();
     const container = mount(() => 'press');

@@ -67,10 +67,28 @@ const intents: Readonly<
 export const isIntentName = (value: unknown): value is IntentName =>
   typeof value === 'string' && Object.hasOwn(intents, value);
 
+export type IntentNames = IntentName | readonly IntentName[];
+
+export const parseIntentNames = (value: string | undefined): IntentName[] => [
+  ...new Set((value ?? '').split(/\s+/).filter(isIntentName)),
+];
+
 export function attachIntent(
-  name: IntentName,
+  names: IntentNames,
   element: HTMLElement,
   options?: AnyIntentOptions,
 ): AnyIntentControls {
-  return intents[name](element, options);
+  if (typeof names === 'string') return intents[names](element, options);
+  const attached = names.map((name) => intents[name](element, options));
+  const play = attached.find((controls) => controls.play)?.play;
+  const show = attached.find((controls) => controls.show)?.show;
+  const hide = attached.find((controls) => controls.hide)?.hide;
+  return {
+    ...(play && { play }),
+    ...(show && { show }),
+    ...(hide && { hide }),
+    dispose() {
+      for (const controls of attached) controls.dispose();
+    },
+  };
 }

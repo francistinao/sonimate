@@ -1,3 +1,4 @@
+export { toLinearEasing } from './animation/linear-easing.ts';
 export { type Clock, rafClock } from './frameloop/clock.ts';
 export {
   createFrameLoop,

@@ -103,7 +103,7 @@ export function ConfigPanel() {
     drag: dragOptionsOf(config, { width: 200, height: 100 }),
     enter: { ...intentOptions, stagger: enter.stagger },
     icon: { ...intentOptions, trigger: icon.trigger },
-    presence: { enter: presenceStyles[presence.style], exit: presenceStyles[presence.style] },
+    presence: presenceStyles[presence.style],
     hover: { cue: hover.cue, gainDb: hover.gainDb },
   };
 

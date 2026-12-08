@@ -46,3 +46,11 @@ test('a data-sonimate enter list fades its items in', async ({ page }) => {
   await expect.poll(() => styleOf(cards.first(), 'opacity')).toBe('1');
   await expect.poll(() => styleOf(cards.last(), 'opacity')).toBe('1');
 });
+
+test('a data-sonimate effect nudges on hover', async ({ page }) => {
+  await page.goto('/');
+  const target = page.getByTestId('effect-target');
+  await target.scrollIntoViewIfNeeded();
+  await target.hover();
+  await expect.poll(() => styleOf(target, 'translate')).not.toMatch(/^(none|0px)$/);
+});

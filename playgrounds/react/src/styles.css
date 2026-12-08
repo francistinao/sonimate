@@ -504,3 +504,38 @@ h2 {
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
 }
+
+.effect-gallery {
+  display: grid;
+  gap: 20px;
+}
+
+.effect-group {
+  display: grid;
+  gap: 10px;
+}
+
+.effect-group h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.effect-stage-wrap {
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #f2f2f7;
+  overflow: hidden;
+}
+
+.effect-stage {
+  width: 120px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #0071e3;
+  color: #fff;
+  font-weight: 600;
+}

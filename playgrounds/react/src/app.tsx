@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Accordion } from './components/accordion.tsx';
 import { CardList } from './components/card-list.tsx';
+import { EffectGallery } from './components/effect-gallery.tsx';
 import { EmailForm } from './components/email-form.tsx';
 import { FreeDrag } from './components/free-drag.tsx';
 import { HoverCard } from './components/hover-card.tsx';
@@ -102,6 +103,9 @@ function Demos() {
       </Demo>
       <Demo title="Toast">
         <Toast message="Saved" />
+      </Demo>
+      <Demo title="Effects">
+        <EffectGallery />
       </Demo>
       <Demo title="Cue board">
         <CueBoard />

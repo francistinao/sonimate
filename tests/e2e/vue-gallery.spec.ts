@@ -70,3 +70,13 @@ test('list cards fade in on the enter intent', async ({ page }) => {
   }
 });
 iconScenarios();
+
+test('the effect directive pulses on click', async ({ page }) => {
+  await page.addInitScript(watchVoices);
+  await page.goto('/');
+  const button = page.getByTestId('effect-button');
+  await button.scrollIntoViewIfNeeded();
+  await button.click();
+  await expect.poll(() => styleOf(button, 'scale')).not.toMatch(/^(none|1)$/);
+  await expect.poll(async () => (await voiceRecord(page)).most).toBeGreaterThan(0);
+});

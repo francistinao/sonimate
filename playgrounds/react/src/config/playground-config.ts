@@ -1,13 +1,26 @@
-import { type AudioOptions, type CueName, easings, type Keyframe, type Transition } from 'sonimate';
+import {
+  type AudioOptions,
+  type CueName,
+  type Easing,
+  easingCurves,
+  easings,
+  type Keyframe,
+  type Transition,
+} from 'sonimate';
+import { type EnterEffect, type ExitEffect, fallAway, popIn } from 'sonimate/effects';
 import type { DragIntentOptions, IntentOptions } from 'sonimate/intents';
 
-export const easeNames = ['linear', 'easeIn', 'easeOut', 'easeInOut'] as const;
-export type EaseName = (typeof easeNames)[number];
+const easeTable = { ...easings, ...easingCurves };
+export type EaseName = keyof typeof easeTable;
+export const easeNames: readonly EaseName[] = Object.keys(easeTable).filter(
+  (name): name is EaseName => name in easeTable,
+);
+const easeOf = (name: EaseName): Easing => easeTable[name];
 
 export const transitionModes = ['intent', 'smooth', 'snappy', 'bouncy', 'spring', 'tween'] as const;
 export type TransitionMode = (typeof transitionModes)[number];
 
-export const presenceStyleNames = ['fade', 'scale', 'slide'] as const;
+export const presenceStyleNames = ['fade', 'scale', 'slide', 'popIn + fallAway'] as const;
 export type PresenceStyle = (typeof presenceStyleNames)[number];
 
 export type HoverCue = CueName | 'none';
@@ -66,7 +79,7 @@ export function transitionOf(motion: PlaygroundConfig['motion']): Transition | u
     case 'spring':
       return { type: 'spring', duration: motion.springDuration, bounce: motion.bounce };
     case 'tween':
-      return { type: 'tween', duration: motion.tweenDuration, ease: easings[motion.ease] };
+      return { type: 'tween', duration: motion.tweenDuration, ease: easeOf(motion.ease) };
     default:
       return motion.mode;
   }
@@ -112,10 +125,18 @@ export function dragOptionsOf(config: PlaygroundConfig, area: DragArea): DragInt
   };
 }
 
-export const presenceStyles: Readonly<Record<PresenceStyle, Readonly<Record<string, Keyframe>>>> = {
-  fade: { opacity: 0 },
-  scale: { opacity: 0, scale: 0.96 },
-  slide: { opacity: 0, translate: '0px 12px' },
+type PresenceValues = Readonly<Record<string, Keyframe>>;
+
+export const presenceStyles: Readonly<
+  Record<PresenceStyle, { enter: PresenceValues | EnterEffect; exit: PresenceValues | ExitEffect }>
+> = {
+  fade: { enter: { opacity: 0 }, exit: { opacity: 0 } },
+  scale: { enter: { opacity: 0, scale: 0.96 }, exit: { opacity: 0, scale: 0.96 } },
+  slide: {
+    enter: { opacity: 0, translate: '0px 12px' },
+    exit: { opacity: 0, translate: '0px 12px' },
+  },
+  'popIn + fallAway': { enter: popIn, exit: fallAway },
 };
 
 export function describeOptions(value: unknown, ease: EaseName): string {

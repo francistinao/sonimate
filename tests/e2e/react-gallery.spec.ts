@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { effectScenarios } from './effects.ts';
 import { iconScenarios } from './icons.ts';
 import { listAndPageScenarios } from './lists-and-pages.ts';
 import { styleOf, voiceRecord, watchVoices } from './voices.ts';
@@ -199,3 +200,12 @@ test('slider knob drags and snaps to the nearest stop', async ({ page }) => {
 
 listAndPageScenarios();
 iconScenarios();
+
+effectScenarios();
+
+test('the config panel lists every easing curve', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('transition').selectOption('tween');
+  const ease = page.locator('select').filter({ has: page.locator('option[value="easeOutBack"]') });
+  await expect(ease.locator('option')).toHaveCount(34);
+});

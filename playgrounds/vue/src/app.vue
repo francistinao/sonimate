@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { presenceHooks, useIntent, vSonimate } from '@sonimate/vue';
 import { configureAudio, play, viewTransition } from 'sonimate';
+import { pulse } from 'sonimate/effects';
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { glyphs } from './glyphs.ts';
 
@@ -187,6 +188,17 @@ function showToast() {
           <h3>{{ pages[page] }}</h3>
         </article>
       </div>
+    </section>
+    <section>
+      <h2>Effects</h2>
+      <button
+        v-sonimate="{ intent: 'effect', effect: pulse }"
+        type="button"
+        class="button"
+        data-testid="effect-button"
+      >
+        Pulse
+      </button>
     </section>
     <section>
       <h2>Toast</h2>

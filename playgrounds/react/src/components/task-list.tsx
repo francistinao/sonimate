@@ -1,12 +1,15 @@
 import { Presence } from '@sonimate/react';
 import { useState } from 'react';
 import { play } from 'sonimate';
+import { isEffect } from 'sonimate/effects';
 import { usePlayground } from '../config/config-context.tsx';
 import { presenceStyles } from '../config/playground-config.ts';
 
 export function TaskList() {
   const { config, transition } = usePlayground();
-  const appear = presenceStyles[config.presence.style];
+  const { enter, exit } = presenceStyles[config.presence.style];
+  const fallback = isEffect(enter) ? {} : { transition: 'snappy' as const };
+  const timing = transition ? { transition } : fallback;
   const audible = config.intent.sound;
   const [tasks, setTasks] = useState(['Write the brief', 'Review the draft']);
   const [count, setCount] = useState(1);
@@ -28,7 +31,7 @@ export function TaskList() {
         Add task
       </button>
       <ul className="cards" data-testid="task-list">
-        <Presence enter={appear} exit={appear} transition={transition ?? 'snappy'}>
+        <Presence enter={enter} exit={exit} {...timing}>
           {tasks.map((task) => (
             <li key={task} className="card task" data-testid="task">
               <span>{task}</span>

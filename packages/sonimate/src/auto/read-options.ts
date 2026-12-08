@@ -59,7 +59,9 @@ export function readOptions(
   const speed = numberOf(dataset.sonimateSpeed);
   const effectName = dataset.sonimateEffect;
   return {
-    ...(dataset.sonimateSound === 'false' ? { sound: false } : {}),
+    ...(dataset.sonimateSound === 'false' || dataset.sonimateSound === 'true'
+      ? { sound: dataset.sonimateSound === 'true' }
+      : {}),
     ...(dataset.sonimateMotion === 'false' ? { motion: false } : {}),
     ...(transition ? { transition } : {}),
     ...(effectName ? { effectName } : {}),

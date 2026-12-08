@@ -998,7 +998,10 @@ export const attributes: readonly (readonly [string, string])[] = [
     'The intent: press, toggle, open, notify, success, error, drag, swipe, pull, enter, icon, effect, hover, focus, progress, count, loading, typing, scroll, snap. Space-separate names to stack them, such as "press hover".',
   ],
   ['data-sonimate-transition', 'smooth, snappy or bouncy.'],
-  ['data-sonimate-sound', 'false to silence the element.'],
+  [
+    'data-sonimate-sound',
+    'false to silence the element; true to turn on the opt-in hover and focus sounds.',
+  ],
   ['data-sonimate-motion', 'false to keep only the sound.'],
   ['data-sonimate-scale', 'How far a pressed element dips, such as 0.95.'],
   ['data-sonimate-effect', 'An effect name such as popIn, for the effect intent.'],

@@ -12,6 +12,10 @@ describe('readOptions', () => {
     ).toEqual({ sound: false, motion: false, transition: 'bouncy' });
   });
 
+  it('reads sound="true" so hover and focus can opt in to sound', () => {
+    expect(readOptions({ sonimateSound: 'true' })).toEqual({ sound: true });
+  });
+
   it('ignores unknown values', () => {
     expect(readOptions({ sonimateSound: 'no', sonimateTransition: 'wobbly' })).toEqual({});
   });

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { iconScenarios } from './icons.ts';
 import { listAndPageScenarios } from './lists-and-pages.ts';
 import { styleOf, voiceRecord, watchVoices } from './voices.ts';
 
@@ -196,3 +197,4 @@ test('slider knob drags and snaps to the nearest stop', async ({ page }) => {
 });
 
 listAndPageScenarios();
+iconScenarios();

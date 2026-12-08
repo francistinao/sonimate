@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { iconScenarios } from './icons.ts';
 import { listAndPageScenarios } from './lists-and-pages.ts';
 import { styleOf, voiceRecord, watchVoices } from './voices.ts';
 
@@ -68,3 +69,4 @@ test('list cards fade in on the enter intent', async ({ page }) => {
     await expect.poll(() => styleOf(cards.nth(index), 'opacity')).toBe('1');
   }
 });
+iconScenarios();

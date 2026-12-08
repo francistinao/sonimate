@@ -1,7 +1,7 @@
 import { soft } from '../palette/soft.ts';
-import type { Category, CueName, FollowSound, Palette } from '../palette/types.ts';
+import type { Category, CueName, FollowSound, Palette, PaletteCue } from '../palette/types.ts';
 import { toAudioTime } from '../scheduler/clock-map.ts';
-import { renderCue } from '../sources/cue.ts';
+import { type Cue, renderCue } from '../sources/cue.ts';
 import type { Material, MaterialName } from '../sources/materials.ts';
 import { seededRandom } from '../sources/random.ts';
 import { depthFromScale } from '../spatial/depth.ts';
@@ -42,7 +42,7 @@ export interface FollowOptions {
 }
 
 export interface Voice {
-  readonly cue: CueName;
+  readonly cue: string;
   readonly variant: number;
   readonly startAudioTime: number;
   release(fadeMs?: number): void;
@@ -50,6 +50,7 @@ export interface Voice {
 
 export interface AudioEngine {
   play(cue: CueName, options?: PlayOptions): Promise<Voice | null>;
+  playCue(id: string, strikes: Cue, options?: PlayOptions): Promise<Voice | null>;
   follow(sound: keyof Palette['follow'], options: FollowOptions): Promise<boolean>;
   followLive(sound: keyof Palette['follow'], options?: { element?: Element }): LiveFollow;
   configure(options: Omit<AudioOptions, 'context'>): void;
@@ -66,6 +67,19 @@ export interface LiveFollow {
 
 const silentFollow: LiveFollow = { set() {}, stop() {} };
 const liveSmoothingSeconds = 0.03;
+
+interface Sound {
+  name: string;
+  strikes: Cue;
+  cacheKey: string;
+  entry: Omit<PaletteCue, 'strikes'>;
+}
+
+const customEntry: Omit<PaletteCue, 'strikes'> = {
+  category: 'feedback',
+  cooldownMs: 0,
+  maxVoices: 2,
+};
 
 interface Graph {
   context: BaseAudioContext;
@@ -121,8 +135,8 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
   let graph: Graph | null = null;
   const cache = createBufferCache<AudioBuffer>(64);
   const voices = createVoicePool<VoiceHandle>(options.maxVoices ?? 16);
-  const variants = new Map<CueName, number>();
-  const requests = new Map<CueName, number[]>();
+  const variants = new Map<string, number>();
+  const requests = new Map<string, number[]>();
   let stopVisibility = () => {};
 
   interface VoiceHandle extends Voice {
@@ -161,12 +175,12 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
     return graph;
   };
 
-  const bufferFor = (context: BaseAudioContext, cue: CueName, variant: number): AudioBuffer => {
-    const key = `${palette().name}/${cue}/${variant}`;
+  const bufferFor = (context: BaseAudioContext, sound: Sound, variant: number): AudioBuffer => {
+    const key = `${sound.cacheKey}/${variant}`;
     const cached = cache.get(key);
     if (cached) return cached;
-    const samples = renderCue(palette().cues[cue].strikes, {
-      id: cue,
+    const samples = renderCue(sound.strikes, {
+      id: sound.name,
       variant,
       sampleRate: context.sampleRate,
       ...(settings.materials ? { materials: settings.materials } : {}),
@@ -253,6 +267,94 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
     );
   };
 
+  const start = async (sound: Sound, playOptions: PlayOptions): Promise<Voice | null> => {
+    const { signal } = playOptions;
+    if (signal?.aborted) return null;
+    const { entry } = sound;
+    const cue = sound.name;
+    const categoryGain = settings.categories?.[entry.category] ?? 1;
+    if (volume() <= 0 || categoryGain <= 0) return null;
+    const whenMs = playOptions.atMs ?? performance.now();
+    const times = requests.get(cue) ?? [];
+    requests.set(cue, times);
+    for (let index = times.length - 1; index >= 0; index--) {
+      if ((times[index] ?? 0) <= whenMs - requestMemoryMs) times.splice(index, 1);
+    }
+    if (times.some((time) => Math.abs(whenMs - time) < entry.cooldownMs)) return null;
+    const { context, master } = ensureGraph();
+    const requestedAudioTime =
+      playOptions.atAudioTime ??
+      (playOptions.atMs === undefined ? 0 : audioTimeFor(context, playOptions.atMs));
+    const duck = duckFor(times, whenMs);
+    times.push(whenMs);
+    let voice: VoiceHandle | null = null;
+    signal?.addEventListener(
+      'abort',
+      () => {
+        const index = times.indexOf(whenMs);
+        if (index >= 0) times.splice(index, 1);
+        voice?.stop(cancelFadeMs);
+      },
+      { once: true },
+    );
+    if (!(await waitForRunning(context)) || signal?.aborted) return null;
+
+    const rotation = variants.get(cue) ?? 0;
+    const variant = Math.abs(Math.trunc(playOptions.variant ?? rotation)) % variantCount;
+    if (playOptions.variant === undefined) variants.set(cue, rotation + 1);
+    const source = context.createBufferSource();
+    source.buffer = bufferFor(context, sound, variant);
+    source.playbackRate.value = playOptions.pitch ?? 1;
+    const placement = placementOf(playOptions.element);
+    const gain = context.createGain();
+    gain.gain.value = categoryGain * duck * placement.gain * 10 ** ((playOptions.gainDb ?? 0) / 20);
+    const lowpass = context.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.Q.value = 0;
+    lowpass.frequency.value = Math.min(placement.cutoffHz, context.sampleRate / 2);
+    const panner = context.createStereoPanner();
+    panner.pan.value = playOptions.pan ?? placement.pan;
+    source.connect(gain);
+    gain.connect(lowpass);
+    lowpass.connect(panner);
+    panner.connect(master);
+    const startAudioTime = Math.max(context.currentTime, requestedAudioTime);
+    const endAudioTime = startAudioTime + source.buffer.duration / source.playbackRate.value;
+
+    const handle: VoiceHandle = {
+      cue,
+      variant,
+      startAudioTime,
+      endAudioTime,
+      stop(fadeMs) {
+        voices.remove(handle);
+        if (context.currentTime < startAudioTime) {
+          source.stop(startAudioTime);
+          return;
+        }
+        const at = context.currentTime;
+        gain.gain.setTargetAtTime(0, at, fadeMs / 1000 / 3);
+        source.stop(at + fadeMs / 1000);
+      },
+      release(fadeMs = stealFadeMs) {
+        handle.stop(fadeMs);
+      },
+    };
+    voice = handle;
+    source.addEventListener('ended', () => voices.remove(handle));
+
+    const soundingAtStart = (other: VoiceHandle) =>
+      other.startAudioTime <= startAudioTime && other.endAudioTime > startAudioTime;
+    const sameCue = [...voices.items()].filter(
+      (other) => other.cue === cue && soundingAtStart(other),
+    );
+    const oldestSame = sameCue[0];
+    if (sameCue.length >= entry.maxVoices && oldestSame) oldestSame.stop(stealFadeMs);
+    voices.add(handle, soundingAtStart)?.stop(stealFadeMs);
+    source.start(startAudioTime);
+    return handle;
+  };
+
   return {
     async follow(name, followOptions) {
       const spec = palette().follow[name];
@@ -308,91 +410,22 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       };
     },
     async play(cue, playOptions = {}) {
-      const { signal } = playOptions;
-      if (signal?.aborted) return null;
       const entry = palette().cues[cue];
-      const categoryGain = settings.categories?.[entry.category] ?? 1;
-      if (volume() <= 0 || categoryGain <= 0) return null;
-      const whenMs = playOptions.atMs ?? performance.now();
-      const times = requests.get(cue) ?? [];
-      requests.set(cue, times);
-      for (let index = times.length - 1; index >= 0; index--) {
-        if ((times[index] ?? 0) <= whenMs - requestMemoryMs) times.splice(index, 1);
-      }
-      if (times.some((time) => Math.abs(whenMs - time) < entry.cooldownMs)) return null;
-      const { context, master } = ensureGraph();
-      const requestedAudioTime =
-        playOptions.atAudioTime ??
-        (playOptions.atMs === undefined ? 0 : audioTimeFor(context, playOptions.atMs));
-      const duck = duckFor(times, whenMs);
-      times.push(whenMs);
-      let voice: VoiceHandle | null = null;
-      signal?.addEventListener(
-        'abort',
-        () => {
-          const index = times.indexOf(whenMs);
-          if (index >= 0) times.splice(index, 1);
-          voice?.stop(cancelFadeMs);
-        },
-        { once: true },
+      return start(
+        { name: cue, strikes: entry.strikes, cacheKey: `${palette().name}/${cue}`, entry },
+        playOptions,
       );
-      if (!(await waitForRunning(context)) || signal?.aborted) return null;
-
-      const rotation = variants.get(cue) ?? 0;
-      const variant = Math.abs(Math.trunc(playOptions.variant ?? rotation)) % variantCount;
-      if (playOptions.variant === undefined) variants.set(cue, rotation + 1);
-      const source = context.createBufferSource();
-      source.buffer = bufferFor(context, cue, variant);
-      source.playbackRate.value = playOptions.pitch ?? 1;
-      const placement = placementOf(playOptions.element);
-      const gain = context.createGain();
-      gain.gain.value =
-        categoryGain * duck * placement.gain * 10 ** ((playOptions.gainDb ?? 0) / 20);
-      const lowpass = context.createBiquadFilter();
-      lowpass.type = 'lowpass';
-      lowpass.Q.value = 0;
-      lowpass.frequency.value = Math.min(placement.cutoffHz, context.sampleRate / 2);
-      const panner = context.createStereoPanner();
-      panner.pan.value = playOptions.pan ?? placement.pan;
-      source.connect(gain);
-      gain.connect(lowpass);
-      lowpass.connect(panner);
-      panner.connect(master);
-      const startAudioTime = Math.max(context.currentTime, requestedAudioTime);
-      const endAudioTime = startAudioTime + source.buffer.duration / source.playbackRate.value;
-
-      const handle: VoiceHandle = {
-        cue,
-        variant,
-        startAudioTime,
-        endAudioTime,
-        stop(fadeMs) {
-          voices.remove(handle);
-          if (context.currentTime < startAudioTime) {
-            source.stop(startAudioTime);
-            return;
-          }
-          const at = context.currentTime;
-          gain.gain.setTargetAtTime(0, at, fadeMs / 1000 / 3);
-          source.stop(at + fadeMs / 1000);
+    },
+    playCue(id, strikes, playOptions = {}) {
+      return start(
+        {
+          name: id,
+          strikes,
+          cacheKey: `custom/${id}/${JSON.stringify(strikes)}`,
+          entry: customEntry,
         },
-        release(fadeMs = stealFadeMs) {
-          handle.stop(fadeMs);
-        },
-      };
-      voice = handle;
-      source.addEventListener('ended', () => voices.remove(handle));
-
-      const soundingAtStart = (other: VoiceHandle) =>
-        other.startAudioTime <= startAudioTime && other.endAudioTime > startAudioTime;
-      const sameCue = [...voices.items()].filter(
-        (other) => other.cue === cue && soundingAtStart(other),
+        playOptions,
       );
-      const oldestSame = sameCue[0];
-      if (sameCue.length >= entry.maxVoices && oldestSame) oldestSame.stop(stealFadeMs);
-      voices.add(handle, soundingAtStart)?.stop(stealFadeMs);
-      source.start(startAudioTime);
-      return handle;
     },
     configure(next) {
       if (next.palette || next.materials) cache.clear();

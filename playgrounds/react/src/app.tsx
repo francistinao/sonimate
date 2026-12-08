@@ -1,5 +1,6 @@
 import { CardList } from './components/card-list.tsx';
 import { EmailForm } from './components/email-form.tsx';
+import { IconRow } from './components/icon-row.tsx';
 import { PressButton } from './components/press-button.tsx';
 import { RouteSwitch } from './components/route-switch.tsx';
 import { Sheet } from './components/sheet.tsx';
@@ -19,6 +20,10 @@ export function App() {
       <section>
         <h2>Press</h2>
         <PressButton>Save changes</PressButton>
+      </section>
+      <section>
+        <h2>Icons</h2>
+        <IconRow />
       </section>
       <section>
         <h2>Toggle</h2>

@@ -138,3 +138,44 @@ describe('audio engine', () => {
     expect(voices.every((voice) => voice !== null)).toBe(true);
   });
 });
+
+describe('custom cues', () => {
+  it('plays the strikes it is handed under their own id', async () => {
+    const context = offline();
+    const audio = createAudio({ context: () => context });
+    const voice = await audio.playCue('icon:check', [
+      { material: 'tick', atSeconds: 0 },
+      { material: 'tick', atSeconds: 0.3 },
+    ]);
+    expect(voice?.cue).toBe('icon:check');
+    const channel = (await context.startRendering()).getChannelData(0);
+    const second = windowEnergy(channel, 0.3, 0.33);
+    expect(windowEnergy(channel, 0, 0.03)).toBeGreaterThan(1e-4);
+    expect(second).toBeGreaterThan(windowEnergy(channel, 0.2, 0.23) * 10);
+  });
+
+  it('stays silent when muted', async () => {
+    const audio = createAudio({ context: offline, muted: true });
+    expect(await audio.playCue('icon:check', [{ material: 'tick', atSeconds: 0 }])).toBeNull();
+  });
+});
+
+describe('custom cue identity', () => {
+  it('renders new strikes when an id is reused with different strikes', async () => {
+    const context = offline();
+    const audio = createAudio({ context: () => context });
+    await audio.playCue('icon:reused', [{ material: 'tick', atSeconds: 0 }], { variant: 0 });
+    await audio.playCue('icon:reused', [{ material: 'tick', atSeconds: 0.3 }], { variant: 0 });
+    const channel = (await context.startRendering()).getChannelData(0);
+    expect(windowEnergy(channel, 0.3, 0.33)).toBeGreaterThan(1e-4);
+  });
+
+  it('reports an unknown palette cue as a rejection, not a throw', async () => {
+    const audio = createAudio({ context: offline });
+    let result: unknown = null;
+    expect(() => {
+      result = Reflect.apply(audio.play, audio, ['nope']);
+    }).not.toThrow();
+    await expect(Promise.resolve(result)).rejects.toThrow();
+  });
+});

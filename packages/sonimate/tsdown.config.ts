@@ -5,6 +5,7 @@ export default defineConfig({
     index: 'src/index.ts',
     intents: 'src/intents/index.ts',
     auto: 'src/auto/index.ts',
+    icons: 'src/icons/index.ts',
     gesture: 'src/core/gesture.ts',
     sequence: 'src/core/sequence.ts',
     presence: 'src/core/presence.ts',

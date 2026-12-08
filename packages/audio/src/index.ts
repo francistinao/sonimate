@@ -1,7 +1,13 @@
 export type {} from './augment.ts';
 export { attachSound } from './bindings/attach-sound.ts';
 export type { CueRef, SoundOption } from './bindings/sound-option.ts';
-export { configureAudio, followLive, play, unlockOnFirstGesture } from './default-engine.ts';
+export {
+  configureAudio,
+  followLive,
+  play,
+  playCue,
+  unlockOnFirstGesture,
+} from './default-engine.ts';
 export type {
   AudioEngine,
   AudioOptions,

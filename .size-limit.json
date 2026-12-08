@@ -41,6 +41,13 @@
     "brotli": true
   },
   {
+    "name": "sonimate/icons",
+    "path": "packages/sonimate/dist/icons.js",
+    "ignore": ["@sonimate/core", "@sonimate/audio"],
+    "limit": "3 KB",
+    "brotli": true
+  },
+  {
     "name": "@sonimate/react",
     "path": "packages/react/dist/index.js",
     "ignore": ["react", "sonimate"],

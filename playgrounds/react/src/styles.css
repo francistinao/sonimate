@@ -174,3 +174,26 @@ h2 {
   background: #f2f2f7;
   min-width: 240px;
 }
+
+.icon-row {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: #f2f2f7;
+  color: #1d1d1f;
+  cursor: pointer;
+}
+
+.icon-button svg {
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+}

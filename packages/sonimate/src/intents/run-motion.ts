@@ -22,14 +22,14 @@ export function playCue(element: Element, cue: CueName, options: IntentOptions):
   if (options.sound !== false) void play(cue, { element });
 }
 
-function handBack(element: HTMLElement, keys: readonly string[]): void {
+function handBack(element: HTMLElement | SVGElement, keys: readonly string[]): void {
   for (const key of keys) {
     if (atRest[key]?.(element.style.getPropertyValue(key))) element.style.removeProperty(key);
   }
 }
 
 export function runMotion(
-  element: HTMLElement,
+  element: HTMLElement | SVGElement,
   keyframes: Keyframes,
   cue: CueName | null,
   options: IntentOptions,

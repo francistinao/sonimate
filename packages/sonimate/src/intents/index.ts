@@ -11,6 +11,7 @@ export { type DragIntentOptions, drag } from './drag.ts';
 export { type EffectIntentOptions, type EffectTrigger, effectIntent } from './effect.ts';
 export { type EnterOptions, enter } from './enter.ts';
 export { error } from './error.ts';
+export { focus } from './focus.ts';
 export { type HoverOptions, hover } from './hover.ts';
 export { notify } from './notify.ts';
 export { open } from './open.ts';

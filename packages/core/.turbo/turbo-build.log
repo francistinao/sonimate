@@ -1,0 +1,13 @@
+$ tsdown
+ℹ tsdown v0.23.7 powered by rolldown v1.3.3
+ℹ config file: /Users/garuda/Documents/personal/sonimate/packages/core/tsdown.config.ts 
+ℹ entry: src/index.ts
+ℹ tsconfig: tsconfig.json
+ℹ Build start
+ℹ Cleaning 2 files
+ℹ dist/index.js    0.31 kB │ gzip: 0.18 kB
+ℹ dist/index.d.ts  0.24 kB │ gzip: 0.11 kB
+ℹ 2 files, total: 0.55 kB
+✔ Build complete in 32ms
+✔ [attw] No problems found (188ms)
+✔ [publint] No issues found (190ms)

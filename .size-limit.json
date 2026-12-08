@@ -44,7 +44,7 @@
     "name": "sonimate/auto",
     "path": "packages/sonimate/dist/auto.js",
     "ignore": ["@sonimate/core", "@sonimate/audio"],
-    "limit": "8.5 KB",
+    "limit": "8.55 KB",
     "brotli": true
   },
   {

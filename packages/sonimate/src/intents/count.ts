@@ -22,7 +22,9 @@ const numberOf = (value: string | null | undefined) => {
 export function count(element: HTMLElement, options: CountOptions = {}): CountControls {
   prepareAudio(options);
   const formatter = new Intl.NumberFormat(undefined, options.format);
-  const state = { value: numberOf(element.dataset.value) ?? numberOf(element.textContent) ?? 0 };
+  const initial = numberOf(element.dataset.value);
+  const showing = initial !== null && element.textContent === formatter.format(initial);
+  const state = { value: showing ? initial : (numberOf(element.textContent) ?? 0) };
   let lastTick = Number.NEGATIVE_INFINITY;
 
   const set = async (target: number) => {
@@ -54,5 +56,6 @@ export function count(element: HTMLElement, options: CountOptions = {}): CountCo
     if (target !== null) void set(target);
   });
   observer.observe(element, { attributes: true, attributeFilter: ['data-value'] });
+  if (initial !== null && !showing) void set(initial);
   return { set, dispose: () => observer.disconnect() };
 }

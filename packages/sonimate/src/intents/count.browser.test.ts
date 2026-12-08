@@ -53,6 +53,24 @@ describe('count', () => {
     expect(element.textContent).toBe('75');
   });
 
+  it('counts from its text to data-value when attached', async () => {
+    const sounds = recordSounds();
+    const element = label();
+    element.dataset.value = '75';
+    count(element, { format: whole, duration: 0.2 });
+    await sounds.settle(400);
+    expect(element.textContent).toBe('75');
+  });
+
+  it('leaves text that already shows data-value alone', async () => {
+    const sounds = recordSounds();
+    const element = label(new Intl.NumberFormat(undefined, whole).format(1280));
+    element.dataset.value = '1280';
+    count(element, { format: whole, duration: 0.2 });
+    await sounds.settle(300);
+    expect(sounds.calls).toEqual([]);
+  });
+
   it('thins its ticks', async () => {
     const sounds = recordSounds();
     const element = label();

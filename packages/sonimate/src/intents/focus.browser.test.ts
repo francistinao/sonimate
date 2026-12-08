@@ -14,6 +14,14 @@ function field(): HTMLInputElement {
   return element;
 }
 
+async function tabTo(element: HTMLElement) {
+  const before = document.createElement('button');
+  element.before(before);
+  before.focus();
+  await userEvent.tab();
+  expect(document.activeElement).toBe(element);
+}
+
 function reduceMotion() {
   vi.spyOn(globalThis, 'matchMedia').mockImplementation(
     (query: string) =>
@@ -36,8 +44,7 @@ describe('focus', () => {
     const sounds = recordSounds();
     const input = field();
     focus(input);
-    await userEvent.tab();
-    expect(document.activeElement).toBe(input);
+    await tabTo(input);
     await sounds.settle(500);
     expect(level(input)).toBeCloseTo(1, 1);
     input.blur();
@@ -58,16 +65,18 @@ describe('focus', () => {
 
   it('is silent by default', async () => {
     const sounds = recordSounds();
-    focus(field(), { transition: quick });
-    await userEvent.tab();
+    const input = field();
+    focus(input, { transition: quick });
+    await tabTo(input);
     await sounds.settle(50);
     expect(sounds.calls).toEqual([]);
   });
 
   it('plays tick when sound is true', async () => {
     const sounds = recordSounds();
-    focus(field(), { transition: quick, sound: true });
-    await userEvent.tab();
+    const input = field();
+    focus(input, { transition: quick, sound: true });
+    await tabTo(input);
     await sounds.settle(50);
     expect(cues(sounds.calls)).toEqual(['tick']);
   });
@@ -77,7 +86,7 @@ describe('focus', () => {
     recordSounds();
     const input = field();
     focus(input);
-    await userEvent.tab();
+    await tabTo(input);
     await nextFrame();
     await nextFrame();
     expect(level(input)).toBe(1);
@@ -87,7 +96,7 @@ describe('focus', () => {
     const sounds = recordSounds();
     const input = field();
     focus(input, { transition: quick }).dispose();
-    await userEvent.tab();
+    await tabTo(input);
     await sounds.settle(100);
     expect(level(input)).toBe(0);
   });

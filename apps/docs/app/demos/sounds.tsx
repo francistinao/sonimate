@@ -1,9 +1,8 @@
-import { useEffect } from 'react';
-import { configureAudio, crisp, cueNames, play, soft, type Travel } from 'sonimate';
+import { cueNames, play, type Travel } from 'sonimate';
 import { trailingOptions } from '../lib/literal.ts';
+import { paletteNames } from '../lib/palette.ts';
 import { type Demo, type DemoState, num, text } from './types.ts';
 
-const palettes = { soft, crisp } as const;
 const isCrisp = (state: DemoState) => text(state, 'palette') === 'crisp';
 const travels: readonly string[] = ['none', 'left', 'right', 'up', 'down'];
 const isTravel = (value: string): value is Travel => value !== 'none' && travels.includes(value);
@@ -21,13 +20,6 @@ function optionsOf(state: DemoState) {
 
 function SoundsStage({ state }: { state: DemoState }) {
   const selected = text(state, 'cue');
-  const palette = isCrisp(state) ? palettes.crisp : palettes.soft;
-  useEffect(() => {
-    configureAudio({ palette });
-    return () => {
-      configureAudio({ palette: soft });
-    };
-  }, [palette]);
   return (
     <div className="flex max-w-80 flex-wrap justify-center gap-1.5">
       {cueNames.map((cue) => (
@@ -54,7 +46,7 @@ export const soundsDemo: Demo = {
       kind: 'segmented',
       key: 'palette',
       label: 'Palette',
-      options: Object.keys(palettes),
+      options: paletteNames,
       quick: true,
     },
     { kind: 'select', key: 'cue', label: 'Cue in code', options: cueNames, quick: true },

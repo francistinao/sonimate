@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { configureAudio } from 'sonimate';
+import { paletteOf, storedPalette } from './palette.ts';
 
 const storageKey = 'sonimate-muted';
 const listeners = new Set<() => void>();
@@ -11,7 +12,7 @@ export function startSound(): void {
   } catch {
     muted = false;
   }
-  configureAudio({ muted });
+  configureAudio({ muted, palette: paletteOf(storedPalette()) });
 }
 
 export function setMuted(next: boolean): void {

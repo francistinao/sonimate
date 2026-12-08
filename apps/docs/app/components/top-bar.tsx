@@ -1,5 +1,6 @@
 import { Menu, Moon, Sun, Volume2, VolumeX } from 'lucide-react';
 import { Link, NavLink } from 'react-router';
+import { paletteNames, setPalette, usePalette } from '../lib/palette.ts';
 import { setMuted, useMuted } from '../lib/sound.ts';
 import { setTheme, useTheme } from '../lib/theme.ts';
 import { GitHubMark } from './github-mark.tsx';
@@ -17,6 +18,7 @@ const iconButton =
 export function TopBar({ onMenu }: { onMenu?(): void }) {
   const muted = useMuted();
   const theme = useTheme();
+  const palette = usePalette();
   return (
     <header className="sticky top-0 z-40 border-line border-b bg-[color-mix(in_srgb,var(--page)_72%,transparent)] backdrop-blur-xl backdrop-saturate-150">
       <nav className="mx-auto flex h-12 max-w-[1200px] items-center gap-1 px-4 text-[13px]">
@@ -47,6 +49,20 @@ export function TopBar({ onMenu }: { onMenu?(): void }) {
           ))}
         </div>
         <div className="ml-auto flex items-center gap-0.5">
+          <fieldset className="mr-1.5 hidden min-[400px]:flex rounded-[7px] bg-fill p-0.5 text-[12px]">
+            <legend className="sr-only">Sound palette</legend>
+            {paletteNames.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={palette === name}
+                onClick={() => setPalette(name)}
+                className={`rounded-[5px] px-2 py-0.5 capitalize ${palette === name ? 'bg-raised text-ink shadow-[var(--shadow-raised)]' : 'text-ink-soft hover:text-ink'}`}
+              >
+                {name}
+              </button>
+            ))}
+          </fieldset>
           <button
             type="button"
             className={iconButton}

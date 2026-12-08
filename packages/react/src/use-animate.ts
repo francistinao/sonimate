@@ -1,16 +1,17 @@
 import { type RefCallback, useCallback, useRef } from 'react';
-import { type AnimationControls, type AnimationOptions, animate, type Keyframe } from 'sonimate';
+import { type AnimationControls, type AnimationOptions, animate } from 'sonimate';
+import type { Keyframes } from 'sonimate/intents';
 
-type Keyframes = Readonly<Record<string, Keyframe | readonly Keyframe[]>>;
+export type AnimateFunction = (
+  keyframes: Keyframes,
+  options?: AnimationOptions,
+) => AnimationControls | null;
 
-export function useAnimate(): [
-  RefCallback<HTMLElement>,
-  (keyframes: Keyframes, options?: AnimationOptions) => AnimationControls | null,
-] {
-  const element = useRef<HTMLElement | null>(null);
+export function useAnimate<E extends Element = HTMLElement>(): [RefCallback<E>, AnimateFunction] {
+  const element = useRef<E | null>(null);
   const running = useRef(new Set<AnimationControls>());
 
-  const ref = useCallback<RefCallback<HTMLElement>>((node) => {
+  const ref = useCallback<RefCallback<E>>((node) => {
     element.current = node;
     return () => {
       for (const controls of running.current) controls.stop();
@@ -19,7 +20,7 @@ export function useAnimate(): [
     };
   }, []);
 
-  const run = useCallback((keyframes: Keyframes, options?: AnimationOptions) => {
+  const run = useCallback<AnimateFunction>((keyframes, options) => {
     if (!element.current) return null;
     const controls = animate(element.current, keyframes, options);
     running.current.add(controls);

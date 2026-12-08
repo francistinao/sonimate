@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sonimate auto playground</title>
+  </head>
+  <body>
+    <main class="gallery" data-testid="gallery" data-active-voices="0">
+      <h1>Sonimate auto playground</h1>
+      <section>
+        <h2>Press</h2>
+        <button type="button" class="button" data-sonimate="press" data-testid="press-button">
+          Save changes
+        </button>
+      </section>
+      <section>
+        <h2>Toggle</h2>
+        <button
+          type="button"
+          role="switch"
+          class="switch"
+          aria-checked="false"
+          aria-label="Notifications"
+          data-sonimate="toggle"
+          data-testid="toggle-switch"
+        >
+          <span class="switch-thumb" data-part="thumb" data-testid="toggle-thumb"></span>
+        </button>
+      </section>
+      <section>
+        <h2>Sheet</h2>
+        <button type="button" class="button" data-testid="sheet-trigger">Open sheet</button>
+        <dialog class="sheet" data-sonimate="open" data-testid="sheet">
+          <h3>Share</h3>
+          <p>Anyone with the link can view this file.</p>
+          <form method="dialog">
+            <button type="submit" class="button" data-testid="sheet-close">Done</button>
+          </form>
+        </dialog>
+      </section>
+      <section>
+        <h2>Success</h2>
+        <button
+          type="button"
+          class="button"
+          data-sonimate="success"
+          data-sonimate-on="click"
+          data-testid="success-button"
+        >
+          Publish
+        </button>
+      </section>
+      <section>
+        <h2>Added later</h2>
+        <button type="button" class="button" data-testid="add-button">Add a button</button>
+        <div data-testid="added"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

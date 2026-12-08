@@ -1,0 +1,12 @@
+{
+  "name": "@sonimate/adapter-conformance",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/scenarios.ts"
+  },
+  "dependencies": {
+    "sonimate": "workspace:*"
+  }
+}

@@ -1,5 +1,6 @@
 export { animate, releaseKeys } from './animation/animate.ts';
 export { toLinearEasing } from './animation/linear-easing.ts';
+export { predictDuration } from './animation/transition.ts';
 export type { AnimationControls, AnimationOptions, Transition } from './animation/types.ts';
 export {
   type MotionEndEvent,

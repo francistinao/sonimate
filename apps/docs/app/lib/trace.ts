@@ -52,8 +52,3 @@ export function traceLabel(burst: readonly TracedCue[], muted: boolean): string 
     .map((entry) => `${entry.cue} ${((entry.startTime - first.startTime) / 1000).toFixed(2)} s`)
     .join(' · ');
 }
-
-export function sweep(elapsedMs: number, durationMs: number, reduced: boolean): number {
-  if (reduced || durationMs <= 0) return 1;
-  return Math.min(1, Math.max(0, elapsedMs / durationMs));
-}

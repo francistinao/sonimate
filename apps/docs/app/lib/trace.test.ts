@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { belongsToStage, burstOf, envelope, sweep, type TracedCue, traceLabel } from './trace.ts';
+import { belongsToStage, burstOf, envelope, type TracedCue, traceLabel } from './trace.ts';
 
 const traced = (cue: string, startTime: number): TracedCue => ({
   cue,
@@ -76,16 +76,5 @@ describe('traceLabel', () => {
     expect(traceLabel([traced('press', 1000), traced('release', 1180)], false)).toBe(
       'press 0.00 s · release 0.18 s',
     );
-  });
-});
-
-describe('sweep', () => {
-  it('follows elapsed time and stops at the end', () => {
-    expect(sweep(50, 100, false)).toBe(0.5);
-    expect(sweep(500, 100, false)).toBe(1);
-  });
-
-  it('draws at once under reduced motion', () => {
-    expect(sweep(0, 100, true)).toBe(1);
   });
 });

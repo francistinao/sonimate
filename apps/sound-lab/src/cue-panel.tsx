@@ -16,6 +16,8 @@ interface CuePanelProps {
   locked: boolean;
   onChange: (cue: PaletteCue) => void;
   onPlay: (variant: number) => void;
+  compareWith: string;
+  onCompare: () => void;
 }
 
 const materialNames = Object.keys(materials).filter((key): key is MaterialName => key in materials);
@@ -140,7 +142,15 @@ function SweepFields({ name, index, sweep, locked, onChange }: SweepFieldsProps)
   );
 }
 
-export function CuePanel({ name, cue, locked, onChange, onPlay }: CuePanelProps) {
+export function CuePanel({
+  name,
+  cue,
+  locked,
+  onChange,
+  onPlay,
+  compareWith,
+  onCompare,
+}: CuePanelProps) {
   const setEvent = (index: number, next: CueEvent) =>
     onChange({ ...cue, strikes: cue.strikes.map((s, i) => (i === index ? next : s)) });
 
@@ -179,6 +189,9 @@ export function CuePanel({ name, cue, locked, onChange, onPlay }: CuePanelProps)
             Play {variant}
           </button>
         ))}
+        <button type="button" data-testid={`cue-${name}-compare`} onClick={onCompare}>
+          Play in {compareWith}
+        </button>
       </div>
     </section>
   );

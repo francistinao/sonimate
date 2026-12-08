@@ -88,5 +88,13 @@
     "ignore": ["@sonimate/core", "@sonimate/audio"],
     "limit": "4 KB",
     "brotli": true
+  },
+  {
+    "name": "@sonimate/audio { crisp }",
+    "path": "packages/audio/dist/index.js",
+    "import": "{ crisp }",
+    "ignore": ["@sonimate/core"],
+    "limit": "2 KB",
+    "brotli": true
   }
 ]

@@ -7,7 +7,8 @@ export interface LabState {
 
 const storageKey = 'sonimate.sound-lab.saved';
 
-export const defaultState: LabState = { materials, palette: soft };
+const keyFor = (palette: Palette) =>
+  palette.name === soft.name ? storageKey : `${storageKey}.${palette.name}`;
 
 const isLabState = (value: unknown): value is LabState =>
   typeof value === 'object' &&
@@ -17,29 +18,30 @@ const isLabState = (value: unknown): value is LabState =>
   typeof value.materials === 'object' &&
   typeof value.palette === 'object';
 
-function withDefaults(saved: LabState): LabState {
+function withDefaults(saved: LabState, base: Palette): LabState {
   return {
     materials: { ...materials, ...saved.materials },
     palette: {
-      ...soft,
+      ...base,
       ...saved.palette,
-      cues: { ...soft.cues, ...saved.palette.cues },
-      follow: { ...soft.follow, ...saved.palette.follow },
+      cues: { ...base.cues, ...saved.palette.cues },
+      follow: { ...base.follow, ...saved.palette.follow },
     },
   };
 }
 
-export function loadSaved(): LabState {
-  const raw = localStorage.getItem(storageKey);
-  if (raw === null) return defaultState;
+export function loadSaved(base: Palette = soft): LabState {
+  const fallback = { materials, palette: base };
+  const raw = localStorage.getItem(keyFor(base));
+  if (raw === null) return fallback;
   try {
     const parsed: unknown = JSON.parse(raw);
-    return isLabState(parsed) ? withDefaults(parsed) : defaultState;
+    return isLabState(parsed) ? withDefaults(parsed, base) : fallback;
   } catch {
-    return defaultState;
+    return fallback;
   }
 }
 
 export function save(state: LabState): void {
-  localStorage.setItem(storageKey, JSON.stringify(state));
+  localStorage.setItem(keyFor(state.palette), JSON.stringify(state));
 }

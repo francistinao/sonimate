@@ -61,3 +61,12 @@ test('loads a palette saved before the new cues existed', async ({ page }) => {
   await expect(page.getByTestId('material-wood-level')).toBeVisible();
   await page.evaluate(() => localStorage.removeItem('sonimate.sound-lab.saved'));
 });
+
+test('switches palettes and compares a cue in the other one', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('cue-tap-compare')).toHaveText('Play in crisp');
+  await page.getByTestId('palette').selectOption('crisp');
+  await expect(page.getByTestId('cue-tap-compare')).toHaveText('Play in soft');
+  await page.getByRole('button', { name: 'Copy as code' }).click();
+  await expect(page.locator('textarea.source')).toContainText('export const crisp: Palette');
+});

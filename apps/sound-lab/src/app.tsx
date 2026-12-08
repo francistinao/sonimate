@@ -1,9 +1,11 @@
 import {
   type CueName,
   createAudio,
+  crisp,
   cueNames,
   type MaterialName,
   materials,
+  soft,
   type Travel,
 } from '@sonimate/audio';
 import { useEffect, useRef, useState } from 'react';
@@ -13,11 +15,13 @@ import { type LabState, loadSaved, save } from './saved-state.ts';
 import { materialsToSource, paletteToSource } from './to-source.ts';
 
 const travels = ['none', 'left', 'right', 'up', 'down'] as const;
+const palettes = [soft, crisp] as const;
 
 const materialNames = Object.keys(materials).filter((key): key is MaterialName => key in materials);
 
 export function App() {
-  const [saved, setSaved] = useState<LabState>(loadSaved);
+  const [paletteName, setPaletteName] = useState(soft.name);
+  const [saved, setSaved] = useState<LabState>(() => loadSaved());
   const [working, setWorking] = useState<LabState>(saved);
   const [showing, setShowing] = useState<'working' | 'saved'>('working');
   const [source, setSource] = useState('');
@@ -25,8 +29,26 @@ export function App() {
   const [engine] = useState(() =>
     createAudio({ materials: saved.materials, palette: saved.palette }),
   );
+  const [comparing] = useState(() => createAudio());
   const root = useRef<HTMLDivElement>(null);
   const shown = showing === 'working' ? working : saved;
+  const other = palettes.find((palette) => palette.name !== paletteName) ?? soft;
+
+  useEffect(() => {
+    comparing.configure({ palette: other });
+  }, [comparing, other]);
+
+  useEffect(() => comparing.unlockOnFirstGesture(), [comparing]);
+
+  const switchPalette = (name: string) => {
+    const base = palettes.find((palette) => palette.name === name);
+    if (!base) return;
+    const next = loadSaved(base);
+    setPaletteName(base.name);
+    setSaved(next);
+    setWorking(next);
+    setShowing('working');
+  };
 
   useEffect(() => {
     engine.configure({ materials: shown.materials, palette: shown.palette });
@@ -80,6 +102,20 @@ export function App() {
           Save
         </button>
         <label>
+          Palette{' '}
+          <select
+            data-testid="palette"
+            value={paletteName}
+            onChange={(event) => switchPalette(event.target.value)}
+          >
+            {palettes.map((palette) => (
+              <option key={palette.name} value={palette.name}>
+                {palette.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
           Travel{' '}
           <select
             data-testid="travel"
@@ -110,6 +146,8 @@ export function App() {
             cue={shown.palette.cues[name]}
             locked={showing === 'saved'}
             onPlay={(variant) => play(name, variant)}
+            compareWith={other.name}
+            onCompare={() => void comparing.play(name)}
             onChange={(cue) =>
               edit({
                 ...working,

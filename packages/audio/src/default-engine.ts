@@ -7,6 +7,7 @@ import {
   type PlayOptions,
   type Voice,
 } from './engine/create-audio.ts';
+import type { SoundListener } from './engine/sound-event.ts';
 import { soft } from './palette/soft.ts';
 import type { Category, CueName } from './palette/types.ts';
 import type { Cue } from './sources/cue.ts';
@@ -17,6 +18,7 @@ interface SharedAudio {
 }
 
 const sharedKey = Symbol.for('sonimate.audio');
+const waiting = new Set<(engine: AudioEngine) => void>();
 
 const isSharedAudio = (value: unknown): value is SharedAudio =>
   typeof value === 'object' && value !== null && 'engine' in value && 'detach' in value;
@@ -34,6 +36,8 @@ export function configureAudio(options: Omit<AudioOptions, 'context'> = {}): Aud
   }
   const engine = createAudio(options);
   Reflect.set(globalThis, sharedKey, { engine, detach: attachSound(engine) });
+  for (const attach of waiting) attach(engine);
+  waiting.clear();
   engine.unlockOnFirstGesture();
   return engine;
 }
@@ -58,4 +62,18 @@ export function followLive(sound: 'friction', options?: { element?: Element }): 
 
 export function unlockOnFirstGesture(): () => void {
   return shared()?.engine.unlockOnFirstGesture() ?? (() => {});
+}
+
+export function onSound(listener: SoundListener): () => void {
+  const engine = shared()?.engine;
+  if (engine) return engine.onSound(listener);
+  let detach = () => {};
+  const attach = (created: AudioEngine) => {
+    detach = created.onSound(listener);
+  };
+  waiting.add(attach);
+  return () => {
+    waiting.delete(attach);
+    detach();
+  };
 }

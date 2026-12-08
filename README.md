@@ -461,6 +461,23 @@ configureAudio({ volume: 0.5, categories: { feedback: 1, motion: 0.6, notificati
 - **Other audio:** where the browser supports it, the audio session is set to `ambient`, so the user's music keeps playing. Audio suspends while the tab is hidden.
 - **Load and visibility:** the engine plays at most 16 voices at once, with a cooldown per cue, and quietens rapid repeats. Every sound comes with a visual change.
 
+### Listening to sounds
+
+`onSound` tells you about every sound the engine actually plays, for meters, visualisers or tests. Skipped sounds (muted, cooldown, audio not ready) are not reported.
+
+```ts
+import { onSound } from 'sonimate';
+
+const stop = onSound((event) => {
+  if (event.kind === 'cue') draw(event.samples, event.sampleRate, event.startTime);
+  if (event.kind === 'level') meter(event.level);
+});
+```
+
+- `cue`: a one-shot sound, with the samples as played (after variant, pitch and gain), `startTime` in `performance.now()` milliseconds, `duration` in seconds and the `element` it was played for.
+- `follow`: a friction sound bound to an animation, with its whole level curve.
+- `level`: a live friction level from `followLive`, and `0` when it stops.
+
 ## Packages and sizes
 
 Sizes are minified and brotli-compressed. Each row is checked by `pnpm size`.

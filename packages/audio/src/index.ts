@@ -5,6 +5,7 @@ export {
   configureAudio,
   cueCategory,
   followLive,
+  onSound,
   play,
   playCue,
   unlockOnFirstGesture,
@@ -19,6 +20,7 @@ export type {
   Voice,
 } from './engine/create-audio.ts';
 export { createAudio } from './engine/create-audio.ts';
+export type { SoundEvent, SoundListener } from './engine/sound-event.ts';
 export { crisp } from './palette/crisp.ts';
 export { cueNames } from './palette/cue-names.ts';
 export { soft } from './palette/soft.ts';

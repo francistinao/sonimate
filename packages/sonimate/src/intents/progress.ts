@@ -14,9 +14,12 @@ function ratioOf(element: HTMLElement): number {
 export function progress(element: HTMLElement, options: IntentOptions = {}): IntentControls {
   prepareAudio(options);
   const fill = element.querySelector<HTMLElement>('[data-part="fill"]');
+  const write = (ratio: number) => {
+    element.style.setProperty(variable, String(ratio));
+    if (fill) fill.style.scale = `${ratio} 1`;
+  };
   let current = ratioOf(element);
-  element.style.setProperty(variable, String(current));
-  if (fill) fill.style.scale = `${current} 1`;
+  write(current);
 
   const update = () => {
     const next = ratioOf(element);
@@ -24,6 +27,10 @@ export function progress(element: HTMLElement, options: IntentOptions = {}): Int
     const arrived = next === 1 && current < 1;
     current = next;
     if (arrived) playCue(element, 'complete', options);
+    if (options.motion === false) {
+      write(next);
+      return;
+    }
     runMotion(element, { [variable]: next }, null, options, 'smooth');
     if (fill) runMotion(fill, { scale: `${next} 1` }, null, options, 'smooth');
   };

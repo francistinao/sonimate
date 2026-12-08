@@ -8,6 +8,10 @@ export function focus(element: HTMLElement, options: IntentOptions = {}): Intent
   prepareAudio(motion);
   let shown = false;
   const spring = (to: number) => {
+    if (options.motion === false) {
+      element.style.setProperty(variable, String(to));
+      return;
+    }
     const from = Number(element.style.getPropertyValue(variable) || 0);
     runMotion(element, { [variable]: [from, to] }, null, motion, 'bouncy');
   };

@@ -98,6 +98,16 @@ describe('progress', () => {
     expect(ratio(element)).toBeCloseTo(0.6, 3);
   });
 
+  it('sets the value without motion', async () => {
+    recordSounds();
+    const { element, fill } = bar({ 'aria-valuenow': '0', 'aria-valuemax': '100' });
+    progress(element, { motion: false });
+    element.setAttribute('aria-valuenow', '60');
+    await nextFrame();
+    expect(ratio(element)).toBeCloseTo(0.6, 3);
+    expect(Number(fillScale(fill)[0])).toBeCloseTo(0.6, 3);
+  });
+
   it('stops watching once disposed', async () => {
     const sounds = recordSounds();
     const { element } = bar({ 'aria-valuenow': '10', 'aria-valuemax': '100' });

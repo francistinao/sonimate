@@ -92,6 +92,18 @@ describe('focus', () => {
     expect(level(input)).toBe(1);
   });
 
+  it('sets the focus variable without motion', async () => {
+    recordSounds();
+    const input = field();
+    focus(input, { motion: false });
+    await tabTo(input);
+    await nextFrame();
+    expect(level(input)).toBe(1);
+    input.blur();
+    await nextFrame();
+    expect(level(input)).toBe(0);
+  });
+
   it('stops listening once disposed', async () => {
     const sounds = recordSounds();
     const input = field();

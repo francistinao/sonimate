@@ -26,7 +26,8 @@ const windowEnergy = (samples: Float32Array, fromSeconds: number, toSeconds: num
 describe('audio engine', () => {
   it('skips sounds while the context is not running and never plays them later', async () => {
     const context = new AudioContext();
-    await context.suspend();
+    const suspended = context.suspend();
+    if (context.state === 'running') await suspended;
     const audio = createAudio({ context: () => context });
     expect(await audio.play('tap')).toBeNull();
     context.resume().catch(() => {});

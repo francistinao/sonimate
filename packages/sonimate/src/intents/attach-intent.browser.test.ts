@@ -39,6 +39,22 @@ describe('attachIntent with several names', () => {
 });
 
 describe('parseIntentNames', () => {
+  it('binds a listed name once and skips unknown names', async () => {
+    const sounds = recordSounds();
+    const element = button();
+    const names = ['press', 'press', 'nope'] as unknown as readonly 'press'[];
+    const controls = attachIntent(names, element, { transition: quick });
+    element.dispatchEvent(new PointerEvent('pointerdown'));
+    await sounds.settle(20);
+    expect(cues(sounds.calls)).toEqual(['press']);
+    controls.dispose();
+  });
+
+  it('gives inert controls for an unknown single name', () => {
+    const controls = attachIntent('nope' as unknown as 'press', button());
+    expect(() => controls.dispose()).not.toThrow();
+  });
+
   it('keeps known names once, in order', () => {
     expect(parseIntentNames('press  press nope toggle')).toEqual(['press', 'toggle']);
   });

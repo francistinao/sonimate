@@ -110,8 +110,10 @@ export function attachIntent(
   element: HTMLElement,
   options?: AnyIntentOptions,
 ): AnyIntentControls {
-  if (typeof names === 'string') return intents[names](element, options);
-  const attached = names.map((name) => intents[name](element, options));
+  const list = [...new Set(typeof names === 'string' ? [names] : names)].filter(isIntentName);
+  const [only] = list;
+  if (only && list.length === 1) return intents[only](element, options);
+  const attached = list.map((name) => intents[name](element, options));
   const play = attached.find((controls) => controls.play)?.play;
   const show = attached.find((controls) => controls.show)?.show;
   const hide = attached.find((controls) => controls.hide)?.hide;

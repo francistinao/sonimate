@@ -1,10 +1,12 @@
 import { useIntent } from '@sonimate/react';
 import { useEffect, useRef } from 'react';
+import { usePlayground } from '../config/config-context.tsx';
 
 const visibleMs = 3000;
 
 export function Toast({ message }: { message: string }) {
-  const toast = useIntent<HTMLOutputElement>('notify');
+  const { intentOptions } = usePlayground();
+  const toast = useIntent<HTMLOutputElement>('notify', intentOptions);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
 

@@ -1,7 +1,9 @@
 import { useIntent } from '@sonimate/react';
+import { usePlayground } from '../config/config-context.tsx';
 
 export function Sheet() {
-  const sheet = useIntent<HTMLDialogElement>('open');
+  const { intentOptions } = usePlayground();
+  const sheet = useIntent<HTMLDialogElement>('open', intentOptions);
   return (
     <>
       <button

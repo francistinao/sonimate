@@ -1,14 +1,19 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { viewTransition } from 'sonimate';
+import { usePlayground } from '../config/config-context.tsx';
 
 const pages = ['Overview', 'Activity', 'Settings'] as const;
 
 export function RouteSwitch() {
+  const { config } = usePlayground();
   const [page, setPage] = useState(0);
 
   const next = () => {
-    void viewTransition(() => flushSync(() => setPage((current) => (current + 1) % pages.length)));
+    void viewTransition(() => flushSync(() => setPage((current) => (current + 1) % pages.length)), {
+      motion: config.intent.motion,
+      ...(config.intent.sound ? {} : { sound: false as const }),
+    });
   };
 
   return (

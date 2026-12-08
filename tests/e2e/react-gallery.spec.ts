@@ -184,6 +184,7 @@ test('slider knob drags and snaps to the nearest stop', async ({ page }) => {
   await page.addInitScript(watchVoices);
   await page.goto('/');
   const knob = page.getByTestId('slider-knob');
+  await knob.scrollIntoViewIfNeeded();
   const box = await knob.boundingBox();
   if (!box) throw new Error('no knob');
   const y = box.y + box.height / 2;

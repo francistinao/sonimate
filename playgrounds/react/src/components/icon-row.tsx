@@ -1,8 +1,14 @@
 import { useIntent } from '@sonimate/react';
+import { usePlayground } from '../config/config-context.tsx';
 import { type Glyph, glyphs } from '../glyphs.ts';
 
 function IconButton({ glyph }: { glyph: Glyph }) {
-  const button = useIntent<HTMLButtonElement>('icon', { choreography: glyph.choreography });
+  const { intentOptions, config } = usePlayground();
+  const button = useIntent<HTMLButtonElement>('icon', {
+    ...intentOptions,
+    choreography: glyph.choreography,
+    trigger: config.icon.trigger,
+  });
   return (
     <button
       ref={button}

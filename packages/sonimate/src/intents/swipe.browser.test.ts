@@ -156,4 +156,28 @@ describe('swipe intent', () => {
     expect(sounds.heard()).toHaveLength(heard);
     expect(element.style.translate).toBe('');
   });
+  it('a revealed row closes when dragged back past half the reveal', async () => {
+    recordSounds();
+    const element = card();
+    element.style.width = '300px';
+    swipe(element, { reveal: 72 });
+    await gesture(element, [0, 60, 120, 150]);
+    await wait(800);
+    expect(offsetX(element)).toBeCloseTo(72, 0);
+    await gesture(element, [200, 180, 160]);
+    await wait(800);
+    expect(Math.abs(offsetX(element))).toBeLessThan(0.5);
+  });
+
+  it('grabbing a card during its fly-off brings back its opacity', async () => {
+    recordSounds();
+    const element = card();
+    swipe(element);
+    await gesture(element, [0, 20, 40, 50]);
+    await wait(60);
+    await gesture(element, [100, 70, 40]);
+    await wait(800);
+    expect(element.style.opacity).toBe('');
+    expect(Math.abs(offsetX(element))).toBeLessThan(0.5);
+  });
 });

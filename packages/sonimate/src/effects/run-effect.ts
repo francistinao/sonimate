@@ -42,7 +42,10 @@ function clearKeys(element: Styled, keys: readonly string[]): void {
 }
 
 function startMotion(element: Styled, effect: Effect, options: RunEffectOptions): Promise<void> {
-  const transition = { transition: options.transition ?? effect.transition };
+  const transition = {
+    transition: options.transition ?? effect.transition,
+    ...(options.delay ? { delay: options.delay } : {}),
+  };
   if (effect.kind === 'enter') {
     return enterElement(element, effect.values, transition, effect.rest).then(() =>
       clearKeys(element, Object.keys(effect.values)),
@@ -77,15 +80,8 @@ export function runEffect(
   const finished = new Promise<void>((resolve) => {
     settle = resolve;
   });
-  const begin = () => {
-    if (options.motion === false) {
-      settle();
-      return;
-    }
-    startMotion(element, effect, options).then(settle, settle);
-  };
-  if (delayMs > 0) timer = window.setTimeout(begin, delayMs);
-  else begin();
+  if (options.motion === false) timer = window.setTimeout(settle, delayMs);
+  else startMotion(element, effect, options).then(settle, settle);
 
   const run: EffectRun = {
     finished,

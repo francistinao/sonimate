@@ -26,6 +26,7 @@ export { type SpringOptions, spring, springPhysics } from './generators/spring.t
 export { type SpringParams, springPresets } from './generators/spring-presets.ts';
 export { type TweenOptions, tween } from './generators/tween.ts';
 export type { Generator, GeneratorState, Peak } from './generators/types.ts';
+export { toCssName, writeStyle } from './targets/dom-style.ts';
 export { defineTarget, resolveTarget } from './targets/registry.ts';
 export type { Keyframe, Target } from './targets/types.ts';
 export { isColor, mixColor } from './utils/color.ts';

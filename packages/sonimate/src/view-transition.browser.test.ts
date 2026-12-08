@@ -24,7 +24,9 @@ function removeTransitions() {
 }
 
 function spyRootAnimations() {
-  return vi.spyOn(document.documentElement, 'animate').mockImplementation(() => ({}) as Animation);
+  return vi
+    .spyOn(document.documentElement, 'animate')
+    .mockImplementation(() => ({ cancel() {} }) as Animation);
 }
 
 const watchRootAnimations = () => vi.spyOn(document.documentElement, 'animate');
@@ -191,5 +193,27 @@ describe('viewTransition', () => {
     );
     expect(result).toBe('Error: boom');
     expect(document.documentElement.getAnimations()).toHaveLength(0);
+  });
+  it.skipIf(typeof document.startViewTransition !== 'function')(
+    'a styled transition leaves nothing holding on the page afterwards',
+    async () => {
+      recordSounds();
+      await viewTransition(() => {}, { style: 'push' });
+      const held = document
+        .getAnimations()
+        .filter((animation) => (animation.effect as KeyframeEffect | null)?.pseudoElement);
+      expect(held).toHaveLength(0);
+    },
+  );
+
+  it('zoom measures the from element before the update removes it', async () => {
+    recordSounds();
+    stubTransitions();
+    const spy = spyRootAnimations();
+    const tile = document.createElement('div');
+    tile.style.cssText = 'position:fixed;left:10px;top:20px;width:30px;height:40px';
+    document.body.append(tile);
+    await viewTransition(() => tile.remove(), { style: 'zoom', from: tile });
+    expect(String(framesFor(spy, newRoot)[0]?.clipPath).startsWith('inset(20px ')).toBe(true);
   });
 });

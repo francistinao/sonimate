@@ -40,6 +40,7 @@ export function swipe(element: HTMLElement, options: SwipeOptions = {}): IntentC
       : { position: state.y, velocity: state.velocityY };
 
   let rest = 0;
+  let flying = false;
   let running: AnimationControls[] = [];
   let decision: (() => void) | null = null;
 
@@ -73,8 +74,10 @@ export function swipe(element: HTMLElement, options: SwipeOptions = {}): IntentC
       animate(element, { opacity: 0 }, { transition: flyOff }),
     ];
     running = current;
+    flying = true;
     void Promise.all(current.map((controls) => controls.finished)).then(() => {
       if (running !== current) return;
+      flying = false;
       options.onSwipe?.(direction);
       element.dispatchEvent(new CustomEvent('sonimate:swipe', { detail: { direction } }));
     });
@@ -87,7 +90,9 @@ export function swipe(element: HTMLElement, options: SwipeOptions = {}): IntentC
     onStart(state) {
       stop();
       decision = null;
-      rest = along(state).position;
+      rest = flying ? 0 : along(state).position;
+      if (flying) element.style.opacity = initial.opacity;
+      flying = false;
     },
     onEnd(state) {
       const { position: at, velocity } = along(state);
@@ -99,7 +104,9 @@ export function swipe(element: HTMLElement, options: SwipeOptions = {}): IntentC
       const moved = Math.abs(delta) > moveThreshold;
       const closing = rest !== 0 && Math.sign(delta) !== Math.sign(rest);
       decision = () => {
-        if (closing && far) return settleAt(0, moved);
+        if (closing && (Math.abs(delta) >= Math.abs(rest) / 2 || flicked)) {
+          return settleAt(0, moved);
+        }
         if (!far || !directions.includes(direction)) return settleAt(rest, moved);
         if (options.reveal !== undefined && rest === 0) return open(direction);
         dismiss(direction);

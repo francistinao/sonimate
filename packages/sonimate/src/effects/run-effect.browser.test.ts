@@ -13,6 +13,15 @@ function tile(): HTMLDivElement {
   return element;
 }
 
+function ownStyles(): void {
+  const sheet = document.createElement('style');
+  sheet.textContent =
+    '.own-transform { transform: translate(-50%, -50%) } .own-filter { filter: drop-shadow(0px 2px 4px black) }';
+  document.head.append(sheet);
+}
+
+ownStyles();
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function reduceMotion() {
@@ -174,5 +183,32 @@ describe('runEffect', () => {
     await runEffect(element, collapse, { transition: quick }).finished;
     expect(element.getBoundingClientRect().height).toBe(0);
     expect(element.style.overflow).toBe('auto');
+  });
+  it('an exit effect on an element with its own CSS transform runs instead of throwing', async () => {
+    recordSounds();
+    const element = tile();
+    element.className = 'own-transform';
+    const run = runEffect(element, flipOut, { transition: quick });
+    await expect(run.finished).resolves.toBeUndefined();
+  });
+
+  it('an enter effect on an element with its own CSS filter still animates', async () => {
+    recordSounds();
+    const element = tile();
+    element.className = 'own-filter';
+    const run = runEffect(element, blurIn, { transition: { type: 'tween', duration: 0.3 } });
+    await wait(50);
+    expect(getComputedStyle(element).filter).toContain('blur');
+    await run.finished;
+    expect(getComputedStyle(element).filter).toContain('drop-shadow');
+  });
+
+  it('an enter effect with a delay stays hidden during the delay', async () => {
+    recordSounds();
+    const element = tile();
+    const run = runEffect(element, fadeUp, { delay: 0.3 });
+    await wait(60);
+    expect(getComputedStyle(element).opacity).toBe('0');
+    run.stop();
   });
 });

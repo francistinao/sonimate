@@ -38,12 +38,13 @@ const partsMatch = (a: ParsedValue, b: ParsedValue, index: number): boolean => {
   );
 };
 
+export const isCompatible = (a: ParsedValue, b: ParsedValue): boolean =>
+  a.numbers.length === b.numbers.length &&
+  a.template.length === b.template.length &&
+  a.template.every((_, index) => partsMatch(a, b, index));
+
 export function assertCompatible(property: string, a: ParsedValue, b: ParsedValue): void {
-  const compatible =
-    a.numbers.length === b.numbers.length &&
-    a.template.length === b.template.length &&
-    a.template.every((_, index) => partsMatch(a, b, index));
-  if (!compatible) {
+  if (!isCompatible(a, b)) {
     throw new TypeError(
       `Cannot animate "${property}" between values of different shapes or units: "${formatValue(a, a.numbers)}" and "${formatValue(b, b.numbers)}"`,
     );

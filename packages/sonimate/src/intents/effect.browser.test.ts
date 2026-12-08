@@ -93,4 +93,13 @@ describe('effect intent', () => {
     expect(sounds.calls).toEqual([]);
     controls.dispose();
   });
+  it('an in-view enter effect hides the element until it plays and restores it on dispose', () => {
+    recordSounds();
+    const element = tile();
+    element.style.marginTop = '4000px';
+    const controls = effectIntent(element, { effect: popIn, trigger: 'in-view' });
+    expect(getComputedStyle(element).opacity).toBe('0');
+    controls.dispose();
+    expect(element.style.opacity).toBe('');
+  });
 });

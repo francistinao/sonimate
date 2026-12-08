@@ -1,3 +1,4 @@
+import { toCssName, writeStyle } from '@sonimate/core';
 import { inView } from '@sonimate/core/in-view';
 import { type EffectRun, runEffect } from '../effects/run-effect.ts';
 import type { Effect } from '../effects/types.ts';
@@ -36,7 +37,16 @@ export function effectIntent(
       signal: listening.signal,
     });
   } else if (trigger === 'in-view') {
-    stopWatching = inView(element, () => void play());
+    const hidden = effect.kind === 'enter' && options.motion !== false ? effect.values : {};
+    for (const [key, value] of Object.entries(hidden)) writeStyle(element, key, value);
+    const reveal = () => {
+      for (const key of Object.keys(hidden)) element.style.removeProperty(toCssName(key));
+    };
+    const stopInView = inView(element, () => void play());
+    stopWatching = () => {
+      stopInView();
+      if (!current) reveal();
+    };
   } else if (trigger === 'mount') {
     void play();
   }

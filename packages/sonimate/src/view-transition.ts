@@ -39,7 +39,7 @@ function insetOf(element: Element | undefined): string {
   return `inset(${rect.top}px ${right}px ${bottom}px ${rect.left}px round 12px)`;
 }
 
-function framesFor(style: PageStyle, from: Element | undefined): { old?: Frames; fresh?: Frames } {
+function framesFor(style: PageStyle, inset: string): { old?: Frames; fresh?: Frames } {
   switch (style) {
     case 'push':
       return { old: slide('0 0', '-30% 0'), fresh: slide('100% 0', '0 0') };
@@ -52,7 +52,7 @@ function framesFor(style: PageStyle, from: Element | undefined): { old?: Frames;
     case 'zoom':
       return {
         fresh: [
-          { clipPath: insetOf(from), opacity: 1 },
+          { clipPath: inset, opacity: 1 },
           { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
         ],
       };
@@ -61,13 +61,15 @@ function framesFor(style: PageStyle, from: Element | undefined): { old?: Frames;
   }
 }
 
-function animatePages(style: PageStyle, from: Element | undefined): void {
+function animatePages(style: PageStyle, inset: string): Animation[] {
   const root = document.documentElement;
-  const { old, fresh } = framesFor(style, from);
+  const { old, fresh } = framesFor(style, inset);
   const easing = style === 'zoom' ? easeInOutCubic : easeOutCubic;
   const timing = { duration: durationMs, easing, fill: 'both' } as const;
-  if (old) root.animate(old, { ...timing, pseudoElement: oldRoot });
-  if (fresh) root.animate(fresh, { ...timing, pseudoElement: newRoot });
+  return [
+    ...(old ? [root.animate(old, { ...timing, pseudoElement: oldRoot })] : []),
+    ...(fresh ? [root.animate(fresh, { ...timing, pseudoElement: newRoot })] : []),
+  ];
 }
 
 function playStyleSound(style: PageStyle, options: ViewTransitionOptions): void {
@@ -93,15 +95,23 @@ export async function viewTransition(
     return;
   }
   if (typeof document.startViewTransition === 'function' && !prefersReducedMotion()) {
+    const inset = style === 'zoom' ? insetOf(options.from ?? options.element) : '';
     const transition = document.startViewTransition(async () => {
       await update();
     });
+    let pages: Animation[] = [];
     transition.ready.then(
-      () => animatePages(style, options.from ?? options.element),
+      () => {
+        pages = animatePages(style, inset);
+      },
       () => {},
     );
     transition.updateCallbackDone.catch(() => {});
-    await transition.finished;
+    try {
+      await transition.finished;
+    } finally {
+      for (const page of pages) page.cancel();
+    }
     return;
   }
   await update();

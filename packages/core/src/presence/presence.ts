@@ -2,20 +2,29 @@ import { animate, releaseKeys } from '../animation/animate.ts';
 import type { AnimationOptions } from '../animation/types.ts';
 import { readStyle, toCssName } from '../targets/dom-style.ts';
 import type { Keyframe } from '../targets/types.ts';
+import { isCompatible, parseValue } from '../utils/parse-value.ts';
 
 type Values = Readonly<Record<string, Keyframe>>;
 type Frames = Readonly<Record<string, Keyframe | readonly Keyframe[]>>;
 
-const isNone = (element: Element, key: string) => {
-  const computed = getComputedStyle(element).getPropertyValue(toCssName(key)).trim();
-  return computed === '' || computed === 'none';
+const computedOf = (element: Element, key: string) =>
+  getComputedStyle(element).getPropertyValue(toCssName(key)).trim();
+
+const needsRest = (element: Element, key: string, target: Keyframe) => {
+  const computed = computedOf(element, key);
+  return (
+    computed === '' ||
+    computed === 'none' ||
+    !isCompatible(parseValue(computed), parseValue(target))
+  );
 };
 
 function startingAt(element: Element, keyframes: Frames, rest: Values): Frames {
   return Object.fromEntries(
     Object.entries(keyframes).map(([key, value]) => {
       const from = rest[key];
-      const start = from !== undefined && !Array.isArray(value) && isNone(element, key);
+      const single = typeof value === 'string' || typeof value === 'number';
+      const start = from !== undefined && single && needsRest(element, key, value);
       return [key, start ? [from, value] : value];
     }),
   );
@@ -42,7 +51,10 @@ export async function enterElement(
   for (const key of keys) element.style.removeProperty(key);
   const restingOf = (key: string) => {
     const fallback = rest?.[key];
-    return fallback !== undefined && isNone(element, key) ? fallback : readStyle(element, key);
+    const target = from[key];
+    return fallback !== undefined && target !== undefined && needsRest(element, key, target)
+      ? fallback
+      : readStyle(element, key);
   };
   const resting = Object.fromEntries(keys.map((key) => [key, restingOf(key)]));
   const keyframes = Object.fromEntries(

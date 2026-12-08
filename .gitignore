@@ -7,3 +7,4 @@ playwright-report/
 .env
 .superpowers/
 __screenshots__/
+.turbo/

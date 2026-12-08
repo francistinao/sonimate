@@ -1,9 +1,9 @@
 import { type RefCallback, useMemo, useState } from 'react';
 import {
   type AnyIntentControls,
+  type AnyIntentOptions,
   attachIntent,
   type IntentName,
-  type IntentOptions,
 } from 'sonimate/intents';
 
 export type IntentRef<E extends HTMLElement> = RefCallback<E> & {
@@ -14,7 +14,7 @@ export type IntentRef<E extends HTMLElement> = RefCallback<E> & {
 
 export function useIntent<E extends HTMLElement>(
   name: IntentName,
-  options?: IntentOptions,
+  options?: AnyIntentOptions,
 ): IntentRef<E> {
   const key = JSON.stringify(options ?? {});
   const [kept, setKept] = useState({ key, options });

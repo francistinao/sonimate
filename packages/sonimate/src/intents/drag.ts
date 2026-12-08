@@ -1,6 +1,7 @@
-import { followLive, type LiveFollow, play } from '@sonimate/audio';
+import { followLive, type LiveFollow } from '@sonimate/audio';
 import { type MotionValue, prefersReducedMotion } from '@sonimate/core';
 import { type DragOptions, type DragState, drag as dragGesture } from '@sonimate/core/gesture';
+import { playCue, prepareAudio } from './run-motion.ts';
 import type { IntentControls, IntentOptions } from './types.ts';
 
 export interface DragIntentOptions
@@ -14,6 +15,7 @@ const crossings = (from: number, to: number, points: readonly number[] = []) =>
   points.filter((point) => (from < point && to >= point) || (from > point && to <= point)).length;
 
 export function drag(element: HTMLElement, options: DragIntentOptions = {}): IntentControls {
+  prepareAudio(options);
   const audible = options.sound !== false;
   let friction: LiveFollow | null = null;
   let travelled = 0;
@@ -42,7 +44,7 @@ export function drag(element: HTMLElement, options: DragIntentOptions = {}): Int
       options.onEnd?.(state);
     },
     onSettle(state) {
-      if (audible && travelled > moveThreshold) void play('drop', { element });
+      if (travelled > moveThreshold) playCue(element, 'drop', options);
       options.onSettle?.(state);
     },
   });
@@ -51,7 +53,7 @@ export function drag(element: HTMLElement, options: DragIntentOptions = {}): Int
     let previous = value.get();
     return value.on('change', (next) => {
       const count = audible ? crossings(previous, next, points) : 0;
-      for (let index = 0; index < count; index++) void play('detent', { element });
+      for (let index = 0; index < count; index++) playCue(element, 'detent', options);
       previous = next;
     });
   };

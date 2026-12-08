@@ -1,5 +1,6 @@
 export {
   type AnyIntentControls,
+  type AnyIntentOptions,
   attachIntent,
   type IntentName,
   isIntentName,

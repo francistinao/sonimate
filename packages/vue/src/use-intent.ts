@@ -1,8 +1,8 @@
 import {
   type AnyIntentControls,
+  type AnyIntentOptions,
   attachIntent,
   type IntentName,
-  type IntentOptions,
 } from 'sonimate/intents';
 import { type Ref, watch } from 'vue';
 
@@ -15,7 +15,7 @@ export interface IntentHandle {
 export function useIntent(
   target: Readonly<Ref<HTMLElement | null>>,
   name: IntentName,
-  options?: IntentOptions,
+  options?: AnyIntentOptions,
 ): IntentHandle {
   let controls: AnyIntentControls | null = null;
   watch(

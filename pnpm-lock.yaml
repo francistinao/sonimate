@@ -517,6 +517,25 @@ importers:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
 
+  playgrounds/svelte:
+    dependencies:
+      '@sonimate/svelte':
+        specifier: workspace:*
+        version: link:../../packages/svelte
+      sonimate:
+        specifier: workspace:*
+        version: link:../../packages/sonimate
+      svelte:
+        specifier: 'catalog:'
+        version: 5.59.1
+    devDependencies:
+      '@sveltejs/vite-plugin-svelte':
+        specifier: 'catalog:'
+        version: 7.3.2(svelte@5.59.1)(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
+
   playgrounds/vanilla:
     dependencies:
       sonimate:

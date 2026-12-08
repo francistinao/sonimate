@@ -4,6 +4,7 @@ const frameworks = [
   { name: 'react', testMatch: 'react-*.spec.ts', port: 5174 },
   { name: 'vue', testMatch: 'vue-*.spec.ts', port: 5176 },
   { name: 'vanilla', testMatch: 'vanilla-*.spec.ts', port: 5177 },
+  { name: 'svelte', testMatch: 'svelte-*.spec.ts', port: 5178 },
 ];
 
 const browsers = [
@@ -56,6 +57,11 @@ export default defineConfig({
     {
       command: 'pnpm --filter playground-vanilla dev --port 5177 --strictPort',
       url: 'http://localhost:5177',
+      reuseExistingServer: false,
+    },
+    {
+      command: 'pnpm --filter playground-svelte dev --port 5178 --strictPort',
+      url: 'http://localhost:5178',
       reuseExistingServer: false,
     },
     {

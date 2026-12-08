@@ -18,6 +18,8 @@ export {
   type Phase,
 } from './frameloop/frame-loop.ts';
 export { createManualClock, type ManualClock } from './frameloop/manual-clock.ts';
+export { type EasingCurveName, easingCurves } from './generators/easing-curve-table.ts';
+export * from './generators/easing-curves.ts';
 export { cubicBezier, type Easing, easings, steps } from './generators/easings.ts';
 export { type InertiaOptions, inertia, projectInertia } from './generators/inertia.ts';
 export { type SpringOptions, spring, springPhysics } from './generators/spring.ts';

@@ -21,6 +21,18 @@
       "types": "./dist/sequence.d.ts",
       "default": "./dist/sequence.js"
     },
+    "./presence": {
+      "types": "./dist/presence.d.ts",
+      "default": "./dist/presence.js"
+    },
+    "./in-view": {
+      "types": "./dist/in-view.d.ts",
+      "default": "./dist/in-view.js"
+    },
+    "./layout": {
+      "types": "./dist/layout.d.ts",
+      "default": "./dist/layout.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

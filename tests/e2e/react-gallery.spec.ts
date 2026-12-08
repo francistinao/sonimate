@@ -1,4 +1,4 @@
-import { expect, type Locator, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 test('renders every component in the gallery', async ({ page }) => {
   await page.goto('/');
@@ -126,4 +126,61 @@ test('toast hides itself after three seconds', async ({ page }) => {
   await page.waitForTimeout(2500);
   await expect(toast).toBeVisible();
   await expect(toast).toBeHidden({ timeout: 2500 });
+});
+
+const watchVoices = () => {
+  const record = { down: 0, firstVoice: 0, most: 0 };
+  Reflect.set(window, 'voiceRecord', record);
+  addEventListener('pointerdown', (event) => (record.down = event.timeStamp), true);
+  const sample = (now: number) => {
+    const voices = Number(
+      document.querySelector('[data-testid="gallery"]')?.getAttribute('data-active-voices') ?? 0,
+    );
+    record.most = Math.max(record.most, voices);
+    if (record.down && !record.firstVoice && voices > 0) record.firstVoice = now;
+    requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
+};
+
+const voiceRecord = async (page: Page) => {
+  const record: unknown = await page.evaluate(() => Reflect.get(window, 'voiceRecord'));
+  if (typeof record !== 'object' || record === null) throw new Error('no voice record');
+  return {
+    down: Number(Reflect.get(record, 'down')),
+    firstVoice: Number(Reflect.get(record, 'firstVoice')),
+    most: Number(Reflect.get(record, 'most')),
+  };
+};
+
+test('press button sounds within 100 ms when sound is on', async ({ page }) => {
+  await page.addInitScript(watchVoices);
+  await page.goto('/');
+  await page.getByTestId('press-button').click();
+  await expect.poll(async () => (await voiceRecord(page)).firstVoice).toBeGreaterThan(0);
+  const { down, firstVoice } = await voiceRecord(page);
+  expect(firstVoice - down).toBeLessThan(100);
+});
+
+test('press button stays silent when sound is off', async ({ page }) => {
+  await page.addInitScript(watchVoices);
+  await page.goto('/');
+  await page.getByTestId('sound-switch').click();
+  await expect(page.getByTestId('sound-switch')).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByTestId('gallery')).toHaveAttribute('data-active-voices', '0');
+  await page.evaluate(() => Reflect.set(Reflect.get(window, 'voiceRecord'), 'most', 0));
+  await page.getByTestId('press-button').click();
+  await page.waitForTimeout(400);
+  expect((await voiceRecord(page)).most).toBe(0);
+});
+
+test('press button stays silent on a hover without a press', async ({ page }) => {
+  await page.addInitScript(watchVoices);
+  await page.goto('/');
+  await expect(page.getByTestId('gallery')).toHaveAttribute('data-active-voices', '0');
+  await page.evaluate(() => Reflect.set(Reflect.get(window, 'voiceRecord'), 'most', 0));
+  await page.getByTestId('press-button').hover();
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(300);
+  expect((await voiceRecord(page)).most).toBe(0);
 });

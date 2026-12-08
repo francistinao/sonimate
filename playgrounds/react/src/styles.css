@@ -92,3 +92,9 @@ h2 {
   background: #1d1d1f;
   color: #fff;
 }
+
+.sound-controls {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}

@@ -3,11 +3,15 @@ import { PressButton } from './components/press-button.tsx';
 import { Sheet } from './components/sheet.tsx';
 import { Toast } from './components/toast.tsx';
 import { ToggleSwitch } from './components/toggle-switch.tsx';
+import { SoundControls } from './sound-controls.tsx';
+import { useActiveVoices } from './use-active-voices.ts';
 
 export function App() {
+  const voices = useActiveVoices();
   return (
-    <main className="gallery">
+    <main ref={voices} className="gallery" data-testid="gallery" data-active-voices="0">
       <h1>Sonimate playground</h1>
+      <SoundControls />
       <section>
         <h2>Press</h2>
         <PressButton>Save changes</PressButton>

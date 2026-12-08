@@ -11,5 +11,12 @@
     "import": "{ animate, spring }",
     "limit": "6 KB",
     "brotli": true
+  },
+  {
+    "name": "@sonimate/audio",
+    "path": "packages/audio/dist/index.js",
+    "ignore": ["@sonimate/core"],
+    "limit": "10 KB",
+    "brotli": true
   }
 ]

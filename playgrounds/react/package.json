@@ -8,9 +8,9 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@sonimate/core": "workspace:*",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "sonimate": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "catalog:",

@@ -9,7 +9,10 @@ export function Toast({ message }: { message: string }) {
 
   useLayoutEffect(() => {
     if (!visible) return;
-    run({ translate: ['-50% 16px', '-50% 0px'], opacity: [0, 1] }, { transition: 'snappy' });
+    run(
+      { translate: ['-50% 16px', '-50% 0px'], opacity: [0, 1] },
+      { transition: 'snappy', sound: { start: 'notify' } },
+    );
     const timer = setTimeout(() => {
       const exit = run({ translate: '-50% 16px', opacity: 0 }, { transition: 'smooth' });
       void exit?.finished.then(() => setVisible(false));

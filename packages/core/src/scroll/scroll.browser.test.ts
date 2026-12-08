@@ -42,6 +42,20 @@ describe('scroll', () => {
     expect(Number(target.style.opacity)).toBeCloseTo(0, 1);
   });
 
+  it('follows an app shell that scrolls instead of the page', async () => {
+    const shell = document.createElement('main');
+    shell.style.cssText = `height: ${window.innerHeight}px; overflow: auto`;
+    document.body.append(shell);
+    const target = page();
+    shell.append(...document.body.querySelectorAll(':scope > div'));
+    scroll(target, { opacity: [0, 1] });
+    await frames();
+    const top = target.getBoundingClientRect().top - shell.getBoundingClientRect().top;
+    shell.scrollTop = top - (window.innerHeight - 200) / 2;
+    await frames();
+    expect(Number(target.style.opacity)).toBeCloseTo(0.5, 1);
+  });
+
   it('keeps units when scrubbing', async () => {
     const target = page();
     scroll(target, { translate: ['0px 0px', '0px -100px'] });

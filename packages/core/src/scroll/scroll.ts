@@ -95,7 +95,12 @@ export function scroll(
   };
 
   const listening = new AbortController();
-  source.addEventListener('scroll', frame, { passive: true, signal: listening.signal });
+  const scroller = source instanceof Element ? source : document;
+  scroller.addEventListener('scroll', frame, {
+    capture: true,
+    passive: true,
+    signal: listening.signal,
+  });
   window.addEventListener('resize', frame, { signal: listening.signal });
   frame();
   return {

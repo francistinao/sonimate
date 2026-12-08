@@ -1,25 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { bandEnergy } from '../../test/spectrum.ts';
 import { renderCue } from '../sources/cue.ts';
+import { cueNames } from './cue-names.ts';
 import { soft } from './soft.ts';
 import type { CueName } from './types.ts';
 
 const sampleRate = 48000;
-const cueNames: readonly CueName[] = [
-  'tap',
-  'press',
-  'release',
-  'toggleOn',
-  'toggleOff',
-  'open',
-  'close',
-  'notify',
-  'success',
-  'error',
-  'detent',
-  'drop',
-  'tick',
-];
 const longer = new Set<CueName>(['notify', 'success', 'error']);
 
 const render = (name: CueName) =>

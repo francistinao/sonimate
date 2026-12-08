@@ -27,7 +27,7 @@ export function compressPitch(pitch: number): number {
   return Math.min(1.26, Math.max(0.8, pitch ** 0.55));
 }
 
-export function renderCue(cue: Cue, options: CueRenderOptions): Float32Array {
+export function renderCue(cue: Cue, options: CueRenderOptions): Float32Array<ArrayBuffer> {
   const { sampleRate } = options;
   const table = options.materials ?? defaultMaterials;
   const random = seededRandom(seedOf(`${options.id}#${options.variant}`));

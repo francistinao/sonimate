@@ -1,3 +1,6 @@
+export type { AudioEngine, AudioOptions, PlayOptions, Voice } from './engine/create-audio.ts';
+export { createAudio } from './engine/create-audio.ts';
+export { cueNames } from './palette/cue-names.ts';
 export { soft } from './palette/soft.ts';
 export type {
   Category,

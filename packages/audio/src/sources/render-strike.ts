@@ -19,7 +19,10 @@ function glidePhaseSeconds(material: Material, seconds: number): number {
   return span + (bend * span) / 2 + glide.toRatio * (seconds - span);
 }
 
-export function renderStrike(material: Material, options: StrikeOptions): Float32Array {
+export function renderStrike(
+  material: Material,
+  options: StrikeOptions,
+): Float32Array<ArrayBuffer> {
   const { pitch, gain, seed, sampleRate } = options;
   const length = Math.round(material.tailSeconds * sampleRate);
   const fadeLength = Math.min(length, Math.round(fadeSeconds * sampleRate));

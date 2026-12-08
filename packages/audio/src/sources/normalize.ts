@@ -2,7 +2,10 @@ const peakCeiling = 0.5;
 const rmsCeiling = 0.25;
 const rmsWindowSeconds = 0.025;
 
-export function normalize(samples: Float32Array, sampleRate: number): Float32Array {
+export function normalize(
+  samples: Float32Array<ArrayBuffer>,
+  sampleRate: number,
+): Float32Array<ArrayBuffer> {
   const size = Math.max(1, Math.round(rmsWindowSeconds * sampleRate));
   let peak = 0;
   let sum = 0;

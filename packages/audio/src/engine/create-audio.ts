@@ -30,6 +30,7 @@ export interface PlayOptions {
   atAudioTime?: number;
   atMs?: number;
   pan?: number;
+  variant?: number;
   signal?: AbortSignal;
 }
 
@@ -280,8 +281,9 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       );
       if (!(await waitForRunning(context)) || signal?.aborted) return null;
 
-      const variant = (variants.get(cue) ?? 0) % variantCount;
-      variants.set(cue, variant + 1);
+      const rotation = variants.get(cue) ?? 0;
+      const variant = Math.abs(Math.trunc(playOptions.variant ?? rotation)) % variantCount;
+      if (playOptions.variant === undefined) variants.set(cue, rotation + 1);
       const source = context.createBufferSource();
       source.buffer = bufferFor(context, cue, variant);
       source.playbackRate.value = playOptions.pitch ?? 1;

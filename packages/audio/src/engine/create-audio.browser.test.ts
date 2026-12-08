@@ -93,4 +93,10 @@ describe('audio engine', () => {
     for (let index = 0; index < 5; index++) order.push((await audio.play('tap'))?.variant ?? -1);
     expect(order).toEqual([0, 1, 2, 3, 0]);
   });
+
+  it('plays a requested variant without moving the rotation', async () => {
+    const audio = createAudio({ context: offline, palette: unlimited });
+    expect((await audio.play('tap', { variant: 2 }))?.variant).toBe(2);
+    expect((await audio.play('tap'))?.variant).toBe(0);
+  });
 });

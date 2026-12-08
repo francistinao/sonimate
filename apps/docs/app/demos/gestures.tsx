@@ -54,7 +54,7 @@ function GesturesStage({ state }: { state: DemoState }) {
     <div className="rounded-full bg-fill p-1.5" style={{ width: track + 52 }}>
       <div
         ref={knob}
-        className="size-10 cursor-grab touch-none rounded-full bg-raised shadow-[0_3px_10px_rgb(0_0_0/0.2),0_0_0_0.5px_rgb(0_0_0/0.08)] active:cursor-grabbing"
+        className="size-10 cursor-grab touch-none rounded-full bg-white shadow-[0_3px_10px_rgb(0_0_0/0.2),0_0_0_0.5px_rgb(0_0_0/0.08)] active:cursor-grabbing"
       />
     </div>
   );

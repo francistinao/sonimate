@@ -56,4 +56,18 @@ describe('morph', () => {
     expect(controls.length).toBeGreaterThan(0);
     await Promise.all(controls.map((control) => control.finished));
   });
+  it('accepts an async mutate, as Vue updates the DOM on the next tick', async () => {
+    const sounds = recordSounds();
+    const { list, items } = row();
+    const controls = await morph(
+      items,
+      async () => {
+        await Promise.resolve();
+        reverse(list)();
+      },
+      { transition: quick },
+    );
+    expect(controls.length).toBeGreaterThan(0);
+    expect(sounds.heard()).toEqual(['swish']);
+  });
 });

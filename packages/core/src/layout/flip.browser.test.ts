@@ -64,4 +64,21 @@ describe('flip interrupted', () => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
     expect(Math.abs(element.getBoundingClientRect().left - before)).toBeLessThan(15);
   });
+  it('waits for an async mutate before measuring where the element ends up', async () => {
+    const element = document.createElement('div');
+    element.style.cssText = 'width:50px;height:50px;margin-left:0px';
+    document.body.append(element);
+    const pending = flip(
+      element,
+      async () => {
+        await Promise.resolve();
+        element.style.marginLeft = '100px';
+      },
+      { transition: { type: 'tween', duration: 0.2 } },
+    );
+    const [controls] = await pending;
+    expect(controls).toBeDefined();
+    expect(element.getBoundingClientRect().left).toBeLessThan(60);
+    await controls?.finished;
+  });
 });

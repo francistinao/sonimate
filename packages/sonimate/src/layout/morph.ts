@@ -15,9 +15,19 @@ export interface MorphOptions extends Omit<AnimationOptions, 'sound'> {
 
 export function morph(
   elements: Styled | Iterable<Styled>,
+  mutate: () => Promise<void>,
+  options?: MorphOptions,
+): Promise<AnimationControls[]>;
+export function morph(
+  elements: Styled | Iterable<Styled>,
   mutate: () => void,
+  options?: MorphOptions,
+): AnimationControls[];
+export function morph(
+  elements: Styled | Iterable<Styled>,
+  mutate: () => void | Promise<void>,
   options: MorphOptions = {},
-): AnimationControls[] {
+): AnimationControls[] | Promise<AnimationControls[]> {
   const { sound = 'swish', motion = true, ...animation } = options;
   const list = 'style' in elements ? [elements] : [...elements];
   const [first] = list;
@@ -26,8 +36,8 @@ export function morph(
     void play(sound, first ? { element: first } : {});
   }
   if (!motion) {
-    mutate();
-    return [];
+    const changed = mutate();
+    return changed instanceof Promise ? changed.then(() => []) : [];
   }
   return flip(list, mutate, animation);
 }

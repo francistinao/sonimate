@@ -10,12 +10,32 @@ const centre = (rect: DOMRect) => ({
 
 export function flip(
   elements: Styled | Iterable<Styled>,
+  mutate: () => Promise<void>,
+  options?: AnimationOptions,
+): Promise<AnimationControls[]>;
+export function flip(
+  elements: Styled | Iterable<Styled>,
   mutate: () => void,
+  options?: AnimationOptions,
+): AnimationControls[];
+export function flip(
+  elements: Styled | Iterable<Styled>,
+  mutate: () => void | Promise<void>,
   options: AnimationOptions = {},
-): AnimationControls[] {
+): AnimationControls[] | Promise<AnimationControls[]> {
   const list = 'style' in elements ? [elements] : [...elements];
   const before = list.map((element) => element.getBoundingClientRect());
-  mutate();
+  const changed = mutate();
+  return changed instanceof Promise
+    ? changed.then(() => glide(list, before, options))
+    : glide(list, before, options);
+}
+
+function glide(
+  list: readonly Styled[],
+  before: readonly DOMRect[],
+  options: AnimationOptions,
+): AnimationControls[] {
   for (const element of list) {
     releaseKeys(element, ['translate', 'scale']);
     element.style.removeProperty('translate');

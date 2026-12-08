@@ -472,8 +472,8 @@ Sizes are minified and brotli-compressed. Each row is checked by `pnpm size`.
 | `@sonimate/audio` | Engine, materials, cue renderer, `soft` palette, scheduler, bindings | ≤ 10 KB |
 | `sonimate` | Core, audio and `viewTransition` together | ≤ 15 KB |
 | `@sonimate/audio` `crisp` | The second palette | ≤ 2 KB |
-| `sonimate/intents` | Every intent (each one alone is under 1 KB) | ≤ 7.35 KB |
-| `sonimate/auto` | Data attributes and the effect name table | ≤ 8.55 KB |
+| `sonimate/intents` | Every intent (each one alone is under 1 KB) | ≤ 7.4 KB |
+| `sonimate/auto` | Data attributes and the effect name table | ≤ 8.6 KB |
 | `sonimate/effects` | 32 effects and `runEffect` | ≤ 4 KB |
 | `sonimate/icons` | Icon choreographies | ≤ 3 KB |
 | `@sonimate/react`, `@sonimate/vue`, `@sonimate/svelte`, `@sonimate/solid` | Adapters | ≤ 2 KB each |

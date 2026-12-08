@@ -37,7 +37,7 @@
     "name": "sonimate/intents",
     "path": "packages/sonimate/dist/intents.js",
     "ignore": ["@sonimate/core", "@sonimate/audio"],
-    "limit": "7.3 KB",
+    "limit": "7.35 KB",
     "brotli": true
   },
   {

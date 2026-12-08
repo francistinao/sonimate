@@ -1,10 +1,10 @@
 import { type CueName, play } from '@sonimate/audio';
-import { type AnimationControls, animate, type Keyframe, type Transition } from '@sonimate/core';
-import type { IntentOptions } from './types.ts';
+import { type AnimationControls, animate, type Transition } from '@sonimate/core';
+import type { IntentOptions, Keyframes } from './types.ts';
 
 export function runMotion(
   element: Element,
-  keyframes: Readonly<Record<string, Keyframe | readonly Keyframe[]>>,
+  keyframes: Keyframes,
   cue: CueName | null,
   options: IntentOptions,
   fallback: Transition,
@@ -19,3 +19,6 @@ export function runMotion(
     ...(audible ? { sound: { start: cue } } : {}),
   });
 }
+
+export const finishedOf = (controls: AnimationControls | null): Promise<void> =>
+  controls?.finished ?? Promise.resolve();

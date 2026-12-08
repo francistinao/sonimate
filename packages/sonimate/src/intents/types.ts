@@ -1,4 +1,4 @@
-import type { Transition } from '@sonimate/core';
+import type { Keyframe, Transition } from '@sonimate/core';
 
 export interface IntentOptions {
   motion?: boolean;
@@ -8,4 +8,15 @@ export interface IntentOptions {
 
 export interface IntentControls {
   dispose(): void;
+}
+
+export type Keyframes = Readonly<Record<string, Keyframe | readonly Keyframe[]>>;
+
+export interface PlayableControls extends IntentControls {
+  play(): Promise<void>;
+}
+
+export interface DisclosureControls extends IntentControls {
+  show(): Promise<void>;
+  hide(): Promise<void>;
 }

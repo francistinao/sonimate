@@ -1,3 +1,13 @@
+export { error } from './error.ts';
+export { notify } from './notify.ts';
+export { open } from './open.ts';
 export { press } from './press.ts';
+export { success } from './success.ts';
 export { type ToggleOptions, toggle } from './toggle.ts';
-export type { IntentControls, IntentOptions } from './types.ts';
+export type {
+  DisclosureControls,
+  IntentControls,
+  IntentOptions,
+  Keyframes,
+  PlayableControls,
+} from './types.ts';

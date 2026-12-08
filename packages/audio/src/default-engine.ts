@@ -7,7 +7,8 @@ import {
   type PlayOptions,
   type Voice,
 } from './engine/create-audio.ts';
-import type { CueName } from './palette/types.ts';
+import { soft } from './palette/soft.ts';
+import type { Category, CueName } from './palette/types.ts';
 import type { Cue } from './sources/cue.ts';
 
 interface SharedAudio {
@@ -39,6 +40,10 @@ export function configureAudio(options: Omit<AudioOptions, 'context'> = {}): Aud
 
 export function play(cue: CueName, options?: PlayOptions): Promise<Voice | null> {
   return shared()?.engine.play(cue, options) ?? Promise.resolve(null);
+}
+
+export function cueCategory(cue: CueName): Category {
+  return shared()?.engine.categoryOf(cue) ?? soft.cues[cue].category;
 }
 
 export function playCue(id: string, strikes: Cue, options?: PlayOptions): Promise<Voice | null> {

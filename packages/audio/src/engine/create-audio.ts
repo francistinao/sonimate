@@ -30,9 +30,16 @@ export interface PlayOptions {
   atAudioTime?: number;
   atMs?: number;
   pan?: number;
+  travel?: Travel;
   variant?: number;
   signal?: AbortSignal;
 }
+
+export type Travel = 'left' | 'right' | 'up' | 'down';
+
+const travelSpan = 0.5;
+const travelLimit = 0.8;
+const closedCutoffHz = 900;
 
 export interface FollowOptions {
   atMs: number;
@@ -54,6 +61,7 @@ export interface AudioEngine {
   follow(sound: keyof Palette['follow'], options: FollowOptions): Promise<boolean>;
   followLive(sound: keyof Palette['follow'], options?: { element?: Element }): LiveFollow;
   configure(options: Omit<AudioOptions, 'context'>): void;
+  categoryOf(cue: CueName): Category;
   unlockOnFirstGesture(target?: EventTarget): () => void;
   readonly activeVoices: number;
   readonly context: BaseAudioContext | null;
@@ -63,6 +71,29 @@ export interface AudioEngine {
 export interface LiveFollow {
   set(level: number): void;
   stop(): void;
+}
+
+interface TravelNodes {
+  panner: StereoPannerNode;
+  lowpass: BiquadFilterNode;
+  centre: number;
+  cutoffHz: number;
+}
+
+const clampPan = (value: number) => Math.min(travelLimit, Math.max(-travelLimit, value));
+
+function applyTravel(travel: Travel | undefined, nodes: TravelNodes, start: number, end: number) {
+  if (!travel) return;
+  if (travel === 'left' || travel === 'right') {
+    const direction = travel === 'right' ? 1 : -1;
+    nodes.panner.pan.setValueAtTime(clampPan(nodes.centre - direction * travelSpan), start);
+    nodes.panner.pan.linearRampToValueAtTime(clampPan(nodes.centre + direction * travelSpan), end);
+    return;
+  }
+  const closed = Math.min(nodes.cutoffHz, closedCutoffHz);
+  const [from, to] = travel === 'up' ? [closed, nodes.cutoffHz] : [nodes.cutoffHz, closed];
+  nodes.lowpass.frequency.setValueAtTime(from, start);
+  nodes.lowpass.frequency.exponentialRampToValueAtTime(to, end);
 }
 
 const silentFollow: LiveFollow = { set() {}, stop() {} };
@@ -311,15 +342,23 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
     const lowpass = context.createBiquadFilter();
     lowpass.type = 'lowpass';
     lowpass.Q.value = 0;
-    lowpass.frequency.value = Math.min(placement.cutoffHz, context.sampleRate / 2);
+    const cutoffHz = Math.min(placement.cutoffHz, context.sampleRate / 2);
+    lowpass.frequency.value = cutoffHz;
     const panner = context.createStereoPanner();
-    panner.pan.value = playOptions.pan ?? placement.pan;
+    const centre = playOptions.pan ?? placement.pan;
+    panner.pan.value = centre;
     source.connect(gain);
     gain.connect(lowpass);
     lowpass.connect(panner);
     panner.connect(master);
     const startAudioTime = Math.max(context.currentTime, requestedAudioTime);
     const endAudioTime = startAudioTime + source.buffer.duration / source.playbackRate.value;
+    applyTravel(
+      playOptions.travel,
+      { panner, lowpass, centre, cutoffHz },
+      startAudioTime,
+      endAudioTime,
+    );
 
     const handle: VoiceHandle = {
       cue,
@@ -426,6 +465,9 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
         },
         playOptions,
       );
+    },
+    categoryOf(cue) {
+      return palette().cues[cue].category;
     },
     configure(next) {
       if (next.palette || next.materials) cache.clear();

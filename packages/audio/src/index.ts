@@ -3,6 +3,7 @@ export { attachSound } from './bindings/attach-sound.ts';
 export type { CueRef, SoundOption } from './bindings/sound-option.ts';
 export {
   configureAudio,
+  cueCategory,
   followLive,
   play,
   playCue,
@@ -14,6 +15,7 @@ export type {
   FollowOptions,
   LiveFollow,
   PlayOptions,
+  Travel,
   Voice,
 } from './engine/create-audio.ts';
 export { createAudio } from './engine/create-audio.ts';

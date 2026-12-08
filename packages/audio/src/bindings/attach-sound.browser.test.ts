@@ -42,6 +42,7 @@ function recording(engine: AudioEngine) {
       return call.voice;
     },
     playCue: (id, strikes, options) => engine.playCue(id, strikes, options),
+    categoryOf: (cue) => engine.categoryOf(cue),
     followLive: (name, options) => engine.followLive(name, options),
     follow(name, options) {
       const entry = { aborted: false };

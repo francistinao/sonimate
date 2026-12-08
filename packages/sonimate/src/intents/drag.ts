@@ -1,0 +1,69 @@
+import { followLive, type LiveFollow, play } from '@sonimate/audio';
+import { type MotionValue, prefersReducedMotion } from '@sonimate/core';
+import { type DragOptions, type DragState, drag as dragGesture } from '@sonimate/core/gesture';
+import type { IntentControls, IntentOptions } from './types.ts';
+
+export interface DragIntentOptions
+  extends Omit<IntentOptions, 'motion' | 'transition'>,
+    DragOptions {}
+
+const frictionFullSpeed = 2000;
+const moveThreshold = 3;
+
+const crossings = (from: number, to: number, points: readonly number[] = []) =>
+  points.filter((point) => (from < point && to >= point) || (from > point && to <= point)).length;
+
+export function drag(element: HTMLElement, options: DragIntentOptions = {}): IntentControls {
+  const audible = options.sound !== false;
+  let friction: LiveFollow | null = null;
+  let travelled = 0;
+  let start: DragState | null = null;
+
+  const stopFriction = () => {
+    friction?.stop();
+    friction = null;
+  };
+
+  const controls = dragGesture(element, {
+    ...options,
+    onStart(state) {
+      start = state;
+      travelled = 0;
+      if (audible && !prefersReducedMotion()) friction = followLive('friction', { element });
+      options.onStart?.(state);
+    },
+    onMove(state) {
+      if (start) travelled = Math.max(travelled, Math.hypot(state.x - start.x, state.y - start.y));
+      friction?.set(Math.hypot(state.velocityX, state.velocityY) / frictionFullSpeed);
+      options.onMove?.(state);
+    },
+    onEnd(state) {
+      stopFriction();
+      options.onEnd?.(state);
+    },
+    onSettle(state) {
+      if (audible && travelled > moveThreshold) void play('drop', { element });
+      options.onSettle?.(state);
+    },
+  });
+
+  const watchSnaps = (value: MotionValue<number>, points: readonly number[] | undefined) => {
+    let previous = value.get();
+    return value.on('change', (next) => {
+      const count = audible ? crossings(previous, next, points) : 0;
+      for (let index = 0; index < count; index++) void play('detent', { element });
+      previous = next;
+    });
+  };
+  const offX = watchSnaps(controls.x, options.snap?.x);
+  const offY = watchSnaps(controls.y, options.snap?.y);
+
+  return {
+    dispose() {
+      stopFriction();
+      offX();
+      offY();
+      controls.dispose();
+    },
+  };
+}

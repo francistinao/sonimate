@@ -6,13 +6,24 @@ export interface SoundCall {
   aborted: boolean;
 }
 
-export function recordSounds(): {
+export interface RecordedSounds {
   calls: SoundCall[];
+  follows: string[];
   heard(): string[];
   settle(ms?: number): Promise<void>;
-} {
+}
+
+export function recordSounds(): RecordedSounds {
   const calls: SoundCall[] = [];
+  const follows: string[] = [];
   const engine = configureAudio();
+  engine.followLive = () => {
+    follows.push('start');
+    return {
+      set: (level) => follows.push(`level ${level > 0 ? 'up' : 'zero'}`),
+      stop: () => follows.push('stop'),
+    };
+  };
   engine.play = async (cue, options) => {
     const call: SoundCall = { cue, element: options?.element, aborted: false };
     calls.push(call);
@@ -23,6 +34,7 @@ export function recordSounds(): {
   };
   return {
     calls,
+    follows,
     heard: () => calls.filter((call) => !call.aborted).map((call) => call.cue),
     settle: (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms)),
   };

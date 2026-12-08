@@ -3,6 +3,7 @@ import {
   type AudioEngine,
   type AudioOptions,
   createAudio,
+  type LiveFollow,
   type PlayOptions,
   type Voice,
 } from './engine/create-audio.ts';
@@ -37,6 +38,12 @@ export function configureAudio(options: Omit<AudioOptions, 'context'> = {}): Aud
 
 export function play(cue: CueName, options?: PlayOptions): Promise<Voice | null> {
   return shared()?.engine.play(cue, options) ?? Promise.resolve(null);
+}
+
+const silent: LiveFollow = { set() {}, stop() {} };
+
+export function followLive(sound: 'friction', options?: { element?: Element }): LiveFollow {
+  return shared()?.engine.followLive(sound, options) ?? silent;
 }
 
 export function unlockOnFirstGesture(): () => void {

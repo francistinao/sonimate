@@ -18,22 +18,46 @@ export function formatValue(parsed: ParsedValue, numbers: readonly number[]): st
   );
 }
 
-const isBareZero = (parsed: ParsedValue) =>
-  parsed.numbers.length === 1 &&
-  parsed.numbers[0] === 0 &&
-  parsed.template.every((part) => part === '');
+const unitPattern = /^[a-z%]*/i;
+
+const splitUnit = (part: string): [string, string] => {
+  const unit = unitPattern.exec(part)?.[0] ?? '';
+  return [unit, part.slice(unit.length)];
+};
+
+const partsMatch = (a: ParsedValue, b: ParsedValue, index: number): boolean => {
+  const partA = a.template[index] ?? '';
+  const partB = b.template[index] ?? '';
+  if (partA === partB) return true;
+  if (index === 0) return false;
+  const [unitA, restA] = splitUnit(partA);
+  const [unitB, restB] = splitUnit(partB);
+  if (restA !== restB) return false;
+  return (
+    (unitA === '' && a.numbers[index - 1] === 0) || (unitB === '' && b.numbers[index - 1] === 0)
+  );
+};
 
 export function assertCompatible(property: string, a: ParsedValue, b: ParsedValue): void {
-  if (isBareZero(a) || isBareZero(b)) {
-    if (a.numbers.length === b.numbers.length) return;
-  }
-  const sameShape =
+  const compatible =
     a.numbers.length === b.numbers.length &&
     a.template.length === b.template.length &&
-    a.template.every((part, index) => part === b.template[index]);
-  if (!sameShape) {
+    a.template.every((_, index) => partsMatch(a, b, index));
+  if (!compatible) {
     throw new TypeError(
       `Cannot animate "${property}" between values of different shapes or units: "${formatValue(a, a.numbers)}" and "${formatValue(b, b.numbers)}"`,
     );
   }
+}
+
+export function mergeUnits(values: readonly ParsedValue[]): ParsedValue {
+  const [first, ...rest] = values;
+  if (!first) return { numbers: [], template: [''] };
+  const template = first.template.map((part, index) =>
+    rest.reduce((best, value) => {
+      const candidate = value.template[index] ?? '';
+      return candidate.length > best.length ? candidate : best;
+    }, part),
+  );
+  return { numbers: first.numbers, template };
 }

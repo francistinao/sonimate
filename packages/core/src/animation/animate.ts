@@ -7,6 +7,7 @@ import { isColor, mixColor } from '../utils/color.ts';
 import {
   assertCompatible,
   formatValue,
+  mergeUnits,
   type ParsedValue,
   parseValue,
 } from '../utils/parse-value.ts';
@@ -42,13 +43,12 @@ function padTo(parsed: ParsedValue, count: number): ParsedValue {
   if (parsed.numbers.length >= count || parsed.numbers.length === 0) return parsed;
   const numbers = [...parsed.numbers];
   const template = [...parsed.template];
-  const tail = template.pop() ?? '';
+  const tail = template[template.length - 1] ?? '';
   while (numbers.length < count) {
     numbers.push(0);
-    template.push(`${tail} `);
+    template[template.length - 1] = `${tail} `;
+    template.push(tail);
   }
-  template[template.length - 1] = (template[template.length - 1] ?? '').trimEnd();
-  template.push(tail);
   return { numbers, template };
 }
 
@@ -83,7 +83,7 @@ function buildChannel(
     assertCompatible(key, shaped, target);
     return shaped;
   });
-  const template = target.template.every((part) => part === '') ? (parsed[0] ?? target) : target;
+  const template = mergeUnits([target, ...parsed]);
   const plain = template.template.every((part) => part === '');
   const frameNumbers = target.numbers.map((_, index) =>
     frames.length === 1 && carried

@@ -9,6 +9,7 @@ import { createManualClock, type ManualClock } from '../frameloop/manual-clock.t
 import { spring } from '../generators/spring.ts';
 import { springPresets } from '../generators/spring-presets.ts';
 import { animate } from './animate.ts';
+import type { Transition } from './types.ts';
 
 const frameMs = 8;
 
@@ -169,5 +170,17 @@ describe('animate', () => {
     expect(state.x).toBe(0);
     run(clock, 80);
     expect(state.x).toBeGreaterThan(0);
+  });
+
+  it('pads a shorter current value and keeps units through unitless zeros', () => {
+    const { clock, loop } = setup();
+    const linear: Transition = { type: 'tween', duration: 1, ease: (p) => p };
+    const padded = { translate: '10px' };
+    animate(padded, { translate: '0px 20px' }, { loop, transition: linear });
+    const mixed = { translate: '-50% 16px' };
+    animate(mixed, { translate: '-50% 0' }, { loop, transition: linear });
+    run(clock, 504);
+    expect(padded.translate).toMatch(/^\d+(\.\d+)?px \d+(\.\d+)?px$/);
+    expect(mixed.translate).toMatch(/^-50% \d+(\.\d+)?px$/);
   });
 });

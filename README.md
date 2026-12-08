@@ -61,7 +61,10 @@ toggle(document.querySelector('[role="switch"]'));
 | `notify` | Toasts | Slides and fades in or out. `show()` / `hide()` | `notify` |
 | `success` | Confirmations | A small pop. `play()` | `success` |
 | `error` | Fields | A short shake when `aria-invalid="true"` is set, or on `play()` | `error` |
-| `drag` | Knobs, sheets, cards | Drag with axis lock, bounds, rubber-band edges, momentum and snap points | `friction` while moving, `detent` at each snap point, `drop` on settle |
+| `drag` | Knobs, sheets, cards | Drag with axis lock, bounds, rubber-band edges, momentum and snap points | `friction` while moving, `detent` at each snap point, `stretch` when pulled past an edge, `drop` on settle |
+| `swipe` | Cards, toasts, list rows | Swipe to dismiss, a fast flick, or swipe to reveal actions; springs back below the threshold | `swipe` panned in the swipe's direction, `release` on spring back, `detent` when a row stops open |
+| `pull` | Scroll containers | Pull to refresh: the first child follows with a rubber band and holds open until the refresh settles | `detent` at the threshold, `drop` when it closes |
+| `effect` | Anything | Runs a named effect from `sonimate/effects` on click, hover, scroll into view, mount, or `play()` | The effect's sounds |
 | `enter` | Lists | Children fade and rise into view in a stagger | A thinned cluster of `tick`s |
 | `icon` | SVG icons with `[data-part]` groups | Runs a choreography | The choreography's strikes |
 
@@ -85,6 +88,32 @@ drag(knob, { axis: 'x', bounds: { left: 0, right: 240 }, snap: { x: [0, 80, 160,
 
 enter(list, { selector: 'li', stagger: 0.04 });
 ```
+
+`swipe` and `pull` take their own options and announce what happened with DOM events:
+
+```ts
+import { pull, swipe } from 'sonimate/intents';
+
+swipe(toast, {
+  axis: 'x',
+  directions: ['right'],
+  threshold: 0.4,
+  flickVelocity: 800,
+  onSwipe: (direction) => toasts.remove(id),
+});
+
+swipe(row, { directions: ['left'], reveal: 72 });
+row.addEventListener('sonimate:swipe', (event) => console.log(event.detail.direction));
+
+pull(feed, { threshold: 64, onRefresh: () => reload() });
+feed.addEventListener('sonimate:refresh', (event) => event.detail.waitUntil(reload()));
+```
+
+- `threshold` is a fraction of the element's width (or height on `axis: 'y'`). A flick faster than `flickVelocity` px/s dismisses even when it is short.
+- Directions you leave out resist like a rubber band and never dismiss. With `reveal`, the first swipe stops open at that many pixels and a second swipe dismisses; swiping back closes it.
+- `onSwipe` and `sonimate:swipe` fire after the card has flown off, so removing it from the DOM there is safe.
+- `swipe` with `axis: 'x'` sets `touch-action: pan-y`, so the page still scrolls vertically under it.
+- `pull` only starts while the container is scrolled to the top, sets `overscroll-behavior-y: contain` while it is attached, and moves the container's first element child.
 
 ## React
 
@@ -179,12 +208,16 @@ const hooks = presenceHooks({ enter: { opacity: 0 }, exit: { opacity: 0 }, trans
 
 ```ts
 import { animate, viewTransition } from 'sonimate';
-import { flip } from 'sonimate/layout';
+import { flip, morph } from 'sonimate/layout';
 import { sequence, stagger } from 'sonimate/sequence';
 
 await viewTransition(() => router.go('/settings'));
 
 flip(cards, () => grid.classList.toggle('compact'), { transition: 'snappy' });
+
+morph(tiles, () => board.classList.toggle('list'));
+
+await viewTransition(() => router.go('/inbox/42'), { style: 'push' });
 
 const delay = stagger(0.05, { from: 'center' });
 items.forEach((item, index) =>
@@ -197,9 +230,49 @@ sequence([
 ]);
 ```
 
-- `viewTransition` uses the View Transitions API when it is available and plays the `open` cue. Otherwise, and under reduced motion, it crossfades.
+- `viewTransition` uses the View Transitions API when it is available. Otherwise, and under reduced motion, it crossfades.
+- Pick a page style with `viewTransition(update, { style, from })`:
+
+| `style` | Motion | Sound |
+|---|---|---|
+| `crossfade` (default) | The browser's crossfade | `open` |
+| `push` | New page slides in from the right, old page drifts left | `swoosh` panned left |
+| `pop` | The reverse of `push` | `swoosh` panned right |
+| `zoom` | New page grows out of `from` (or `element`) | `whoosh` |
+| `cover` | New page slides up over the old one | `swoosh` rising |
+| `reveal` | Old page slides down to uncover the new one | `swish` |
+
+- `morph(elements, mutate, options)` from `sonimate/layout` is `flip` with a `swish`. Pass `sound: false` to keep it quiet or `motion: false` to only run `mutate`.
 - `sonimate/presence` exports `enterElement` and `exitElement`.
 - `sonimate/in-view` exports `inView`, which runs a callback when an element scrolls into view.
+
+## Effects
+
+`sonimate/effects` holds 32 ready-made effects. Each one is a plain record of keyframes, a transition and the sounds that go with it, so it tree-shakes and you can spread it into your own.
+
+| Kind | Effects |
+|---|---|
+| Enter | `fadeIn`, `fadeUp`, `fadeDown`, `slideInLeft`, `slideInRight`, `scaleIn`, `popIn`, `dropIn`, `flipIn`, `blurIn`, `riseIn`, `reveal` |
+| Exit | `fadeOut`, `fadeOutDown`, `slideOutLeft`, `slideOutRight`, `scaleOut`, `popOut`, `fallAway`, `flipOut`, `blurOut`, `collapse` |
+| Attention | `nudge`, `pulse`, `bounce`, `wobble`, `jello`, `heartbeat`, `tada`, `wiggle`, `flash`, `glow` |
+
+```ts
+import { fadeOut, popIn, runEffect, slideInLeft } from 'sonimate/effects';
+import { effectIntent } from 'sonimate/intents';
+
+const run = runEffect(card, slideInLeft);
+await run.finished;
+runEffect(card, fadeOut, { delay: 0.2 });
+
+effectIntent(badge, { effect: popIn, trigger: 'in-view' });
+```
+
+- `runEffect(element, effect, options)` returns `{ finished, stop }`. Running another effect on the same element stops the first one and its pending sounds.
+- The `effect` intent's `trigger` is `'click'`, `'hover'`, `'in-view'`, `'mount'` or `'manual'` (then call `play()`). Enter effects default to `mount`, exit effects to `manual`, attention effects to `click`.
+- React: `useIntent('effect', { effect: pulse, trigger: 'hover' })`. `<Presence enter={popIn} exit={fallAway}>` also takes enter and exit effects in place of plain values.
+- Vue: `v-sonimate="{ intent: 'effect', effect: pulse }"`; `presenceHooks({ enter: fadeUp, exit: fadeOut })`.
+- HTML: `<div data-sonimate="effect" data-sonimate-effect="nudge" data-sonimate-trigger="hover">`.
+- Under reduced motion, enters and exits become a short fade, attention effects hold still, and their motion sounds (`swoosh`, `whoosh` and the like) are skipped.
 
 ## Icons
 
@@ -256,7 +329,23 @@ animate(
 | `impact` | At each spring overshoot, softer each time |
 | `follow: { sound: 'friction' }` | Continuously, shaped by speed |
 
-The cues in the `soft` palette are `tap`, `press`, `release`, `toggleOn`, `toggleOff`, `open`, `close`, `notify`, `success`, `error`, `detent`, `drop` and `tick`. Play one directly with `play(cue, { element })`.
+The cues in the `soft` palette are `tap`, `press`, `release`, `toggleOn`, `toggleOff`, `open`, `close`, `notify`, `success`, `error`, `detent`, `drop` and `tick`, plus the motion cues `swoosh`, `swish`, `swipe`, `whoosh`, `pop`, `plop`, `flip`, `thud`, `shimmer`, `zip`, `pageTurn` and `stretch`. The swoosh family is filtered noise swept through a band, not a recording. Play one directly with `play(cue, { element })`.
+
+`play(cue, { element, travel })` moves a sound with the motion: `travel: 'left'` or `'right'` pans it across, `'up'` brightens it and `'down'` darkens it.
+
+```ts
+import { play } from 'sonimate';
+
+play('swoosh', { element: panel, travel: 'right' });
+```
+
+`@sonimate/core` exports 30 named easing curves for tweens: `easeIn`, `easeOut` and `easeInOut` for `Sine`, `Quad`, `Cubic`, `Quart`, `Quint`, `Expo`, `Circ`, `Back`, `Elastic` and `Bounce` (for example `easeOutBack`). They are also collected in `easingCurves`.
+
+```ts
+import { animate, easeOutBack } from 'sonimate';
+
+animate(chip, { scale: [0.8, 1] }, { transition: { type: 'tween', duration: 0.4, ease: easeOutBack } });
+```
 
 ## Working next to framer-motion
 
@@ -302,7 +391,11 @@ Sizes are minified and brotli-compressed. Each row is checked by `pnpm size`.
 | `@sonimate/core` | `animate`, springs, tweens, inertia, frame loop, motion values | ≤ 6 KB for `animate` + `spring` |
 | `@sonimate/core` with every subpath | `/gesture`, `/sequence`, `/presence`, `/in-view`, `/layout` | ≤ 25 KB |
 | `@sonimate/audio` | Engine, materials, cue renderer, `soft` palette, scheduler, bindings | ≤ 10 KB |
-| `sonimate/intents`, `sonimate/auto`, `sonimate/icons` | Intents, data attributes, icon choreographies | ≤ 3.5 KB each |
+| `sonimate` | Core, audio and `viewTransition` together | ≤ 15 KB |
+| `sonimate/intents` | Every intent (each one alone is under 1 KB) | ≤ 5.5 KB |
+| `sonimate/auto` | Data attributes and the effect name table | ≤ 6.5 KB |
+| `sonimate/effects` | 32 effects and `runEffect` | ≤ 4 KB |
+| `sonimate/icons` | Icon choreographies | ≤ 3 KB |
 | `@sonimate/react`, `@sonimate/vue` | Adapters | ≤ 2 KB each |
 
 ## Browser support

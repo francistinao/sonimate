@@ -29,21 +29,21 @@
   {
     "name": "sonimate (core + audio + viewTransition)",
     "path": "packages/sonimate/dist/index.js",
-    "limit": "14 KB",
+    "limit": "15 KB",
     "brotli": true
   },
   {
     "name": "sonimate/intents",
     "path": "packages/sonimate/dist/intents.js",
     "ignore": ["@sonimate/core", "@sonimate/audio"],
-    "limit": "4.5 KB",
+    "limit": "5.5 KB",
     "brotli": true
   },
   {
     "name": "sonimate/auto",
     "path": "packages/sonimate/dist/auto.js",
     "ignore": ["@sonimate/core", "@sonimate/audio"],
-    "limit": "6 KB",
+    "limit": "6.5 KB",
     "brotli": true
   },
   {

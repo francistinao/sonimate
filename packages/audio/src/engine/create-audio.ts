@@ -40,6 +40,7 @@ export type Travel = 'left' | 'right' | 'up' | 'down';
 const travelSpan = 0.5;
 const travelLimit = 0.8;
 const closedCutoffHz = 900;
+const openCutoffHz = 5000;
 
 export interface FollowOptions {
   atMs: number;
@@ -90,8 +91,9 @@ function applyTravel(travel: Travel | undefined, nodes: TravelNodes, start: numb
     nodes.panner.pan.linearRampToValueAtTime(clampPan(nodes.centre + direction * travelSpan), end);
     return;
   }
-  const closed = Math.min(nodes.cutoffHz, closedCutoffHz);
-  const [from, to] = travel === 'up' ? [closed, nodes.cutoffHz] : [nodes.cutoffHz, closed];
+  const open = Math.min(nodes.cutoffHz, openCutoffHz);
+  const closed = Math.min(open, closedCutoffHz);
+  const [from, to] = travel === 'up' ? [closed, open] : [open, closed];
   nodes.lowpass.frequency.setValueAtTime(from, start);
   nodes.lowpass.frequency.exponentialRampToValueAtTime(to, end);
 }

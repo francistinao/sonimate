@@ -13,7 +13,19 @@ export type CueName =
   | 'error'
   | 'detent'
   | 'drop'
-  | 'tick';
+  | 'tick'
+  | 'swoosh'
+  | 'swish'
+  | 'swipe'
+  | 'whoosh'
+  | 'pop'
+  | 'plop'
+  | 'flip'
+  | 'thud'
+  | 'shimmer'
+  | 'zip'
+  | 'pageTurn'
+  | 'stretch';
 
 export type Category = 'feedback' | 'motion' | 'notification';
 

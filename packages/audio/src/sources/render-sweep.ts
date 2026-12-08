@@ -9,6 +9,8 @@ export interface SweepRenderOptions {
 }
 
 const stages = 2;
+const ceilingHz = 2800;
+const ceilingDamping = Math.SQRT2;
 
 function envelopeAt(progress: number, peakAt: number): number {
   if (progress <= peakAt) return Math.sin((Math.PI / 2) * (progress / peakAt)) ** 2;
@@ -26,6 +28,9 @@ export function renderSweep(sweep: Sweep, options: SweepRenderOptions): Float32A
   const low = new Float64Array(stages);
   const band = new Float64Array(stages);
   const level = (sweep.gain ?? 1) * gain;
+  const ceiling = 2 * Math.sin((Math.PI * Math.min(ceilingHz, sampleRate / 6)) / sampleRate);
+  let ceilingLow = 0;
+  let ceilingBand = 0;
   for (let index = 0; index < length; index++) {
     const progress = index / length;
     const centreHz = sweep.fromHz * pitch * ratio ** progress;
@@ -37,6 +42,10 @@ export function renderSweep(sweep: Sweep, options: SweepRenderOptions): Float32A
       low[stage] = (low[stage] ?? 0) + coefficient * (band[stage] ?? 0);
       signal = (band[stage] ?? 0) * damping;
     }
+    const ceilingHigh = signal - ceilingLow - ceilingDamping * ceilingBand;
+    ceilingBand += ceiling * ceilingHigh;
+    ceilingLow += ceiling * ceilingBand;
+    signal = ceilingLow;
     const bandwidth = Math.sqrt(sweep.fromHz / centreHz);
     output[index] = signal * bandwidth * envelopeAt(progress, peakAt) * level;
   }

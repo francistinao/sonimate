@@ -1,4 +1,5 @@
 import { CardList } from './components/card-list.tsx';
+import { EmailForm } from './components/email-form.tsx';
 import { PressButton } from './components/press-button.tsx';
 import { Sheet } from './components/sheet.tsx';
 import { Toast } from './components/toast.tsx';
@@ -27,6 +28,10 @@ export function App() {
       <section>
         <h2>List</h2>
         <CardList items={['Inbox', 'Drafts', 'Sent', 'Archive', 'Trash']} />
+      </section>
+      <section>
+        <h2>Form</h2>
+        <EmailForm />
       </section>
       <section>
         <h2>Toast</h2>

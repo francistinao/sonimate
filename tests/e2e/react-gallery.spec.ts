@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { styleOf, voiceRecord, watchVoices } from './voices.ts';
 
 test('renders every component in the gallery', async ({ page }) => {
   await page.goto('/');
@@ -33,9 +34,6 @@ test('toast trigger shows the toast', async ({ page }) => {
   await page.getByTestId('toast-trigger').click();
   await expect(page.getByTestId('toast')).toBeVisible();
 });
-
-const styleOf = (locator: Locator, property: string) =>
-  locator.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
 
 test('press button dips on pointer down and springs back on release', async ({ page }) => {
   await page.addInitScript(() => {
@@ -128,31 +126,6 @@ test('toast hides itself after three seconds', async ({ page }) => {
   await expect(toast).toBeHidden({ timeout: 2500 });
 });
 
-const watchVoices = () => {
-  const record = { down: 0, firstVoice: 0, most: 0 };
-  Reflect.set(window, 'voiceRecord', record);
-  addEventListener('pointerdown', (event) => (record.down = event.timeStamp), true);
-  const sample = (now: number) => {
-    const voices = Number(
-      document.querySelector('[data-testid="gallery"]')?.getAttribute('data-active-voices') ?? 0,
-    );
-    record.most = Math.max(record.most, voices);
-    if (record.down && !record.firstVoice && voices > 0) record.firstVoice = now;
-    requestAnimationFrame(sample);
-  };
-  requestAnimationFrame(sample);
-};
-
-const voiceRecord = async (page: Page) => {
-  const record: unknown = await page.evaluate(() => Reflect.get(window, 'voiceRecord'));
-  if (typeof record !== 'object' || record === null) throw new Error('no voice record');
-  return {
-    down: Number(Reflect.get(record, 'down')),
-    firstVoice: Number(Reflect.get(record, 'firstVoice')),
-    most: Number(Reflect.get(record, 'most')),
-  };
-};
-
 test('press button sounds within 100 ms when sound is on', async ({ page }) => {
   await page.addInitScript(watchVoices);
   await page.goto('/');
@@ -183,4 +156,18 @@ test('press button stays silent on a hover without a press', async ({ page }) =>
   await page.mouse.move(0, 0);
   await page.waitForTimeout(300);
   expect((await voiceRecord(page)).most).toBe(0);
+});
+
+test('form shakes an invalid email and confirms a valid one', async ({ page }) => {
+  await page.goto('/');
+  const field = page.getByTestId('email');
+  await field.fill('nope');
+  await page.getByTestId('email-submit').click();
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await expect.poll(() => styleOf(field, 'translate')).not.toBe('0px');
+  await expect.poll(() => styleOf(field, 'translate')).toBe('0px');
+  await field.fill('ada@example.com');
+  await page.getByTestId('email-submit').click();
+  await expect(page.getByTestId('email-saved')).toBeVisible();
+  await expect(field).toHaveAttribute('aria-invalid', 'false');
 });

@@ -1,40 +1,27 @@
-import { useLayoutEffect, useState } from 'react';
-import { useAnimate } from '../use-animate.ts';
+import { useIntent } from '@sonimate/react';
+import { useEffect, useRef } from 'react';
 
 const visibleMs = 3000;
 
 export function Toast({ message }: { message: string }) {
-  const [visible, setVisible] = useState(false);
-  const [ref, run] = useAnimate();
+  const toast = useIntent<HTMLOutputElement>('notify');
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
-  useLayoutEffect(() => {
-    if (!visible) return;
-    run(
-      { translate: ['-50% 16px', '-50% 0px'], opacity: [0, 1] },
-      { transition: 'snappy', sound: { start: 'notify' } },
-    );
-    const timer = setTimeout(() => {
-      const exit = run({ translate: '-50% 16px', opacity: 0 }, { transition: 'smooth' });
-      void exit?.finished.then(() => setVisible(false));
-    }, visibleMs);
-    return () => clearTimeout(timer);
-  }, [visible, run]);
+  const show = () => {
+    void toast.show();
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => void toast.hide(), visibleMs);
+  };
 
   return (
     <>
-      <button
-        type="button"
-        className="button"
-        data-testid="toast-trigger"
-        onClick={() => setVisible(true)}
-      >
+      <button type="button" className="button" data-testid="toast-trigger" onClick={show}>
         Show toast
       </button>
-      {visible && (
-        <output ref={ref} className="toast" data-testid="toast">
-          {message}
-        </output>
-      )}
+      <output ref={toast} className="toast" data-testid="toast" hidden>
+        {message}
+      </output>
     </>
   );
 }

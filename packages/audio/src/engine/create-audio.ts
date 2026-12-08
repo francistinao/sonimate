@@ -71,6 +71,7 @@ const duckFromMs = 75;
 const duckToMs = 550;
 const limiterLookaheadSeconds = 0.006;
 const cancelFadeMs = 20;
+const requestMemoryMs = 2000;
 const noiseSeconds = 1;
 
 const smoothstep = (from: number, to: number, value: number) => {
@@ -112,10 +113,11 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
   const cache = createBufferCache<AudioBuffer>(64);
   const voices = createVoicePool<VoiceHandle>(options.maxVoices ?? 16);
   const variants = new Map<CueName, number>();
-  const lastPlayedMs = new Map<CueName, number>();
+  const requests = new Map<CueName, number[]>();
   let stopVisibility = () => {};
 
   interface VoiceHandle extends Voice {
+    readonly endAudioTime: number;
     stop(fadeMs: number): void;
   }
 
@@ -166,10 +168,11 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
     return buffer;
   };
 
-  const duckFor = (cue: CueName, nowMs: number) => {
-    const last = lastPlayedMs.get(cue);
-    if (last === undefined) return 1;
-    return duckFloor + (1 - duckFloor) * smoothstep(duckFromMs, duckToMs, nowMs - last);
+  const duckFor = (times: readonly number[], whenMs: number) => {
+    const earlier = times.filter((time) => time < whenMs);
+    if (earlier.length === 0) return 1;
+    const gapMs = whenMs - Math.max(...earlier);
+    return duckFloor + (1 - duckFloor) * smoothstep(duckFromMs, duckToMs, gapMs);
   };
 
   const noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>();
@@ -259,22 +262,24 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       const categoryGain = settings.categories?.[entry.category] ?? 1;
       if (volume() <= 0 || categoryGain <= 0) return null;
       const whenMs = playOptions.atMs ?? performance.now();
-      const last = lastPlayedMs.get(cue);
-      if (last !== undefined && Math.abs(whenMs - last) < entry.cooldownMs) return null;
+      const times = requests.get(cue) ?? [];
+      requests.set(cue, times);
+      for (let index = times.length - 1; index >= 0; index--) {
+        if ((times[index] ?? 0) <= whenMs - requestMemoryMs) times.splice(index, 1);
+      }
+      if (times.some((time) => Math.abs(whenMs - time) < entry.cooldownMs)) return null;
       const { context, master } = ensureGraph();
       const requestedAudioTime =
         playOptions.atAudioTime ??
         (playOptions.atMs === undefined ? 0 : audioTimeFor(context, playOptions.atMs));
-      const duck = duckFor(cue, whenMs);
-      lastPlayedMs.set(cue, whenMs);
+      const duck = duckFor(times, whenMs);
+      times.push(whenMs);
       let voice: VoiceHandle | null = null;
       signal?.addEventListener(
         'abort',
         () => {
-          if (lastPlayedMs.get(cue) === whenMs) {
-            if (last === undefined) lastPlayedMs.delete(cue);
-            else lastPlayedMs.set(cue, last);
-          }
+          const index = times.indexOf(whenMs);
+          if (index >= 0) times.splice(index, 1);
           voice?.stop(cancelFadeMs);
         },
         { once: true },
@@ -302,11 +307,13 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       lowpass.connect(panner);
       panner.connect(master);
       const startAudioTime = Math.max(context.currentTime, requestedAudioTime);
+      const endAudioTime = startAudioTime + source.buffer.duration / source.playbackRate.value;
 
       const handle: VoiceHandle = {
         cue,
         variant,
         startAudioTime,
+        endAudioTime,
         stop(fadeMs) {
           voices.remove(handle);
           if (context.currentTime < startAudioTime) {
@@ -324,10 +331,14 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       voice = handle;
       source.addEventListener('ended', () => voices.remove(handle));
 
-      const sameCue = [...voices.items()].filter((other) => other.cue === cue);
+      const soundingAtStart = (other: VoiceHandle) =>
+        other.startAudioTime <= startAudioTime && other.endAudioTime > startAudioTime;
+      const sameCue = [...voices.items()].filter(
+        (other) => other.cue === cue && soundingAtStart(other),
+      );
       const oldestSame = sameCue[0];
       if (sameCue.length >= entry.maxVoices && oldestSame) oldestSame.stop(stealFadeMs);
-      voices.add(handle)?.stop(stealFadeMs);
+      voices.add(handle, soundingAtStart)?.stop(stealFadeMs);
       source.start(startAudioTime);
       return handle;
     },

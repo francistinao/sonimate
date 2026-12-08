@@ -15,16 +15,17 @@ const impactBaseDb = -6;
 const impactSpreadDb = 6;
 const followStepSeconds = 0.01;
 
-function cueAt(ref: CueRef, atMs: number, extraDb = 0): ScheduledCue {
-  if (typeof ref === 'string') {
-    return { cue: ref, atMs, options: extraDb === 0 ? {} : { gainDb: extraDb } };
-  }
+function cueAt(ref: CueRef, atMs: number, element: Element | null, extraDb = 0): ScheduledCue {
+  const cue = typeof ref === 'string' ? ref : ref.cue;
+  const gainDb = (typeof ref === 'string' ? 0 : (ref.gainDb ?? 0)) + extraDb;
+  const pitch = typeof ref === 'string' ? undefined : ref.pitch;
   return {
-    cue: ref.cue,
+    cue,
     atMs,
     options: {
-      gainDb: (ref.gainDb ?? 0) + extraDb,
-      ...(ref.pitch === undefined ? {} : { pitch: ref.pitch }),
+      ...(gainDb === 0 ? {} : { gainDb }),
+      ...(pitch === undefined ? {} : { pitch }),
+      ...(element ? { element } : {}),
     },
   };
 }
@@ -34,27 +35,37 @@ function isReduced(options: AnimationOptions): boolean {
   return mode === 'always' || (mode === 'user' && prefersReducedMotion());
 }
 
+function travelOf(generator: Generator): number {
+  return Math.abs(generator.next(generator.durationSeconds).value - generator.next(0).value);
+}
+
 function leadGenerator(event: MotionStartEvent): Generator | undefined {
-  const [key] = event.keys;
-  return key === undefined ? undefined : event.generators.get(key)?.[0];
+  const all = [...event.generators.values()].flat();
+  return all.reduce<Generator | undefined>(
+    (best, generator) => (!best || travelOf(generator) > travelOf(best) ? generator : best),
+    undefined,
+  );
 }
 
 function planCues(event: MotionStartEvent, sound: SoundOption): ScheduledCue[] {
   const startMs = event.startTimeMs;
+  const { element } = event;
   const items: ScheduledCue[] = [];
-  if (sound.start) items.push(cueAt(sound.start, startMs));
-  if (sound.settle) items.push(cueAt(sound.settle, startMs + event.durationSeconds * 1000));
+  if (sound.start) items.push(cueAt(sound.start, startMs, element));
+  if (sound.settle) {
+    items.push(cueAt(sound.settle, startMs + event.durationSeconds * 1000, element));
+  }
   const lead = leadGenerator(event);
   if (lead) {
     const from = lead.next(0).value;
     const to = lead.next(lead.durationSeconds).value;
     for (const point of sound.at ?? []) {
       const seconds = atProgress(lead, from, to, point.progress);
-      if (seconds !== null) items.push(cueAt(point.cue, startMs + seconds * 1000));
+      if (seconds !== null) items.push(cueAt(point.cue, startMs + seconds * 1000, element));
     }
     if (sound.cross) {
       for (const crossing of crossings(lead, sound.cross.values)) {
-        items.push(cueAt(sound.cross.cue, startMs + crossing.atSeconds * 1000));
+        items.push(cueAt(sound.cross.cue, startMs + crossing.atSeconds * 1000, element));
       }
     }
   }
@@ -62,7 +73,7 @@ function planCues(event: MotionStartEvent, sound: SoundOption): ScheduledCue[] {
   if (sound.impact && firstSpeed > 0) {
     for (const peak of event.peaks) {
       const gainDb = Math.min(0, impactBaseDb + impactSpreadDb * (peak.speed / firstSpeed - 1));
-      items.push(cueAt(sound.impact, startMs + peak.atSeconds * 1000, gainDb));
+      items.push(cueAt(sound.impact, startMs + peak.atSeconds * 1000, element, gainDb));
     }
   }
   return items;

@@ -22,6 +22,7 @@ export interface CueRenderOptions {
 
 const detune = 0.03;
 const levelSpreadDb = 1.5;
+const mixHeadroom = 0.35;
 
 export function compressPitch(pitch: number): number {
   return Math.min(1.26, Math.max(0.8, pitch ** 0.55));
@@ -33,7 +34,7 @@ export function renderCue(cue: Cue, options: CueRenderOptions): Float32Array<Arr
   const random = seededRandom(seedOf(`${options.id}#${options.variant}`));
   const rendered = cue.map((strike) => {
     const pitch = (strike.pitch ?? 1) * (1 + detune * random());
-    const gain = (strike.gain ?? 1) * 10 ** ((levelSpreadDb * random()) / 20);
+    const gain = mixHeadroom * (strike.gain ?? 1) * 10 ** ((levelSpreadDb * random()) / 20);
     const seed = Math.floor((random() + 1) * 2 ** 31);
     const offset = Math.round(strike.atSeconds * sampleRate);
     const samples = renderStrike(table[strike.material], { pitch, gain, seed, sampleRate });

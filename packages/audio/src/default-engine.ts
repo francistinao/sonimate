@@ -31,6 +31,7 @@ export function configureAudio(options: Omit<AudioOptions, 'context'> = {}): Aud
   }
   const engine = createAudio(options);
   Reflect.set(globalThis, sharedKey, { engine, detach: attachSound(engine) });
+  engine.unlockOnFirstGesture();
   return engine;
 }
 

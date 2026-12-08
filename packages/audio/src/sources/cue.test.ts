@@ -57,7 +57,7 @@ describe('cues', () => {
     expect(peak(samples)).toBeLessThanOrEqual(0.5 + 1e-6);
     expect(loudestRms(samples, 0.025)).toBeLessThanOrEqual(0.25 + 1e-6);
     const quiet = normalize(new Float32Array([0, 0.01, -0.02, 0]), sampleRate);
-    expect(peak(quiet)).toBeCloseTo(0.5);
+    expect(peak(quiet)).toBeCloseTo(0.02);
   });
 
   it('compresses pitch into a narrow range', () => {
@@ -74,5 +74,19 @@ describe('cues', () => {
     expect(renderCue(tap, { id: 'tap', variant: 0, sampleRate, materials: custom })).not.toEqual(
       renderCue(tap, { id: 'tap', variant: 0, sampleRate }),
     );
+  });
+
+  it('keeps strike gain instead of normalising it away', () => {
+    const full = renderCue([{ material: 'wood', atSeconds: 0 }], {
+      id: 'g',
+      variant: 0,
+      sampleRate,
+    });
+    const half = renderCue([{ material: 'wood', atSeconds: 0, gain: 0.5 }], {
+      id: 'g',
+      variant: 0,
+      sampleRate,
+    });
+    expect(peak(half) / peak(full)).toBeCloseTo(0.5, 2);
   });
 });

@@ -173,3 +173,14 @@ test('press button stays silent when sound is off', async ({ page }) => {
   await page.waitForTimeout(400);
   expect((await voiceRecord(page)).most).toBe(0);
 });
+
+test('press button stays silent on a hover without a press', async ({ page }) => {
+  await page.addInitScript(watchVoices);
+  await page.goto('/');
+  await expect(page.getByTestId('gallery')).toHaveAttribute('data-active-voices', '0');
+  await page.evaluate(() => Reflect.set(Reflect.get(window, 'voiceRecord'), 'most', 0));
+  await page.getByTestId('press-button').hover();
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(300);
+  expect((await voiceRecord(page)).most).toBe(0);
+});

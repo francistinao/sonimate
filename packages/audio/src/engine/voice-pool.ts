@@ -1,5 +1,5 @@
 export interface VoicePool<T> {
-  add(voice: T): T | null;
+  add(voice: T, overlaps: (other: T) => boolean): T | null;
   remove(voice: T): void;
   items(): IterableIterator<T>;
   readonly size: number;
@@ -8,11 +8,10 @@ export interface VoicePool<T> {
 export function createVoicePool<T>(max: number): VoicePool<T> {
   const voices = new Set<T>();
   return {
-    add(voice) {
+    add(voice, overlaps) {
+      const [oldest, ...rest] = [...voices].filter(overlaps);
       voices.add(voice);
-      if (voices.size <= max) return null;
-      const [oldest] = voices;
-      if (oldest === undefined) return null;
+      if (oldest === undefined || rest.length + 1 < max) return null;
       voices.delete(oldest);
       return oldest;
     },

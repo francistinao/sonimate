@@ -19,7 +19,8 @@ export function normalize(
   }
   if (peak === 0) return samples;
   const rms = Math.sqrt(loudest / size);
-  const scale = Math.min(peakCeiling / peak, rmsCeiling / rms);
+  const scale = Math.min(1, peakCeiling / peak, rmsCeiling / rms);
+  if (scale === 1) return samples;
   for (let index = 0; index < samples.length; index++) {
     samples[index] = (samples[index] ?? 0) * scale;
   }

@@ -26,3 +26,11 @@ test('A/B switches a slider between working and saved values', async ({ page }) 
   await page.getByTestId('ab-toggle').click();
   await expect(slider).toHaveValue('0.3');
 });
+
+test('locks the controls while showing the saved state', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('ab-toggle').click();
+  await expect(page.getByTestId('material-wood-level')).toBeDisabled();
+  await page.getByTestId('ab-toggle').click();
+  await expect(page.getByTestId('material-wood-level')).toBeEnabled();
+});

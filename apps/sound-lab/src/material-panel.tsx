@@ -4,12 +4,13 @@ import { Slider } from './slider.tsx';
 interface MaterialPanelProps {
   name: MaterialName;
   material: Material;
+  locked: boolean;
   onChange: (material: Material) => void;
 }
 
 const newMode: Mode = { hz: 800, gain: 0.3, decaySeconds: 0.02 };
 
-export function MaterialPanel({ name, material, onChange }: MaterialPanelProps) {
+export function MaterialPanel({ name, material, locked, onChange }: MaterialPanelProps) {
   const id = (field: string) => `material-${name}-${field}`;
   const setMode = (index: number, mode: Mode) =>
     onChange({ ...material, modes: material.modes.map((m, i) => (i === index ? mode : m)) });
@@ -23,6 +24,7 @@ export function MaterialPanel({ name, material, onChange }: MaterialPanelProps) 
         <fieldset key={`${name}-${index}`}>
           <legend>Mode {index + 1}</legend>
           <Slider
+            disabled={locked}
             testId={id(`mode-${index}-hz`)}
             label="Hz"
             min={50}
@@ -32,6 +34,7 @@ export function MaterialPanel({ name, material, onChange }: MaterialPanelProps) 
             onChange={(hz) => setMode(index, { ...mode, hz })}
           />
           <Slider
+            disabled={locked}
             testId={id(`mode-${index}-gain`)}
             label="Gain"
             min={0}
@@ -41,6 +44,7 @@ export function MaterialPanel({ name, material, onChange }: MaterialPanelProps) 
             onChange={(gain) => setMode(index, { ...mode, gain })}
           />
           <Slider
+            disabled={locked}
             testId={id(`mode-${index}-decay`)}
             label="Decay s"
             min={0.001}
@@ -51,6 +55,7 @@ export function MaterialPanel({ name, material, onChange }: MaterialPanelProps) 
           />
           <button
             type="button"
+            disabled={locked}
             onClick={() =>
               onChange({ ...material, modes: material.modes.filter((_, i) => i !== index) })
             }
@@ -61,6 +66,7 @@ export function MaterialPanel({ name, material, onChange }: MaterialPanelProps) 
       ))}
       <button
         type="button"
+        disabled={locked}
         onClick={() => onChange({ ...material, modes: [...material.modes, newMode] })}
       >
         Add mode
@@ -68,6 +74,7 @@ export function MaterialPanel({ name, material, onChange }: MaterialPanelProps) 
       <fieldset>
         <legend>Contact noise</legend>
         <Slider
+          disabled={locked}
           testId={id('noise-gain')}
           label="Gain"
           min={0}
@@ -77,6 +84,7 @@ export function MaterialPanel({ name, material, onChange }: MaterialPanelProps) 
           onChange={(gain) => setNoise({ gain })}
         />
         <Slider
+          disabled={locked}
           testId={id('noise-decay')}
           label="Decay s"
           min={0.0005}
@@ -86,6 +94,7 @@ export function MaterialPanel({ name, material, onChange }: MaterialPanelProps) 
           onChange={(decaySeconds) => setNoise({ decaySeconds })}
         />
         <Slider
+          disabled={locked}
           testId={id('noise-texture')}
           label="Texture"
           min={0}
@@ -96,6 +105,7 @@ export function MaterialPanel({ name, material, onChange }: MaterialPanelProps) 
         />
       </fieldset>
       <Slider
+        disabled={locked}
         testId={id('attack')}
         label="Attack s"
         min={0.0001}
@@ -105,6 +115,7 @@ export function MaterialPanel({ name, material, onChange }: MaterialPanelProps) 
         onChange={(attackSeconds) => onChange({ ...material, attackSeconds })}
       />
       <Slider
+        disabled={locked}
         testId={id('tail')}
         label="Tail s"
         min={0.02}
@@ -114,6 +125,7 @@ export function MaterialPanel({ name, material, onChange }: MaterialPanelProps) 
         onChange={(tailSeconds) => onChange({ ...material, tailSeconds })}
       />
       <Slider
+        disabled={locked}
         testId={id('level')}
         label="Level"
         min={0}
@@ -123,6 +135,7 @@ export function MaterialPanel({ name, material, onChange }: MaterialPanelProps) 
         onChange={(level) => onChange({ ...material, level })}
       />
       <Slider
+        disabled={locked}
         testId={id('width')}
         label="Width"
         min={0}

@@ -22,4 +22,10 @@ describe('default engine', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(cues).toEqual(['press']);
   });
+
+  it('arms unlocking when configured', () => {
+    const engine = configureAudio();
+    document.dispatchEvent(new PointerEvent('pointerdown'));
+    expect(engine.context).not.toBeNull();
+  });
 });

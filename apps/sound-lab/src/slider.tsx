@@ -7,10 +7,11 @@ interface SliderProps {
   max: number;
   step: number;
   value: number;
+  disabled: boolean;
   onChange: (value: number) => void;
 }
 
-export function Slider({ testId, label, min, max, step, value, onChange }: SliderProps) {
+export function Slider({ testId, label, min, max, step, value, disabled, onChange }: SliderProps) {
   const id = useId();
   return (
     <div className="slider">
@@ -23,6 +24,7 @@ export function Slider({ testId, label, min, max, step, value, onChange }: Slide
         max={max}
         step={step}
         value={value}
+        disabled={disabled}
         onChange={(event) => onChange(Number(event.target.value))}
       />
       <output htmlFor={id}>{value}</output>

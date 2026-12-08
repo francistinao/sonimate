@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cueNames } from '../palette/cue-names.ts';
 import { soft } from '../palette/soft.ts';
 import type { CueName, Palette, PaletteCue } from '../palette/types.ts';
@@ -13,6 +13,15 @@ const relaxed = (palette: Palette): Palette => {
 };
 
 const unlimited = relaxed(soft);
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+const windowEnergy = (samples: Float32Array, fromSeconds: number, toSeconds: number) =>
+  samples
+    .subarray(Math.round(fromSeconds * 48000), Math.round(toSeconds * 48000))
+    .reduce((sum, x) => sum + x * x, 0);
 
 describe('audio engine', () => {
   it('skips sounds while the context is not running and never plays them later', async () => {
@@ -98,5 +107,34 @@ describe('audio engine', () => {
     const audio = createAudio({ context: offline, palette: unlimited });
     expect((await audio.play('tap', { variant: 2 }))?.variant).toBe(2);
     expect((await audio.play('tap'))?.variant).toBe(0);
+  });
+
+  it('lets every scheduled strike sound when they do not overlap', async () => {
+    vi.spyOn(performance, 'now').mockReturnValue(1000);
+    const context = offline();
+    const capped: Palette = {
+      ...unlimited,
+      cues: { ...unlimited.cues, drop: { ...unlimited.cues.drop, maxVoices: 2 } },
+    };
+    const audio = createAudio({ context: () => context, palette: capped });
+    for (const atMs of [1100, 1300, 1500, 1700]) await audio.play('drop', { atMs });
+    const channel = (await context.startRendering()).getChannelData(0);
+    for (const at of [0.1, 0.3, 0.5, 0.7]) {
+      expect(windowEnergy(channel, at - 0.01, at + 0.05)).toBeGreaterThan(1e-4);
+    }
+  });
+
+  it('frees the cooldown slots of a cancelled batch', async () => {
+    vi.spyOn(performance, 'now').mockReturnValue(1000);
+    const audio = createAudio({ context: offline });
+    const controller = new AbortController();
+    for (const atMs of [1150, 1300, 1450]) {
+      void audio.play('drop', { atMs, signal: controller.signal });
+    }
+    controller.abort();
+    const voices = await Promise.all(
+      [1280, 1430, 1580].map((atMs) => audio.play('drop', { atMs })),
+    );
+    expect(voices.every((voice) => voice !== null)).toBe(true);
   });
 });

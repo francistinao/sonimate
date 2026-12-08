@@ -15,6 +15,7 @@ import '../augment.ts';
 interface Call {
   cue: string;
   atMs: number | undefined;
+  element: Element | undefined;
   gainDb: number;
   voice: Voice | null;
   aborted: boolean;
@@ -28,6 +29,7 @@ function recording(engine: AudioEngine) {
       const call: Call = {
         cue,
         atMs: options?.atMs,
+        element: options?.element,
         gainDb: options?.gainDb ?? 0,
         voice: null,
         aborted: false,
@@ -157,5 +159,26 @@ describe('attachSound', () => {
     animate({ x: 0 }, { x: 100 }, { loop, sound: false });
     await settled();
     expect(audio.calls).toHaveLength(0);
+  });
+
+  it('places animation sounds at their element', async () => {
+    const { loop, audio } = setup();
+    const element = document.createElement('div');
+    document.body.append(element);
+    animate(element, { opacity: [0, 1] }, { loop, sound: { start: 'tap' } });
+    await settled();
+    expect(audio.calls[0]?.element).toBe(element);
+    element.remove();
+  });
+
+  it('times progress cues on the axis that moves', async () => {
+    const { loop, audio } = setup();
+    animate(
+      { translate: '0px 0px' },
+      { translate: '0px 100px' },
+      { loop, sound: { at: [{ progress: 0.5, cue: 'tick' }] } },
+    );
+    await settled();
+    expect(audio.live().map((call) => call.cue)).toEqual(['tick']);
   });
 });

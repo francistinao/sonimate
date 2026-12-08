@@ -10,6 +10,7 @@ import { Slider } from './slider.tsx';
 interface CuePanelProps {
   name: CueName;
   cue: PaletteCue;
+  locked: boolean;
   onChange: (cue: PaletteCue) => void;
   onPlay: (variant: number) => void;
 }
@@ -17,7 +18,7 @@ interface CuePanelProps {
 const materialNames = Object.keys(materials).filter((key): key is MaterialName => key in materials);
 const variantNumbers = [1, 2, 3, 4];
 
-export function CuePanel({ name, cue, onChange, onPlay }: CuePanelProps) {
+export function CuePanel({ name, cue, locked, onChange, onPlay }: CuePanelProps) {
   const setStrike = (index: number, strike: Strike) =>
     onChange({ ...cue, strikes: cue.strikes.map((s, i) => (i === index ? strike : s)) });
 
@@ -32,6 +33,7 @@ export function CuePanel({ name, cue, onChange, onPlay }: CuePanelProps) {
             <select
               data-testid={`cue-${name}-${index}-material`}
               value={strike.material}
+              disabled={locked}
               onChange={(event) => {
                 const material = materialNames.find((option) => option === event.target.value);
                 if (material) setStrike(index, { ...strike, material });
@@ -45,6 +47,7 @@ export function CuePanel({ name, cue, onChange, onPlay }: CuePanelProps) {
             </select>
           </label>
           <Slider
+            disabled={locked}
             testId={`cue-${name}-${index}-at`}
             label="At s"
             min={0}
@@ -54,6 +57,7 @@ export function CuePanel({ name, cue, onChange, onPlay }: CuePanelProps) {
             onChange={(atSeconds) => setStrike(index, { ...strike, atSeconds })}
           />
           <Slider
+            disabled={locked}
             testId={`cue-${name}-${index}-pitch`}
             label="Pitch"
             min={0.5}
@@ -63,6 +67,7 @@ export function CuePanel({ name, cue, onChange, onPlay }: CuePanelProps) {
             onChange={(pitch) => setStrike(index, { ...strike, pitch })}
           />
           <Slider
+            disabled={locked}
             testId={`cue-${name}-${index}-gain`}
             label="Gain"
             min={0}

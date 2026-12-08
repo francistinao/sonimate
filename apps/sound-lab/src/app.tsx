@@ -81,11 +81,12 @@ export function App() {
             key={name}
             name={name}
             cue={shown.palette.cues[name]}
+            locked={showing === 'saved'}
             onPlay={(variant) => play(name, variant)}
             onChange={(cue) =>
               edit({
-                ...shown,
-                palette: { ...shown.palette, cues: { ...shown.palette.cues, [name]: cue } },
+                ...working,
+                palette: { ...working.palette, cues: { ...working.palette.cues, [name]: cue } },
               })
             }
           />
@@ -98,8 +99,9 @@ export function App() {
             key={name}
             name={name}
             material={shown.materials[name]}
+            locked={showing === 'saved'}
             onChange={(material) =>
-              edit({ ...shown, materials: { ...shown.materials, [name]: material } })
+              edit({ ...working, materials: { ...working.materials, [name]: material } })
             }
           />
         ))}

@@ -25,4 +25,16 @@ describe('retime events', () => {
     ]);
     expect(seen.every((event) => event.id === controls.id && event.atMs === 1100)).toBe(true);
   });
+
+  it('reports time before zero while an animation is still in its delay', () => {
+    const clock = createManualClock(1000);
+    const loop = createFrameLoop(clock);
+    const seen: MotionRetimeEvent[] = [];
+    const off = motionEvents().on('retime', (event) => seen.push(event));
+    const controls = animate({ x: 0 }, { x: 100 }, { loop, transition: 'smooth', delay: 0.3 });
+    clock.advance(100);
+    controls.speed = 1;
+    off();
+    expect(seen.map((event) => event.timeMs)).toEqual([-200]);
+  });
 });

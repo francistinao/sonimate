@@ -260,7 +260,7 @@ export function animate(
       id,
       element: resolved.element,
       atMs: nowMs,
-      timeMs: Math.max(0, elapsedAt(nowMs)),
+      timeMs: elapsedAt(nowMs),
       speed,
       paused,
     });

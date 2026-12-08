@@ -63,6 +63,15 @@ describe('useIntent', () => {
     expect(cues(sounds.calls)).toEqual(['press']);
   });
 
+  it('rebinds when its options change', async () => {
+    const sounds = recordSounds();
+    const container = render(createElement(PressButton, { label: 'Save', sound: true }));
+    flushSync(() => root?.render(createElement(PressButton, { label: 'Save', sound: false })));
+    container.querySelector('button')?.dispatchEvent(new PointerEvent('pointerdown'));
+    await sounds.settle(20);
+    expect(sounds.calls).toEqual([]);
+  });
+
   it('disposes on unmount', async () => {
     const sounds = recordSounds();
     const container = render(createElement(PressButton, { label: 'Save' }));

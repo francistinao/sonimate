@@ -1,4 +1,4 @@
-import { type RefCallback, useLayoutEffect, useMemo, useRef } from 'react';
+import { type RefCallback, useMemo, useState } from 'react';
 import {
   type AnyIntentControls,
   attachIntent,
@@ -16,15 +16,15 @@ export function useIntent<E extends HTMLElement>(
   name: IntentName,
   options?: IntentOptions,
 ): IntentRef<E> {
-  const latest = useRef(options);
-  useLayoutEffect(() => {
-    latest.current = options;
-  });
+  const key = JSON.stringify(options ?? {});
+  const [kept, setKept] = useState({ key, options });
+  if (kept.key !== key) setKept({ key, options });
+  const current = kept.key === key ? kept.options : options;
   return useMemo(() => {
     let controls: AnyIntentControls | null = null;
     const ref: RefCallback<E> = (element) => {
       if (!element) return;
-      const attached = attachIntent(name, element, latest.current);
+      const attached = attachIntent(name, element, current);
       controls = attached;
       return () => {
         attached.dispose();
@@ -36,5 +36,5 @@ export function useIntent<E extends HTMLElement>(
       show: () => controls?.show?.() ?? Promise.resolve(),
       hide: () => controls?.hide?.() ?? Promise.resolve(),
     });
-  }, [name]);
+  }, [name, current]);
 }

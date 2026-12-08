@@ -16,6 +16,7 @@ export { type HoverOptions, hover } from './hover.ts';
 export { notify } from './notify.ts';
 export { open } from './open.ts';
 export { type PressOptions, press } from './press.ts';
+export { progress } from './progress.ts';
 export { type PullOptions, pull, type RefreshDetail } from './pull.ts';
 export { type Rest, restOf, setRest } from './rest.ts';
 export { success } from './success.ts';

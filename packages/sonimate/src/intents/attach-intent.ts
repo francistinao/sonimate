@@ -8,6 +8,7 @@ import { type HoverOptions, hover } from './hover.ts';
 import { notify } from './notify.ts';
 import { open } from './open.ts';
 import { type PressOptions, press } from './press.ts';
+import { progress } from './progress.ts';
 import { type PullOptions, pull } from './pull.ts';
 import { success } from './success.ts';
 import { type SwipeOptions, swipe } from './swipe.ts';
@@ -28,7 +29,8 @@ export type IntentName =
   | 'swipe'
   | 'pull'
   | 'hover'
-  | 'focus';
+  | 'focus'
+  | 'progress';
 
 export type AnyIntentControls = IntentControls &
   Partial<Pick<PlayableControls, 'play'> & Pick<DisclosureControls, 'show' | 'hide'>>;
@@ -69,6 +71,7 @@ const intents: Readonly<
   pull,
   hover,
   focus,
+  progress,
 };
 
 export const isIntentName = (value: unknown): value is IntentName =>

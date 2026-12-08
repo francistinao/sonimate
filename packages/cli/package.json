@@ -1,7 +1,16 @@
 {
   "name": "@sonimate/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Sonimate MCP server and agent skill for AI coding agents",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "claude-code",
+    "cli",
+    "sonimate"
+  ],
+  "homepage": "https://sonimate.francistinao.com",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -27,6 +36,7 @@
     "url": "git+https://github.com/francistinao/sonimate.git",
     "directory": "packages/cli"
   },
+  "bugs": "https://github.com/francistinao/sonimate/issues",
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "sonimate": "workspace:^",

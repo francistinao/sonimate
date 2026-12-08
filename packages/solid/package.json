@@ -1,7 +1,16 @@
 {
   "name": "@sonimate/solid",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Solid 2 refs and Presence for Sonimate intents and motion",
+  "keywords": [
+    "solid",
+    "solidjs",
+    "animation",
+    "motion",
+    "sound",
+    "ui-sounds"
+  ],
+  "homepage": "https://sonimate.francistinao.com",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -24,6 +33,7 @@
     "url": "git+https://github.com/francistinao/sonimate.git",
     "directory": "packages/solid"
   },
+  "bugs": "https://github.com/francistinao/sonimate/issues",
   "peerDependencies": {
     "@solidjs/web": ">=2",
     "solid-js": ">=2",

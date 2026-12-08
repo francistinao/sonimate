@@ -1,7 +1,17 @@
 {
   "name": "@sonimate/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Headless spring physics and motion for Sonimate",
+  "keywords": [
+    "animation",
+    "motion",
+    "spring",
+    "physics",
+    "gesture",
+    "waapi",
+    "headless"
+  ],
+  "homepage": "https://sonimate.francistinao.com",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -48,6 +58,7 @@
     "url": "git+https://github.com/francistinao/sonimate.git",
     "directory": "packages/core"
   },
+  "bugs": "https://github.com/francistinao/sonimate/issues",
   "devDependencies": {
     "fast-check": "catalog:"
   }

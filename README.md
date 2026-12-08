@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.svg" />
-    <img src=".github/assets/logo-light.svg" width="96" height="96" alt="Sonimate" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francistinao/sonimate/main/.github/assets/logo-dark.svg" />
+    <img src="https://raw.githubusercontent.com/francistinao/sonimate/main/.github/assets/logo-light.svg" width="96" height="96" alt="Sonimate" />
   </picture>
 </p>
 
@@ -14,8 +14,9 @@
 </p>
 
 <p align="center">
+  <a href="https://sonimate.francistinao.com"><img src="https://img.shields.io/badge/docs-sonimate.francistinao.com-111111" alt="Documentation" /></a>
   <a href="https://www.npmjs.com/package/sonimate"><img src="https://img.shields.io/npm/v/sonimate?color=0d99ff&label=npm" alt="npm version" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e" alt="MIT license" /></a>
+  <a href="https://github.com/francistinao/sonimate/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e" alt="MIT license" /></a>
 </p>
 
 ---
@@ -32,7 +33,7 @@ It works in plain TypeScript, React 19, Vue 3.5, Svelte 5, Solid 2 and server-re
 
 ## Status
 
-Version 0.1.0. The API can still change before 1.0.
+Version 0.1. The API can still change before 1.0.
 
 ## Install
 
@@ -506,6 +507,8 @@ Sizes are minified and brotli-compressed. Each row is checked by `pnpm size`.
 
 The last two versions of Chrome, Edge, Firefox and Safari.
 
+Where Web Audio is missing, as in server rendering or tests on jsdom and happy-dom, Sonimate plays no sound instead of throwing.
+
 ## Development
 
 Requirements: Node 22.18 or later and pnpm 12.
@@ -538,4 +541,4 @@ pnpm build
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/francistinao/sonimate/blob/main/LICENSE)

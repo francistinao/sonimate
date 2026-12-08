@@ -1,7 +1,16 @@
 {
   "name": "@sonimate/react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "React hooks for Sonimate intents and motion",
+  "keywords": [
+    "react",
+    "animation",
+    "motion",
+    "sound",
+    "ui-sounds",
+    "hooks"
+  ],
+  "homepage": "https://sonimate.francistinao.com",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -24,6 +33,7 @@
     "url": "git+https://github.com/francistinao/sonimate.git",
     "directory": "packages/react"
   },
+  "bugs": "https://github.com/francistinao/sonimate/issues",
   "peerDependencies": {
     "react": ">=19",
     "sonimate": "workspace:^"

@@ -196,8 +196,9 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
   const palette = () => settings.palette ?? soft;
   const volume = () => (settings.muted ? 0 : (settings.volume ?? 1));
 
-  const ensureGraph = (): Graph => {
+  const ensureGraph = (): Graph | null => {
     if (graph) return graph;
+    if (!options.context && typeof AudioContext === 'undefined') return null;
     const context = options.context
       ? options.context()
       : new AudioContext({ latencyHint: 'interactive' });
@@ -334,7 +335,9 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       if ((times[index] ?? 0) <= whenMs - requestMemoryMs) times.splice(index, 1);
     }
     if (times.some((time) => Math.abs(whenMs - time) < entry.cooldownMs)) return null;
-    const { context, master } = ensureGraph();
+    const ready = ensureGraph();
+    if (!ready) return null;
+    const { context, master } = ready;
     const requestedAudioTime =
       playOptions.atAudioTime ??
       (playOptions.atMs === undefined ? 0 : audioTimeFor(context, playOptions.atMs));
@@ -434,7 +437,9 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       const gainScale = settings.categories?.motion ?? 1;
       if (volume() <= 0 || gainScale <= 0 || followOptions.durationSeconds <= 0) return false;
       if (followOptions.signal?.aborted) return false;
-      const { context, master } = ensureGraph();
+      const ready = ensureGraph();
+      if (!ready) return false;
+      const { context, master } = ready;
       if (!(await waitForRunning(context)) || followOptions.signal?.aborted) return false;
       startFollow(context, master, name, spec, followOptions, gainScale);
       if (listeners.size > 0) {
@@ -452,7 +457,9 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       const spec = palette().follow[name];
       const gainScale = settings.categories?.motion ?? 1;
       if (volume() <= 0 || gainScale <= 0) return silentFollow;
-      const { context, master } = ensureGraph();
+      const ready = ensureGraph();
+      if (!ready) return silentFollow;
+      const { context, master } = ready;
       const [low, high] = spec.bandHz;
       const source = context.createBufferSource();
       source.buffer = noiseFor(context);
@@ -533,8 +540,8 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       const eventTarget = target ?? (typeof document === 'undefined' ? null : document);
       if (!eventTarget) return () => {};
       return onFirstGesture(eventTarget, () => {
-        const { context } = ensureGraph();
-        if (isLiveContext(context)) void context.resume();
+        const context = ensureGraph()?.context;
+        if (context && isLiveContext(context)) void context.resume();
       });
     },
     onSound(listener) {

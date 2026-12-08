@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { effectScenarios } from './effects.ts';
 import { gestureScenarios } from './gestures.ts';
 import { iconScenarios } from './icons.ts';
-import { listAndPageScenarios } from './lists-and-pages.ts';
+import { listAndPageScenarios, pageStyleScenarios } from './lists-and-pages.ts';
 import { styleOf, voiceRecord, watchVoices } from './voices.ts';
 
 test('renders every component in the gallery', async ({ page }) => {
@@ -200,6 +200,7 @@ test('slider knob drags and snaps to the nearest stop', async ({ page }) => {
 });
 
 listAndPageScenarios();
+pageStyleScenarios();
 iconScenarios();
 
 effectScenarios();

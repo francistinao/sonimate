@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import { Accordion } from './components/accordion.tsx';
 import { CardList } from './components/card-list.tsx';
+import { CardStack } from './components/card-stack.tsx';
 import { EffectGallery } from './components/effect-gallery.tsx';
 import { EmailForm } from './components/email-form.tsx';
 import { FreeDrag } from './components/free-drag.tsx';
 import { HoverCard } from './components/hover-card.tsx';
 import { IconRow } from './components/icon-row.tsx';
+import { MorphDemo } from './components/morph-demo.tsx';
 import { PopoverMenu } from './components/popover-menu.tsx';
 import { PressButton } from './components/press-button.tsx';
 import { PublishButton } from './components/publish-button.tsx';
@@ -94,6 +96,12 @@ function Demos() {
       </Demo>
       <Demo title="Swipe to delete">
         <SwipeDeleteRow />
+      </Demo>
+      <Demo title="Card stack">
+        <CardStack />
+      </Demo>
+      <Demo title="Morph">
+        <MorphDemo />
       </Demo>
       <Demo title="Pull to refresh">
         <PullPanel />

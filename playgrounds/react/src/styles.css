@@ -608,3 +608,53 @@ h2 {
   padding: 10px 0;
   border-bottom: 1px solid #d1d1d6;
 }
+
+.card-stack {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.stack {
+  position: relative;
+  width: 260px;
+  height: 150px;
+}
+
+.stack-card {
+  position: absolute;
+  height: 110px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 14%);
+  font-weight: 600;
+  cursor: grab;
+  user-select: none;
+}
+
+.morph-board {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.morph-board li {
+  padding: 10px;
+  border-radius: 10px;
+  background: #d1d1d6;
+}
+
+.morph-board.grid {
+  grid-template-columns: repeat(3, 72px);
+}
+
+.morph-board.grid li {
+  height: 72px;
+}
+
+.morph-board.list {
+  width: 240px;
+}

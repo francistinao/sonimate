@@ -1,3 +1,3 @@
 export * from '@sonimate/audio';
 export * from '@sonimate/core';
-export { type ViewTransitionOptions, viewTransition } from './view-transition.ts';
+export { type PageStyle, type ViewTransitionOptions, viewTransition } from './view-transition.ts';

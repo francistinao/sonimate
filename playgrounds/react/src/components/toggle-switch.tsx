@@ -9,7 +9,10 @@ export function ToggleSwitch({ label }: { label: string }) {
   const flip = () => {
     const next = !checked;
     setChecked(next);
-    run({ translate: next ? thumbTravel : '0px' }, { transition: 'snappy' });
+    run(
+      { translate: next ? thumbTravel : '0px' },
+      { transition: 'snappy', sound: { start: next ? 'toggleOn' : 'toggleOff' } },
+    );
   };
   return (
     <button

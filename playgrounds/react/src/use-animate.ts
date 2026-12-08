@@ -1,10 +1,5 @@
-import {
-  type AnimationControls,
-  type AnimationOptions,
-  animate,
-  type Keyframe,
-} from '@sonimate/core';
 import { type RefCallback, useCallback, useRef } from 'react';
+import { type AnimationControls, type AnimationOptions, animate, type Keyframe } from 'sonimate';
 
 type Keyframes = Readonly<Record<string, Keyframe | readonly Keyframe[]>>;
 

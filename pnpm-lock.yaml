@@ -363,15 +363,15 @@ importers:
 
   playgrounds/react:
     dependencies:
-      '@sonimate/core':
-        specifier: workspace:*
-        version: link:../../packages/core
       react:
         specifier: 'catalog:'
         version: 19.3.1
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+      sonimate:
+        specifier: workspace:*
+        version: link:../../packages/sonimate
     devDependencies:
       '@types/react':
         specifier: 'catalog:'

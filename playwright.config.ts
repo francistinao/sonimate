@@ -8,7 +8,11 @@ export default defineConfig({
     {
       name: 'react',
       testMatch: 'react-*.spec.ts',
-      use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:5174' },
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: 'http://localhost:5174',
+        launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] },
+      },
     },
     {
       name: 'sound-lab',

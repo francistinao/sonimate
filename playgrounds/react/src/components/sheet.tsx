@@ -14,11 +14,17 @@ export function Sheet() {
 
   const open = () => {
     dialog.current?.showModal();
-    run({ translate: ['0 100%', '0 0'], opacity: [0, 1] }, { transition: 'smooth' });
+    run(
+      { translate: ['0 100%', '0 0'], opacity: [0, 1] },
+      { transition: 'smooth', sound: { start: 'open' } },
+    );
   };
 
   const close = () => {
-    const exit = run({ translate: '0 100%', opacity: 0 }, { transition: 'smooth' });
+    const exit = run(
+      { translate: '0 100%', opacity: 0 },
+      { transition: 'smooth', sound: { start: 'close' } },
+    );
     void exit?.finished.then(() => dialog.current?.close());
   };
 

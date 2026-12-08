@@ -1,3 +1,9 @@
+export {
+  type AnyIntentControls,
+  attachIntent,
+  type IntentName,
+  isIntentName,
+} from './attach-intent.ts';
 export { error } from './error.ts';
 export { notify } from './notify.ts';
 export { open } from './open.ts';

@@ -17,6 +17,10 @@
       "types": "./dist/intents.d.ts",
       "default": "./dist/intents.js"
     },
+    "./auto": {
+      "types": "./dist/auto.d.ts",
+      "default": "./dist/auto.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

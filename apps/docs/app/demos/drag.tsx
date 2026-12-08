@@ -24,7 +24,7 @@ function DragStage({ state }: { state: DemoState }) {
   const puck = useIntent<HTMLDivElement>('drag', optionsOf(state));
   return (
     <div
-      className="relative rounded-2xl bg-[radial-gradient(circle,var(--line)_1px,transparent_1px)] bg-[length:14px_14px] p-2"
+      className="relative rounded-2xl bg-fill p-2"
       style={{ width: area.width + 56, height: area.height + 56 }}
     >
       <div

@@ -26,7 +26,9 @@ export type CueName =
   | 'zip'
   | 'pageTurn'
   | 'stretch'
-  | 'hover';
+  | 'hover'
+  | 'complete'
+  | 'count';
 
 export type Category = 'feedback' | 'motion' | 'notification';
 

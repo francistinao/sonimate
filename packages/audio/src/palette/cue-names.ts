@@ -27,4 +27,6 @@ export const cueNames: readonly CueName[] = [
   'pageTurn',
   'stretch',
   'hover',
+  'complete',
+  'count',
 ];

@@ -6,7 +6,7 @@ import { soft } from './soft.ts';
 import type { CueName } from './types.ts';
 
 const sampleRate = 48000;
-const longer = new Set<CueName>(['notify', 'success', 'error']);
+const longer = new Set<CueName>(['notify', 'success', 'error', 'complete']);
 const classicCues: readonly CueName[] = [
   'tap',
   'press',
@@ -21,6 +21,8 @@ const classicCues: readonly CueName[] = [
   'detent',
   'drop',
   'tick',
+  'complete',
+  'count',
 ];
 const laterCues: readonly CueName[] = ['hover'];
 const newCues = cueNames.filter((name) => !classicCues.includes(name) && !laterCues.includes(name));
@@ -120,6 +122,27 @@ describe('soft palette', () => {
 
   it('files notify as a notification', () => {
     expect(soft.cues.notify.category).toBe('notification');
+  });
+
+  it('rings complete as a rising two-strike notification', () => {
+    const pitches = soft.cues.complete.strikes.map((strike) =>
+      isSweep(strike) ? 0 : (strike.pitch ?? 1),
+    );
+    expect(soft.cues.complete.category).toBe('notification');
+    expect(pitches).toHaveLength(2);
+    expect(pitches[1]).toBeGreaterThan(pitches[0] ?? Number.POSITIVE_INFINITY);
+  });
+
+  it('keeps count a rate-limited feedback tick', () => {
+    expect(soft.cues.count.category).toBe('feedback');
+    expect(soft.cues.count.strikes).toHaveLength(1);
+    expect(soft.cues.count.cooldownMs).toBeGreaterThanOrEqual(40);
+  });
+
+  it.each(['complete', 'count'] as const)('%s keeps almost no energy above 2.7 kHz', (name) => {
+    const samples = render(name);
+    const total = bandEnergy(samples, sampleRate, 0, sampleRate / 2);
+    expect(bandEnergy(samples, sampleRate, 2700, sampleRate / 2) / total).toBeLessThan(0.05);
   });
 
   it('keeps hover a quiet feedback cue', () => {

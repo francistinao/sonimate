@@ -10,6 +10,7 @@ import { createBufferCache } from './buffer-cache.ts';
 import { isLiveContext } from './live-context.ts';
 import { paletteMaterials } from './palette-materials.ts';
 import { preferAmbientSession } from './session.ts';
+import type { SoundEvent, SoundListener } from './sound-event.ts';
 import { onFirstGesture } from './unlock.ts';
 import { createVoicePool } from './voice-pool.ts';
 
@@ -65,6 +66,7 @@ export interface AudioEngine {
   configure(options: Omit<AudioOptions, 'context'>): void;
   categoryOf(cue: CueName): Category;
   unlockOnFirstGesture(target?: EventTarget): () => void;
+  onSound(listener: SoundListener): () => void;
   readonly activeVoices: number;
   readonly context: BaseAudioContext | null;
   dispose(): Promise<void>;
@@ -172,6 +174,19 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
   const variants = new Map<string, number>();
   const requests = new Map<string, number[]>();
   let stopVisibility = () => {};
+  const listeners = new Set<SoundListener>();
+
+  const emit = (event: SoundEvent) => {
+    for (const listener of listeners) {
+      try {
+        listener(event);
+      } catch (error) {
+        queueMicrotask(() => {
+          throw error;
+        });
+      }
+    }
+  };
 
   interface VoiceHandle extends Voice {
     readonly endAudioTime: number;
@@ -255,6 +270,7 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
   const startFollow = (
     context: BaseAudioContext,
     master: GainNode,
+    name: keyof Palette['follow'],
     spec: FollowSound,
     options: FollowOptions,
     gainScale: number,
@@ -290,6 +306,9 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       'abort',
       () => {
         const now = context.currentTime;
+        if (listeners.size > 0) {
+          emit({ kind: 'level', sound: name, time: performance.now(), level: 0 });
+        }
         if (now < start) {
           source.stop(start);
           return;
@@ -394,6 +413,18 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
     if (sameCue.length >= entry.maxVoices && oldestSame) oldestSame.stop(stealFadeMs);
     voices.add(handle, soundingAtStart)?.stop(stealFadeMs);
     source.start(startAudioTime);
+    if (listeners.size > 0) {
+      const level = gain.gain.value;
+      emit({
+        kind: 'cue',
+        cue,
+        ...(playOptions.element ? { element: playOptions.element } : {}),
+        startTime: performance.now() + (startAudioTime - context.currentTime) * 1000,
+        duration: endAudioTime - startAudioTime,
+        samples: source.buffer.getChannelData(0).map((sample) => sample * level),
+        sampleRate: context.sampleRate * source.playbackRate.value,
+      });
+    }
     return handle;
   };
 
@@ -405,7 +436,16 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       if (followOptions.signal?.aborted) return false;
       const { context, master } = ensureGraph();
       if (!(await waitForRunning(context)) || followOptions.signal?.aborted) return false;
-      startFollow(context, master, spec, followOptions, gainScale);
+      startFollow(context, master, name, spec, followOptions, gainScale);
+      if (listeners.size > 0) {
+        emit({
+          kind: 'follow',
+          sound: name,
+          startTime: followOptions.atMs,
+          duration: followOptions.durationSeconds,
+          levels: [...followOptions.levels],
+        });
+      }
       return true;
     },
     followLive(name, liveOptions = {}) {
@@ -431,10 +471,21 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       panner.connect(master);
       source.start();
       let stopped = false;
+      const report = (level: number) => {
+        if (listeners.size === 0) return;
+        emit({
+          kind: 'level',
+          sound: name,
+          ...(liveOptions.element ? { element: liveOptions.element } : {}),
+          time: performance.now(),
+          level,
+        });
+      };
       return {
         set(level) {
           if (stopped) return;
           const amount = Math.min(1, Math.max(0, level));
+          report(amount);
           const now = context.currentTime;
           filter.frequency.setTargetAtTime(low + (high - low) * amount, now, liveSmoothingSeconds);
           shape.gain.setTargetAtTime(spec.gain * gainScale * amount, now, liveSmoothingSeconds);
@@ -442,6 +493,7 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
         stop() {
           if (stopped) return;
           stopped = true;
+          report(0);
           const now = context.currentTime;
           const end = now + cancelFadeMs / 1000;
           shape.gain.cancelScheduledValues(now);
@@ -484,6 +536,12 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
         const { context } = ensureGraph();
         if (isLiveContext(context)) void context.resume();
       });
+    },
+    onSound(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
     },
     get activeVoices() {
       return voices.size;

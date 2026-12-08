@@ -54,6 +54,7 @@ function recording(engine: AudioEngine) {
     },
     configure: (options) => engine.configure(options),
     unlockOnFirstGesture: (target) => engine.unlockOnFirstGesture(target),
+    onSound: (listener) => engine.onSound(listener),
     get activeVoices() {
       return engine.activeVoices;
     },

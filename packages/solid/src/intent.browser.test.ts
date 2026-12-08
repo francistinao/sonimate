@@ -14,13 +14,15 @@ const pointerDown = (element: Element) =>
   element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
 
 describe('solid intent', () => {
-  it('disposes when its owner is cleaned up', async () => {
+  it('cleans up from the component body when the ref runs outside it', async () => {
     const button = document.createElement('button');
     document.body.append(button);
+    let ref: ((element: HTMLElement) => void) | undefined;
     const dispose = createRoot((disposeRoot) => {
-      intent('press')(button);
+      ref = intent('press');
       return disposeRoot;
     });
+    ref?.(button);
     pointerDown(button);
     await sounds.settle(20);
     expect(sounds.heard()).toEqual(['press']);
@@ -34,11 +36,12 @@ describe('solid intent', () => {
   it('exposes show and hide for open', async () => {
     const dialog = document.createElement('dialog');
     document.body.append(dialog);
-    const sheet = intent('open');
+    let sheet = intent('open');
     const dispose = createRoot((disposeRoot) => {
-      sheet(dialog);
+      sheet = intent('open');
       return disposeRoot;
     });
+    sheet(dialog);
     await sheet.show();
     expect(dialog.open).toBe(true);
     await sheet.hide();

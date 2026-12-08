@@ -13,15 +13,18 @@ export type IntentRef = ((element: HTMLElement) => void) & {
 };
 
 export function intent(name: IntentName, options?: AnyIntentOptions): IntentRef {
+  const attached = new Set<AnyIntentControls>();
   let controls: AnyIntentControls | null = null;
-  const ref = (element: HTMLElement) => {
-    const attached = attachIntent(name, element, options);
-    controls = attached;
-    if (!getOwner()) return;
+  if (getOwner()) {
     onCleanup(() => {
-      attached.dispose();
-      if (controls === attached) controls = null;
+      for (const entry of attached) entry.dispose();
+      attached.clear();
+      controls = null;
     });
+  }
+  const ref = (element: HTMLElement) => {
+    controls = attachIntent(name, element, options);
+    attached.add(controls);
   };
   return Object.assign(ref, {
     play: () => controls?.play?.() ?? Promise.resolve(),

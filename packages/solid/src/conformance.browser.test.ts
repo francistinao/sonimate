@@ -11,10 +11,12 @@ describeAdapterConformance('solid', () => {
   let dispose: (() => void) | undefined;
   const attach = (options: IntentOptions) => {
     key = JSON.stringify(options);
+    let ref: ((element: HTMLElement) => void) | undefined;
     dispose = createRoot((disposeRoot) => {
-      intent('press', options)(button);
+      ref = intent('press', options);
       return disposeRoot;
     });
+    ref?.(button);
   };
   return {
     sounds,

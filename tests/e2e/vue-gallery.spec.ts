@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { effectScenarios } from './effects.ts';
+import { gestureScenarios } from './gestures.ts';
 import { iconScenarios } from './icons.ts';
-import { listAndPageScenarios } from './lists-and-pages.ts';
+import { listAndPageScenarios, pageStyleScenarios } from './lists-and-pages.ts';
 import { styleOf, voiceRecord, watchVoices } from './voices.ts';
 
 test('press button sounds within 100 ms once audio is running', async ({ page }) => {
@@ -80,3 +82,7 @@ test('the effect directive pulses on click', async ({ page }) => {
   await expect.poll(() => styleOf(button, 'scale')).not.toMatch(/^(none|1)$/);
   await expect.poll(async () => (await voiceRecord(page)).most).toBeGreaterThan(0);
 });
+
+effectScenarios();
+gestureScenarios();
+pageStyleScenarios();

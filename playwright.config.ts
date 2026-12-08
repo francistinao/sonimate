@@ -1,37 +1,41 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const frameworks = [
+  { name: 'react', testMatch: 'react-*.spec.ts', port: 5174 },
+  { name: 'vue', testMatch: 'vue-*.spec.ts', port: 5176 },
+  { name: 'vanilla', testMatch: 'vanilla-*.spec.ts', port: 5177 },
+];
+
+const browsers = [
+  {
+    suffix: '',
+    use: {
+      ...devices['Desktop Chrome'],
+      launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] },
+    },
+  },
+  {
+    suffix: '-firefox',
+    use: {
+      ...devices['Desktop Firefox'],
+      launchOptions: { firefoxUserPrefs: { 'media.autoplay.default': 0 } },
+    },
+  },
+  { suffix: '-webkit', use: devices['Desktop Safari'] },
+];
+
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   reporter: 'list',
   projects: [
-    {
-      name: 'react',
-      testMatch: 'react-*.spec.ts',
-      use: {
-        ...devices['Desktop Chrome'],
-        baseURL: 'http://localhost:5174',
-        launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] },
-      },
-    },
-    {
-      name: 'vue',
-      testMatch: 'vue-*.spec.ts',
-      use: {
-        ...devices['Desktop Chrome'],
-        baseURL: 'http://localhost:5176',
-        launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] },
-      },
-    },
-    {
-      name: 'vanilla',
-      testMatch: 'vanilla-*.spec.ts',
-      use: {
-        ...devices['Desktop Chrome'],
-        baseURL: 'http://localhost:5177',
-        launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] },
-      },
-    },
+    ...frameworks.flatMap(({ name, testMatch, port }) =>
+      browsers.map(({ suffix, use }) => ({
+        name: `${name}${suffix}`,
+        testMatch,
+        use: { ...use, baseURL: `http://localhost:${port}` },
+      })),
+    ),
     {
       name: 'sound-lab',
       testMatch: 'sound-lab.spec.ts',

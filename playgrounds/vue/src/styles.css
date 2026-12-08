@@ -197,3 +197,172 @@ h2 {
   height: 26px;
   overflow: visible;
 }
+
+.chip {
+  font: inherit;
+  padding: 6px 12px;
+  border: 1px solid #d1d1d6;
+  border-radius: 999px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.cue-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.effect-gallery {
+  display: grid;
+  gap: 20px;
+}
+
+.effect-group {
+  display: grid;
+  gap: 10px;
+}
+
+.effect-group h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.effect-stage-wrap {
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #f2f2f7;
+  overflow: hidden;
+}
+
+.effect-stage {
+  width: 120px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #0071e3;
+  color: #fff;
+  font-weight: 600;
+}
+
+.swipe-list {
+  width: 260px;
+}
+
+.swipe-list ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.swipe-card {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+  cursor: grab;
+  user-select: none;
+}
+
+.delete-row {
+  position: relative;
+  overflow: hidden;
+  width: 260px;
+  border-radius: 12px;
+  background: #ff3b30;
+}
+
+.delete-action {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 72px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+
+.delete-row-face {
+  position: relative;
+  padding: 14px 16px;
+  background: #fff;
+  cursor: grab;
+  user-select: none;
+}
+
+.pull-panel {
+  width: 260px;
+  height: 160px;
+  overflow: auto;
+  border-radius: 12px;
+  background: #e5e5ea;
+  cursor: grab;
+  user-select: none;
+}
+
+.pull-panel ul {
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  background: #f2f2f7;
+}
+
+.pull-panel li {
+  padding: 10px 0;
+  border-bottom: 1px solid #d1d1d6;
+}
+
+.card-stack {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.stack {
+  position: relative;
+  width: 260px;
+  height: 150px;
+}
+
+.stack-card {
+  position: absolute;
+  height: 110px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 14%);
+  font-weight: 600;
+  cursor: grab;
+  user-select: none;
+}
+
+.morph-board {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.morph-board li {
+  padding: 10px;
+  border-radius: 10px;
+  background: #d1d1d6;
+}
+
+.morph-board.grid {
+  grid-template-columns: repeat(3, 72px);
+}
+
+.morph-board.grid li {
+  height: 72px;
+}
+
+.morph-board.list {
+  width: 240px;
+}

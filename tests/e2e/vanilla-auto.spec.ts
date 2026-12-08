@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { effectScenarios } from './effects.ts';
+import { gestureScenarios } from './gestures.ts';
+import { pageStyleScenarios } from './lists-and-pages.ts';
 import { styleOf, voiceRecord, watchVoices } from './voices.ts';
 
 test('a data-sonimate press button sounds', async ({ page }) => {
@@ -54,3 +57,7 @@ test('a data-sonimate effect nudges on hover', async ({ page }) => {
   await target.hover();
   await expect.poll(() => styleOf(target, 'translate')).not.toMatch(/^(none|0px)$/);
 });
+
+effectScenarios();
+gestureScenarios();
+pageStyleScenarios();

@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { presenceHooks, useIntent, vSonimate } from '@sonimate/vue';
-import { configureAudio, play, viewTransition } from 'sonimate';
+import { configureAudio, type PageStyle, play, viewTransition } from 'sonimate';
 import { pulse } from 'sonimate/effects';
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import CardStack from './components/card-stack.vue';
+import EffectGallery from './components/effect-gallery.vue';
+import MorphDemo from './components/morph-demo.vue';
+import PullPanel from './components/pull-panel.vue';
+import SwipeDeleteRow from './components/swipe-delete-row.vue';
+import SwipeList from './components/swipe-list.vue';
 import { glyphs } from './glyphs.ts';
 
 const gallery = ref<HTMLElement | null>(null);
@@ -21,6 +27,8 @@ const taskHooks = presenceHooks({
 });
 const pages = ['Overview', 'Activity', 'Settings'];
 const page = ref(0);
+const pageStyles: readonly PageStyle[] = ['crossfade', 'push', 'pop', 'zoom', 'cover', 'reveal'];
+const pageStyle = ref<PageStyle>('crossfade');
 let taskCount = 1;
 let frame = 0;
 let toastTimer = 0;
@@ -52,11 +60,15 @@ function removeTask(task: string) {
   play('close');
 }
 
-function nextPage() {
-  void viewTransition(async () => {
-    page.value = (page.value + 1) % pages.length;
-    await nextTick();
-  });
+function nextPage(event: MouseEvent) {
+  const from = event.currentTarget instanceof Element ? event.currentTarget : undefined;
+  void viewTransition(
+    async () => {
+      page.value = (page.value + 1) % pages.length;
+      await nextTick();
+    },
+    { style: pageStyle.value, ...(from ? { from } : {}) },
+  );
 }
 
 function showToast() {
@@ -183,11 +195,41 @@ function showToast() {
     <section>
       <h2>Pages</h2>
       <div class="route">
+        <label>
+          Page style
+          <select v-model="pageStyle" data-testid="route-style">
+            <option v-for="name in pageStyles" :key="name" :value="name">{{ name }}</option>
+          </select>
+        </label>
         <button type="button" class="button" data-testid="route-next" @click="nextPage">Next page</button>
         <article class="route-page" data-testid="route-page">
           <h3>{{ pages[page] }}</h3>
         </article>
       </div>
+    </section>
+    <section>
+      <h2>Swipe</h2>
+      <SwipeList />
+    </section>
+    <section>
+      <h2>Swipe to delete</h2>
+      <SwipeDeleteRow />
+    </section>
+    <section>
+      <h2>Card stack</h2>
+      <CardStack />
+    </section>
+    <section>
+      <h2>Morph</h2>
+      <MorphDemo />
+    </section>
+    <section>
+      <h2>Pull to refresh</h2>
+      <PullPanel />
+    </section>
+    <section>
+      <h2>Effect gallery</h2>
+      <EffectGallery />
     </section>
     <section>
       <h2>Effects</h2>

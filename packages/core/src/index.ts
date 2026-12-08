@@ -1,3 +1,12 @@
+export { type Clock, rafClock } from './frameloop/clock.ts';
+export {
+  createFrameLoop,
+  defaultFrameLoop,
+  type FrameInfo,
+  type FrameLoop,
+  type Phase,
+} from './frameloop/frame-loop.ts';
+export { createManualClock, type ManualClock } from './frameloop/manual-clock.ts';
 export { cubicBezier, type Easing, easings, steps } from './generators/easings.ts';
 export { type InertiaOptions, inertia, projectInertia } from './generators/inertia.ts';
 export { type SpringOptions, spring, springPhysics } from './generators/spring.ts';

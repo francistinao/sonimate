@@ -72,6 +72,22 @@ describe('toggle', () => {
     expect(cues(sounds.calls)).toEqual(['toggleOn']);
   });
 
+  it('measures travel for a track that is not positioned', async () => {
+    const sounds = recordSounds();
+    const spacer = document.createElement('div');
+    spacer.style.cssText = 'position:relative;padding-left:30px';
+    const { track, thumb } = switchElement();
+    track.style.cssText =
+      'display:block;width:52px;height:32px;padding:2px;border:0;box-sizing:border-box';
+    thumb.style.cssText = 'display:block;width:28px;height:28px';
+    spacer.append(track);
+    document.body.append(spacer);
+    toggle(track, { transition: quick });
+    track.setAttribute('aria-checked', 'true');
+    await sounds.settle(80);
+    expect(getComputedStyle(thumb).translate).toBe('20px');
+  });
+
   it('stops watching on dispose', async () => {
     const sounds = recordSounds();
     const { track } = switchElement();

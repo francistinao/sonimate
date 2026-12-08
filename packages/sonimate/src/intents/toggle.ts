@@ -18,9 +18,15 @@ function isChecked(element: HTMLElement): boolean {
 
 export function toggle(element: HTMLElement, options: ToggleOptions = {}): IntentControls {
   const thumb = findThumb(element, options.thumb);
-  const travel = () =>
-    options.travel ??
-    `${element.clientWidth - (thumb?.offsetWidth ?? 0) - 2 * (thumb?.offsetLeft ?? 0)}px`;
+  const travel = () => {
+    if (options.travel) return options.travel;
+    if (!thumb) return '0px';
+    const gap =
+      thumb.offsetParent === element
+        ? thumb.offsetLeft
+        : thumb.offsetLeft - element.offsetLeft - element.clientLeft;
+    return `${element.clientWidth - thumb.offsetWidth - 2 * gap}px`;
+  };
   let checked = isChecked(element);
   if (thumb && checked) thumb.style.translate = travel();
 

@@ -8,8 +8,8 @@
   },
   "scripts": {
     "build": "turbo run build",
-    "test": "turbo run test",
-    "test:browser": "turbo run test:browser",
+    "test": "turbo run build && vitest run --project node",
+    "test:browser": "turbo run build && vitest run --project browser",
     "test:e2e": "playwright test",
     "typecheck": "turbo run typecheck",
     "lint": "biome check .",

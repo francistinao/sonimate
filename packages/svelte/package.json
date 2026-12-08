@@ -1,0 +1,36 @@
+{
+  "name": "@sonimate/svelte",
+  "version": "0.0.0",
+  "description": "Svelte 5 attachments and transitions for Sonimate intents and motion",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/francistinao/sonimate.git",
+    "directory": "packages/svelte"
+  },
+  "peerDependencies": {
+    "sonimate": "workspace:^",
+    "svelte": ">=5.29"
+  },
+  "devDependencies": {
+    "@sonimate/adapter-conformance": "workspace:*",
+    "sonimate": "workspace:*",
+    "svelte": "catalog:"
+  }
+}

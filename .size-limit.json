@@ -68,6 +68,13 @@
     "brotli": true
   },
   {
+    "name": "@sonimate/svelte",
+    "path": "packages/svelte/dist/index.js",
+    "ignore": ["svelte", "sonimate"],
+    "limit": "2 KB",
+    "brotli": true
+  },
+  {
     "name": "sonimate/effects",
     "path": "packages/sonimate/dist/effects.js",
     "ignore": ["@sonimate/core", "@sonimate/audio"],

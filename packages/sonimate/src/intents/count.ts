@@ -1,5 +1,5 @@
 import { play } from '@sonimate/audio';
-import { animate, easings } from '@sonimate/core';
+import { type AnimationControls, animate, easings } from '@sonimate/core';
 import { prepareAudio } from './run-motion.ts';
 import type { IntentControls, IntentOptions } from './types.ts';
 
@@ -26,12 +26,14 @@ export function count(element: HTMLElement, options: CountOptions = {}): CountCo
   const showing = initial !== null && element.textContent === formatter.format(initial);
   const state = { value: showing ? initial : (numberOf(element.textContent) ?? 0) };
   let lastTick = Number.NEGATIVE_INFINITY;
+  let running: AnimationControls | null = null;
 
   const set = async (target: number) => {
     if (!Number.isFinite(target)) return;
     const from = state.value;
     let shown = element.textContent;
-    await animate(
+    running?.stop();
+    running = animate(
       state,
       { value: target },
       {
@@ -48,7 +50,8 @@ export function count(element: HTMLElement, options: CountOptions = {}): CountCo
           void play('count', { element, pitch: 1 + 0.25 * progress });
         },
       },
-    ).finished;
+    );
+    await running.finished;
   };
 
   const observer = new MutationObserver(() => {
@@ -57,5 +60,11 @@ export function count(element: HTMLElement, options: CountOptions = {}): CountCo
   });
   observer.observe(element, { attributes: true, attributeFilter: ['data-value'] });
   if (initial !== null && !showing) void set(initial);
-  return { set, dispose: () => observer.disconnect() };
+  return {
+    set,
+    dispose() {
+      observer.disconnect();
+      running?.stop();
+    },
+  };
 }

@@ -101,6 +101,20 @@ describe('count', () => {
     expect(element.textContent).toBe('40');
   });
 
+  it('stops counting once disposed', async () => {
+    const sounds = recordSounds();
+    const element = label();
+    const controls = count(element, { format: whole, duration: 0.4 });
+    void controls.set(1000);
+    await sounds.settle(80);
+    controls.dispose();
+    const stopped = element.textContent;
+    const ticks = sounds.calls.length;
+    await sounds.settle(500);
+    expect(element.textContent).toBe(stopped);
+    expect(sounds.calls.length).toBe(ticks);
+  });
+
   it('stops watching once disposed', async () => {
     const sounds = recordSounds();
     const element = label();

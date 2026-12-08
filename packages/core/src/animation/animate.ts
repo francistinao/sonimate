@@ -39,6 +39,11 @@ interface Running {
 const active = new WeakMap<object, Map<string, Running>>();
 let nextId = 1;
 
+export function releaseKeys(target: object, keys: Iterable<string>): void {
+  const owned = active.get(target);
+  for (const key of keys) owned?.get(key)?.release(key);
+}
+
 function padTo(parsed: ParsedValue, count: number, fill: number): ParsedValue {
   if (parsed.numbers.length >= count || parsed.numbers.length === 0) return parsed;
   const numbers = [...parsed.numbers];
@@ -76,15 +81,13 @@ function buildChannel(
     };
   }
 
-  const target = parseValue(last);
-  const parsed = list.map((frame, index) => {
-    const value = parseValue(frame);
-    const fill = key === 'scale' ? (value.numbers.at(-1) ?? 1) : 0;
-    const shaped =
-      index === 0 && frames.length === 1 ? padTo(value, target.numbers.length, fill) : value;
-    assertCompatible(key, shaped, target);
-    return shaped;
-  });
+  const raw = list.map((frame) => parseValue(frame));
+  const width = Math.max(...raw.map((value) => value.numbers.length));
+  const parsed = raw.map((value) =>
+    padTo(value, width, key === 'scale' ? (value.numbers.at(-1) ?? 1) : 0),
+  );
+  const target = parsed[parsed.length - 1] ?? parseValue(last);
+  for (const shaped of parsed) assertCompatible(key, shaped, target);
   const template = mergeUnits([target, ...parsed]);
   for (const frame of parsed) assertCompatible(key, frame, template);
   const plain = template.template.every((part) => part === '');

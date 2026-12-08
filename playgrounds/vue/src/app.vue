@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useIntent, vSonimate } from '@sonimate/vue';
-import { configureAudio } from 'sonimate';
-import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { presenceHooks, useIntent, vSonimate } from '@sonimate/vue';
+import { configureAudio, play, viewTransition } from 'sonimate';
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const gallery = ref<HTMLElement | null>(null);
 const sheetElement = ref<HTMLDialogElement | null>(null);
@@ -10,6 +10,16 @@ const sheet = useIntent(sheetElement, 'open');
 const toast = useIntent(toastElement, 'notify');
 const checked = ref(false);
 const soundOn = ref(true);
+const cards = ['Inbox', 'Drafts', 'Sent', 'Archive', 'Trash'];
+const tasks = ref(['Write the brief', 'Review the draft']);
+const taskHooks = presenceHooks({
+  enter: { opacity: 0, scale: 0.96 },
+  exit: { opacity: 0, scale: 0.96 },
+  transition: 'snappy',
+});
+const pages = ['Overview', 'Activity', 'Settings'];
+const page = ref(0);
+let taskCount = 1;
 let frame = 0;
 let toastTimer = 0;
 
@@ -28,6 +38,24 @@ onUnmounted(() => {
   cancelAnimationFrame(frame);
   clearTimeout(toastTimer);
 });
+
+function addTask() {
+  tasks.value = [...tasks.value, `New task ${taskCount}`];
+  taskCount += 1;
+  play('tick');
+}
+
+function removeTask(task: string) {
+  tasks.value = tasks.value.filter((entry) => entry !== task);
+  play('close');
+}
+
+function nextPage() {
+  void viewTransition(async () => {
+    page.value = (page.value + 1) % pages.length;
+    await nextTick();
+  });
+}
 
 function showToast() {
   void toast.show();
@@ -95,6 +123,41 @@ function showToast() {
           Done
         </button>
       </dialog>
+    </section>
+    <section>
+      <h2>List</h2>
+      <ul v-sonimate="'enter'" class="cards" data-testid="card-list">
+        <li v-for="card in cards" :key="card" class="card">{{ card }}</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Tasks</h2>
+      <div class="tasks">
+        <button type="button" class="button" data-testid="task-add" @click="addTask">Add task</button>
+        <TransitionGroup tag="ul" class="cards" data-testid="task-list" :css="false" v-bind="taskHooks">
+          <li v-for="task in tasks" :key="task" class="card task" data-testid="task">
+            <span>{{ task }}</span>
+            <button
+              type="button"
+              class="task-remove"
+              :aria-label="`Remove ${task}`"
+              data-testid="task-remove"
+              @click="removeTask(task)"
+            >
+              ×
+            </button>
+          </li>
+        </TransitionGroup>
+      </div>
+    </section>
+    <section>
+      <h2>Pages</h2>
+      <div class="route">
+        <button type="button" class="button" data-testid="route-next" @click="nextPage">Next page</button>
+        <article class="route-page" data-testid="route-page">
+          <h3>{{ pages[page] }}</h3>
+        </article>
+      </div>
     </section>
     <section>
       <h2>Toast</h2>

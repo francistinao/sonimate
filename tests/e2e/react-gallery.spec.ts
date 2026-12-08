@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { listAndPageScenarios } from './lists-and-pages.ts';
 import { styleOf, voiceRecord, watchVoices } from './voices.ts';
 
 test('renders every component in the gallery', async ({ page }) => {
@@ -56,6 +57,11 @@ test('press button dips on pointer down and springs back on release', async ({ p
     requestAnimationFrame(sample);
   });
   await page.goto('/');
+  await page.getByTestId('press-button').click();
+  await page.waitForTimeout(600);
+  await page.evaluate(() =>
+    Object.assign(Reflect.get(window, 'pressTimeline'), { down: 0, dipped: 0, up: 0, restored: 0 }),
+  );
   const box = await page.getByTestId('press-button').boundingBox();
   if (!box) throw new Error('press button has no box');
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -94,7 +100,7 @@ test('list cards fade in one after another', async ({ page }) => {
     const firstVisible: number[] = [];
     Reflect.set(window, 'firstVisible', firstVisible);
     const sample = () => {
-      document.querySelectorAll('.card').forEach((card, index) => {
+      document.querySelectorAll('[data-testid="card-list"] .card').forEach((card, index) => {
         if (firstVisible[index] === undefined && Number(getComputedStyle(card).opacity) > 0) {
           firstVisible[index] = performance.now();
         }
@@ -104,6 +110,7 @@ test('list cards fade in one after another', async ({ page }) => {
     requestAnimationFrame(sample);
   });
   await page.goto('/');
+  await page.getByTestId('card-list').scrollIntoViewIfNeeded();
   const cards = page.getByTestId('card-list').locator('li');
   for (let index = 0; index < 5; index++) {
     await expect.poll(() => styleOf(cards.nth(index), 'opacity')).toBe('1');
@@ -187,3 +194,5 @@ test('slider knob drags and snaps to the nearest stop', async ({ page }) => {
   await expect.poll(() => styleOf(knob, 'translate')).toBe('80px');
   await expect.poll(async () => (await voiceRecord(page)).most).toBeGreaterThan(0);
 });
+
+listAndPageScenarios();

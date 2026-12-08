@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { listAndPageScenarios } from './lists-and-pages.ts';
 import { styleOf, voiceRecord, watchVoices } from './voices.ts';
 
 test('press button sounds within 100 ms once audio is running', async ({ page }) => {
@@ -54,4 +55,16 @@ test('slider knob drags and snaps to the nearest stop', async ({ page }) => {
   await page.mouse.up();
   await expect.poll(() => styleOf(knob, 'translate')).toBe('80px');
   await expect.poll(async () => (await voiceRecord(page)).most).toBeGreaterThan(0);
+});
+
+listAndPageScenarios();
+
+test('list cards fade in on the enter intent', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('card-list').scrollIntoViewIfNeeded();
+  const cards = page.getByTestId('card-list').locator('li');
+  await expect(cards).toHaveCount(5);
+  for (let index = 0; index < 5; index++) {
+    await expect.poll(() => styleOf(cards.nth(index), 'opacity')).toBe('1');
+  }
 });

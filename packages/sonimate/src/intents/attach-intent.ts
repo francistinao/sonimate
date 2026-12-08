@@ -1,4 +1,5 @@
 import { type DragIntentOptions, drag } from './drag.ts';
+import { type EnterOptions, enter } from './enter.ts';
 import { error } from './error.ts';
 import { notify } from './notify.ts';
 import { open } from './open.ts';
@@ -7,16 +8,24 @@ import { success } from './success.ts';
 import { type ToggleOptions, toggle } from './toggle.ts';
 import type { DisclosureControls, IntentControls, PlayableControls } from './types.ts';
 
-export type IntentName = 'press' | 'toggle' | 'open' | 'notify' | 'success' | 'error' | 'drag';
+export type IntentName =
+  | 'press'
+  | 'toggle'
+  | 'open'
+  | 'notify'
+  | 'success'
+  | 'error'
+  | 'drag'
+  | 'enter';
 
 export type AnyIntentControls = IntentControls &
   Partial<Pick<PlayableControls, 'play'> & Pick<DisclosureControls, 'show' | 'hide'>>;
 
-export type AnyIntentOptions = ToggleOptions & DragIntentOptions;
+export type AnyIntentOptions = ToggleOptions & DragIntentOptions & EnterOptions;
 
 const intents: Readonly<
   Record<IntentName, (element: HTMLElement, options?: AnyIntentOptions) => AnyIntentControls>
-> = { press, toggle, open, notify, success, error, drag };
+> = { press, toggle, open, notify, success, error, drag, enter };
 
 export const isIntentName = (value: unknown): value is IntentName =>
   typeof value === 'string' && Object.hasOwn(intents, value);

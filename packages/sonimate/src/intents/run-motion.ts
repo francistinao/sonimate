@@ -1,5 +1,10 @@
 import { type CueName, configureAudio, play } from '@sonimate/audio';
-import { type AnimationControls, animate, type Transition } from '@sonimate/core';
+import {
+  type AnimationControls,
+  type AnimationOptions,
+  animate,
+  type Transition,
+} from '@sonimate/core';
 import type { IntentOptions, Keyframes } from './types.ts';
 
 const atRest: Readonly<Record<string, (value: string) => boolean>> = {
@@ -29,10 +34,14 @@ export function runMotion(
   cue: CueName | null,
   options: IntentOptions,
   fallback: Transition,
+  extra: AnimationOptions = {},
 ): AnimationControls | null {
   if (cue !== null) playCue(element, cue, options);
   if (options.motion === false) return null;
-  const controls = animate(element, keyframes, { transition: options.transition ?? fallback });
+  const controls = animate(element, keyframes, {
+    ...extra,
+    transition: options.transition ?? fallback,
+  });
   void controls.finished.then(() => handBack(element, Object.keys(keyframes)));
   return controls;
 }

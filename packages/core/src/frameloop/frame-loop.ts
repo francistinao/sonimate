@@ -33,14 +33,23 @@ export function createFrameLoop(clock: Clock = rafClock()): FrameLoop {
     running = true;
     const frame = { timeMs, deltaMs: timeMs - lastTime };
     lastTime = timeMs;
+    const failures: unknown[] = [];
+    const run = (task: Task) => {
+      try {
+        task(frame);
+      } catch (error) {
+        failures.push(error);
+      }
+    };
     for (const phase of phases) {
       const due = queues.get(phase) ?? new Set<Task>();
       queues.set(phase, new Set());
-      for (const task of due) task(frame);
-      for (const task of [...(persistent.get(phase) ?? [])]) task(frame);
+      for (const task of due) run(task);
+      for (const task of [...(persistent.get(phase) ?? [])]) run(task);
     }
     running = false;
     if (hasWork()) handle = clock.request(runFrame);
+    if (failures.length > 0) throw failures[0];
   };
 
   return {

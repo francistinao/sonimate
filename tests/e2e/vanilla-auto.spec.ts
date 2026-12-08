@@ -38,3 +38,11 @@ test('buttons added after load are bound', async ({ page }) => {
   await page.getByTestId('added-press').dispatchEvent('pointerdown');
   await expect.poll(async () => (await voiceRecord(page)).most).toBeGreaterThan(0);
 });
+
+test('a data-sonimate enter list fades its items in', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('card-list').scrollIntoViewIfNeeded();
+  const cards = page.getByTestId('card-list').locator('li');
+  await expect.poll(() => styleOf(cards.first(), 'opacity')).toBe('1');
+  await expect.poll(() => styleOf(cards.last(), 'opacity')).toBe('1');
+});

@@ -1,8 +1,10 @@
 import { CardList } from './components/card-list.tsx';
 import { EmailForm } from './components/email-form.tsx';
 import { PressButton } from './components/press-button.tsx';
+import { RouteSwitch } from './components/route-switch.tsx';
 import { Sheet } from './components/sheet.tsx';
 import { SnapSlider } from './components/snap-slider.tsx';
+import { TaskList } from './components/task-list.tsx';
 import { Toast } from './components/toast.tsx';
 import { ToggleSwitch } from './components/toggle-switch.tsx';
 import { SoundControls } from './sound-controls.tsx';
@@ -33,6 +35,14 @@ export function App() {
       <section>
         <h2>List</h2>
         <CardList items={['Inbox', 'Drafts', 'Sent', 'Archive', 'Trash']} />
+      </section>
+      <section>
+        <h2>Tasks</h2>
+        <TaskList />
+      </section>
+      <section>
+        <h2>Pages</h2>
+        <RouteSwitch />
       </section>
       <section>
         <h2>Form</h2>

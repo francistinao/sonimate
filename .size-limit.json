@@ -1,7 +1,14 @@
 [
   {
     "name": "@sonimate/core with all subpaths",
-    "path": ["packages/core/dist/index.js", "packages/core/dist/gesture.js"],
+    "path": [
+      "packages/core/dist/index.js",
+      "packages/core/dist/gesture.js",
+      "packages/core/dist/sequence.js",
+      "packages/core/dist/presence.js",
+      "packages/core/dist/in-view.js",
+      "packages/core/dist/layout.js"
+    ],
     "limit": "25 KB",
     "brotli": true
   },

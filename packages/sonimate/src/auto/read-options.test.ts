@@ -60,6 +60,11 @@ describe('readOptions', () => {
     expect(readOptions({ sonimateFormat: 'roman', sonimateDuration: 'slow' })).toEqual({});
   });
 
+  it('reads the typing stagger', () => {
+    expect(readOptions({ sonimateStagger: '0.2' })).toEqual({ stagger: 0.2 });
+    expect(readOptions({ sonimateStagger: 'fast' })).toEqual({});
+  });
+
   it('drops unknown directions and non-numeric sizes', () => {
     expect(
       readOptions({

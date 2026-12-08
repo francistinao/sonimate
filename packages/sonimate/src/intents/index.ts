@@ -14,6 +14,7 @@ export { type EnterOptions, enter } from './enter.ts';
 export { error } from './error.ts';
 export { focus } from './focus.ts';
 export { type HoverOptions, hover } from './hover.ts';
+export { loading } from './loading.ts';
 export { notify } from './notify.ts';
 export { open } from './open.ts';
 export { type PressOptions, press } from './press.ts';
@@ -31,3 +32,4 @@ export type {
   Keyframes,
   PlayableControls,
 } from './types.ts';
+export { type TypingOptions, typing } from './typing.ts';

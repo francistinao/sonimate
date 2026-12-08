@@ -19,6 +19,7 @@ export interface AutoIntentOptions extends IntentOptions {
   tilt?: number;
   format?: Intl.NumberFormatOptions;
   duration?: number;
+  stagger?: number;
 }
 
 function formatOf(value: string | undefined): Intl.NumberFormatOptions | undefined {
@@ -50,6 +51,7 @@ export function readOptions(
   const tilt = numberOf(dataset.sonimateTilt);
   const format = formatOf(dataset.sonimateFormat);
   const duration = numberOf(dataset.sonimateDuration);
+  const stagger = numberOf(dataset.sonimateStagger);
   const effectName = dataset.sonimateEffect;
   return {
     ...(dataset.sonimateSound === 'false' ? { sound: false } : {}),
@@ -66,5 +68,6 @@ export function readOptions(
     ...(tilt === undefined ? {} : { tilt }),
     ...(format ? { format } : {}),
     ...(duration === undefined ? {} : { duration }),
+    ...(stagger === undefined ? {} : { stagger }),
   };
 }

@@ -48,3 +48,18 @@ export function runMotion(
 
 export const finishedOf = (controls: AnimationControls | null): Promise<void> =>
   controls?.finished ?? Promise.resolve();
+
+export function repeat(cycle: (first: boolean) => AnimationControls): () => void {
+  let stopped = false;
+  let current = cycle(true);
+  const again = () => {
+    if (stopped) return;
+    current = cycle(false);
+    void current.finished.then(again);
+  };
+  void current.finished.then(again);
+  return () => {
+    stopped = true;
+    current.stop();
+  };
+}

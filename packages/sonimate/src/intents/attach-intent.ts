@@ -6,6 +6,7 @@ import { type EnterOptions, enter } from './enter.ts';
 import { error } from './error.ts';
 import { focus } from './focus.ts';
 import { type HoverOptions, hover } from './hover.ts';
+import { loading } from './loading.ts';
 import { notify } from './notify.ts';
 import { open } from './open.ts';
 import { type PressOptions, press } from './press.ts';
@@ -15,6 +16,7 @@ import { success } from './success.ts';
 import { type SwipeOptions, swipe } from './swipe.ts';
 import { type ToggleOptions, toggle } from './toggle.ts';
 import type { DisclosureControls, IntentControls, PlayableControls } from './types.ts';
+import { type TypingOptions, typing } from './typing.ts';
 
 export type IntentName =
   | 'press'
@@ -32,7 +34,9 @@ export type IntentName =
   | 'hover'
   | 'focus'
   | 'progress'
-  | 'count';
+  | 'count'
+  | 'loading'
+  | 'typing';
 
 export type AnyIntentControls = IntentControls &
   Partial<
@@ -49,6 +53,7 @@ export type AnyIntentOptions = PressOptions &
   PullOptions &
   HoverOptions &
   CountOptions &
+  TypingOptions &
   Omit<EffectIntentOptions, 'trigger'> &
   Partial<Pick<IconOptions, 'choreography'>> & { trigger?: EffectTrigger };
 
@@ -80,6 +85,8 @@ const intents: Readonly<
   focus,
   progress,
   count,
+  loading,
+  typing,
 };
 
 export const isIntentName = (value: unknown): value is IntentName =>

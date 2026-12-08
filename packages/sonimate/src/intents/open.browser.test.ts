@@ -23,7 +23,7 @@ describe('open', () => {
     element.showModal();
     await sounds.settle(80);
     expect(getComputedStyle(element).opacity).toBe('1');
-    expect(getComputedStyle(element).scale).toBe('1');
+    expect(getComputedStyle(element).scale).toMatch(/^(1|none)$/);
     expect(cues(sounds.calls)).toEqual(['open']);
   });
 

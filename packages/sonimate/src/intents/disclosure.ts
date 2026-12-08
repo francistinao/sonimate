@@ -1,7 +1,7 @@
 import type { CueName } from '@sonimate/audio';
 import type { Transition } from '@sonimate/core';
 import { watchAttribute } from './attribute-changes.ts';
-import { finishedOf, runMotion } from './run-motion.ts';
+import { finishedOf, playCue, prepareAudio, runMotion } from './run-motion.ts';
 import type { DisclosureControls, IntentOptions, Keyframes } from './types.ts';
 
 export interface DisclosurePreset {
@@ -47,6 +47,7 @@ export function disclosure(
   options: IntentOptions,
   preset: DisclosurePreset,
 ): DisclosureControls {
+  prepareAudio(options);
   const isDialog = element instanceof HTMLDialogElement;
   let visible = isVisible(element);
   let hiding = false;
@@ -63,9 +64,7 @@ export function disclosure(
     if (next === visible) return;
     visible = next;
     if (next) enter(preset.enter);
-    else if (!hiding && preset.exitCue) {
-      runMotion(element, {}, preset.exitCue, { ...options, motion: false }, preset.exitTransition);
-    }
+    else if (!hiding && preset.exitCue) playCue(element, preset.exitCue, options);
   };
 
   const observer = watchAttribute(element, isDialog ? 'open' : 'hidden', (value) =>

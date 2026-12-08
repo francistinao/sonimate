@@ -1,23 +1,40 @@
-import { type CueName, play } from '@sonimate/audio';
+import { type CueName, configureAudio, play } from '@sonimate/audio';
 import { type AnimationControls, animate, type Transition } from '@sonimate/core';
 import type { IntentOptions, Keyframes } from './types.ts';
 
+const atRest: Readonly<Record<string, (value: string) => boolean>> = {
+  scale: (value) => value === '1',
+  opacity: (value) => value === '1',
+  rotate: (value) => /^0(deg)?$/.test(value),
+  translate: (value) => /^0(px)?( 0(px)?)?$/.test(value),
+};
+
+export function prepareAudio(options: IntentOptions): void {
+  if (options.sound !== false) configureAudio();
+}
+
+export function playCue(element: Element, cue: CueName, options: IntentOptions): void {
+  if (options.sound !== false) void play(cue, { element });
+}
+
+function handBack(element: HTMLElement, keys: readonly string[]): void {
+  for (const key of keys) {
+    if (atRest[key]?.(element.style.getPropertyValue(key))) element.style.removeProperty(key);
+  }
+}
+
 export function runMotion(
-  element: Element,
+  element: HTMLElement,
   keyframes: Keyframes,
   cue: CueName | null,
   options: IntentOptions,
   fallback: Transition,
 ): AnimationControls | null {
-  const audible = cue !== null && options.sound !== false;
-  if (options.motion === false) {
-    if (audible) void play(cue, { element });
-    return null;
-  }
-  return animate(element, keyframes, {
-    transition: options.transition ?? fallback,
-    ...(audible ? { sound: { start: cue } } : {}),
-  });
+  if (cue !== null) playCue(element, cue, options);
+  if (options.motion === false) return null;
+  const controls = animate(element, keyframes, { transition: options.transition ?? fallback });
+  void controls.finished.then(() => handBack(element, Object.keys(keyframes)));
+  return controls;
 }
 
 export const finishedOf = (controls: AnimationControls | null): Promise<void> =>

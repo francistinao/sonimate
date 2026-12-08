@@ -39,7 +39,7 @@ describe('toggle', () => {
     toggle(track, { transition: quick });
     track.setAttribute('aria-checked', 'false');
     await sounds.settle(80);
-    expect(getComputedStyle(thumb).translate).toBe('0px');
+    expect(getComputedStyle(thumb).translate).toMatch(/^(0px|none)$/);
     expect(cues(sounds.calls)).toEqual(['toggleOff']);
   });
 
@@ -85,6 +85,19 @@ describe('toggle', () => {
     toggle(track, { transition: quick });
     track.setAttribute('aria-checked', 'true');
     await sounds.settle(80);
+    expect(getComputedStyle(thumb).translate).toBe('20px');
+  });
+
+  it('places the thumb once a hidden switch is shown', async () => {
+    const sounds = recordSounds();
+    const holder = document.createElement('div');
+    holder.style.display = 'none';
+    const { track, thumb } = switchElement(true);
+    holder.append(track);
+    document.body.append(holder);
+    toggle(track, { transition: quick });
+    holder.style.display = 'block';
+    await sounds.settle(100);
     expect(getComputedStyle(thumb).translate).toBe('20px');
   });
 

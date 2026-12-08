@@ -21,7 +21,7 @@ describe('success', () => {
     const element = field();
     await success(element, { transition: quick }).play();
     await sounds.settle(20);
-    expect(getComputedStyle(element).scale).toBe('1');
+    expect(getComputedStyle(element).scale).toMatch(/^(1|none)$/);
     expect(cues(sounds.calls)).toEqual(['success']);
   });
 });
@@ -34,7 +34,7 @@ describe('error', () => {
     await sounds.settle(120);
     expect(getComputedStyle(element).translate).not.toBe('0px');
     await shake;
-    expect(getComputedStyle(element).translate).toBe('0px');
+    expect(getComputedStyle(element).translate).toMatch(/^(0px|none)$/);
     expect(cues(sounds.calls)).toEqual(['error']);
   });
 

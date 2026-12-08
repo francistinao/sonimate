@@ -164,8 +164,8 @@ test('form shakes an invalid email and confirms a valid one', async ({ page }) =
   await field.fill('nope');
   await page.getByTestId('email-submit').click();
   await expect(field).toHaveAttribute('aria-invalid', 'true');
-  await expect.poll(() => styleOf(field, 'translate')).not.toBe('0px');
-  await expect.poll(() => styleOf(field, 'translate')).toBe('0px');
+  await expect.poll(() => styleOf(field, 'translate')).not.toBe('none');
+  await expect.poll(() => styleOf(field, 'translate')).toBe('none');
   await field.fill('ada@example.com');
   await page.getByTestId('email-submit').click();
   await expect(page.getByTestId('email-saved')).toBeVisible();

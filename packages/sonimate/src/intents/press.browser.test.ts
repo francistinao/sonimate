@@ -37,7 +37,7 @@ describe('press', () => {
     pointer(element, 'pointerdown');
     pointer(element, 'pointerup');
     await sounds.settle(80);
-    expect(getComputedStyle(element).scale).toBe('1');
+    expect(getComputedStyle(element).scale).toMatch(/^(1|none)$/);
     expect(sounds.calls.map((call) => call.cue)).toEqual(['press', 'release']);
   });
 
@@ -80,6 +80,60 @@ describe('press', () => {
     await sounds.settle(80);
     expect(getComputedStyle(element).scale).toBe('none');
     expect(sounds.calls.map((call) => call.cue)).toEqual(['press']);
+  });
+
+  it('keeps the press sound when released straight away', async () => {
+    const sounds = recordSounds();
+    const element = button();
+    press(element, { transition: quick });
+    pointer(element, 'pointerdown');
+    pointer(element, 'pointerup');
+    await sounds.settle(80);
+    expect(sounds.heard()).toEqual(['press', 'release']);
+  });
+
+  it('scales back silently when the pointer is cancelled', async () => {
+    const sounds = recordSounds();
+    const element = button();
+    press(element, { transition: quick });
+    pointer(element, 'pointerdown');
+    pointer(element, 'pointercancel');
+    await sounds.settle(80);
+    expect(sounds.heard()).toEqual(['press']);
+    expect(getComputedStyle(element).scale).toMatch(/^(1|none)$/);
+  });
+
+  it('ignores secondary buttons', async () => {
+    const sounds = recordSounds();
+    const element = button();
+    press(element, { transition: quick });
+    element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }));
+    await sounds.settle(20);
+    expect(sounds.calls).toEqual([]);
+  });
+
+  it('ignores keys typed inside its descendants', async () => {
+    const sounds = recordSounds();
+    const card = document.createElement('div');
+    const field = document.createElement('input');
+    card.append(field);
+    document.body.append(card);
+    press(card, { transition: quick });
+    key(field, 'keydown', { key: ' ' });
+    key(field, 'keyup', { key: ' ' });
+    await sounds.settle(20);
+    expect(sounds.calls).toEqual([]);
+  });
+
+  it('hands the scale back to the stylesheet once released', async () => {
+    const sounds = recordSounds();
+    const element = button();
+    press(element, { transition: quick });
+    pointer(element, 'pointerdown');
+    await sounds.settle(60);
+    pointer(element, 'pointerup');
+    await sounds.settle(80);
+    expect(element.style.scale).toBe('');
   });
 
   it('removes its listeners on dispose', async () => {

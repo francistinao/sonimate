@@ -22,8 +22,22 @@ describe('notify', () => {
     await sounds.settle(20);
     expect(element.hidden).toBe(false);
     expect(getComputedStyle(element).opacity).toBe('1');
-    expect(getComputedStyle(element).translate).toBe('0px');
+    expect(getComputedStyle(element).translate).toMatch(/^(0px|none)$/);
     expect(sounds.calls.map((call) => call.cue)).toEqual(['notify']);
+  });
+
+  it('leaves a stylesheet translate in place', async () => {
+    const sounds = recordSounds();
+    const sheet = document.createElement('style');
+    sheet.textContent = '.centered { position: fixed; left: 50%; translate: -50% 0; }';
+    document.head.append(sheet);
+    const element = toast();
+    element.className = 'centered';
+    await notify(element, { transition: quick }).show();
+    await sounds.settle(20);
+    expect(element.style.translate).toBe('');
+    expect(getComputedStyle(element).translate).toBe('-50%');
+    sheet.remove();
   });
 
   it('fades out silently and hides on hide', async () => {

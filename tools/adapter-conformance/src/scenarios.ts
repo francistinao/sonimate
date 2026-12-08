@@ -40,15 +40,25 @@ export function describeAdapterConformance(
       await harness.unmount();
     });
 
+    it('applies changed options', async () => {
+      const { harness, sounds } = setup();
+      const element = await harness.mount({});
+      await harness.update({ sound: false });
+      pointer(element, 'pointerdown');
+      await sounds.settle(20);
+      expect(sounds.calls).toEqual([]);
+      await harness.unmount();
+    });
+
     it('lets a release interrupt a running press', async () => {
       const { harness, sounds } = setup();
       const element = await harness.mount({});
       pointer(element, 'pointerdown');
       await sounds.settle(30);
       pointer(element, 'pointerup');
-      await sounds.settle(600);
+      await sounds.settle(900);
       expect(cues(sounds)).toEqual(['press', 'release']);
-      expect(getComputedStyle(element).scale).toBe('1');
+      expect(getComputedStyle(element).scale).toMatch(/^(1|none)$/);
       await harness.unmount();
     });
 

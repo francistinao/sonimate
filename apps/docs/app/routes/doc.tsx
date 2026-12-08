@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useRef } from 'react';
 import { Link } from 'react-router';
+import { OnThisPage } from '../components/on-this-page.tsx';
 import { OptionsTable } from '../components/options-table.tsx';
 import { DemoWorkbench } from '../components/playground-sheet.tsx';
 import { Sidebar } from '../components/sidebar.tsx';
@@ -92,6 +93,9 @@ export default function DocPage({ params }: Route.ComponentProps) {
             </nav>
           </article>
         </main>
+        <aside className="hidden w-48 shrink-0 pt-12 pr-6 xl:block">
+          <OnThisPage slug={topic.slug} />
+        </aside>
       </div>
       <SiteFooter />
       <dialog

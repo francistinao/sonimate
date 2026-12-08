@@ -271,7 +271,7 @@ export const topicGroups: readonly TopicGroup[] = [
     ],
   },
   {
-    title: 'Motion & sound',
+    title: 'Custom animations',
     topics: [
       {
         slug: 'effects',
@@ -281,15 +281,6 @@ export const topicGroups: readonly TopicGroup[] = [
         icon: Sparkles,
         tint: '#ff2d55',
         demoId: 'effects',
-      },
-      {
-        slug: 'sounds',
-        title: 'Sounds & cues',
-        description:
-          'Every sound is generated in code from a few decaying tones. Play any cue on its own, panned to an element or swept across the screen.',
-        icon: AudioLines,
-        tint: '#ff9500',
-        demoId: 'sounds',
       },
       {
         slug: 'easings',
@@ -308,6 +299,20 @@ export const topicGroups: readonly TopicGroup[] = [
         icon: Monitor,
         tint: gray,
         demoId: 'page-transitions',
+      },
+    ],
+  },
+  {
+    title: 'Sound',
+    topics: [
+      {
+        slug: 'sounds',
+        title: 'Sounds & cues',
+        description:
+          'Every sound is generated in code from a few decaying tones. Play any cue on its own, panned to an element or swept across the screen.',
+        icon: AudioLines,
+        tint: '#ff9500',
+        demoId: 'sounds',
       },
     ],
   },
@@ -349,6 +354,12 @@ export const topicGroups: readonly TopicGroup[] = [
 ];
 
 export const topics: readonly Topic[] = topicGroups.flatMap((group) => group.topics);
+
+export function topicGroupOf(slug: DocSlug): string {
+  return (
+    topicGroups.find((group) => group.topics.some((topic) => topic.slug === slug))?.title ?? ''
+  );
+}
 
 export function topicBySlug(slug: string): Topic | undefined {
   return topics.find((topic) => topic.slug === slug);

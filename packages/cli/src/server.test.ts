@@ -108,4 +108,52 @@ describe('sonimate mcp server', () => {
     expect(text).toContain('pnpm add sonimate @sonimate/vue');
     expect(text).toContain("app.directive('sonimate', vSonimate)");
   });
+
+  it('sets up Svelte with an attachment', async () => {
+    const { text } = await call('get_setup', { framework: 'svelte' });
+    expect(text).toContain('pnpm add sonimate @sonimate/svelte');
+    expect(text).toContain('{@attach intent(');
+  });
+
+  it('sets up Solid with a ref', async () => {
+    const { text } = await call('get_setup', { framework: 'solid' });
+    expect(text).toContain('pnpm add sonimate @sonimate/solid');
+  });
+
+  it('returns Solid and Svelte examples for the new intents', async () => {
+    expect((await call('get_intent', { name: 'hover', framework: 'solid' })).text).toContain(
+      'ref={intent(',
+    );
+    expect((await call('get_intent', { name: 'press', framework: 'svelte' })).text).toContain(
+      '{@attach intent(',
+    );
+  });
+
+  it('lists the new intents and palettes', async () => {
+    const { text } = await call('list_intents');
+    for (const id of [
+      'hover',
+      'focus',
+      'progress',
+      'count',
+      'loading',
+      'typing',
+      'scroll',
+      'snap',
+      'palettes',
+    ]) {
+      expect(text).toContain(id);
+    }
+  });
+
+  it('finds scroll presets and the crisp palette', async () => {
+    expect((await call('search_docs', { query: 'parallax' })).text).toContain('scroll');
+    expect((await call('get_intent', { name: 'palettes' })).text).toContain('crisp');
+  });
+
+  it('lists the attributes for stacking and the new intents', async () => {
+    const { text } = await call('search_docs', { query: 'data-sonimate-tilt' });
+    expect(text).toContain('data-sonimate-tilt');
+    expect((await call('search_docs', { query: 'press hover' })).text).toContain('data-sonimate');
+  });
 });

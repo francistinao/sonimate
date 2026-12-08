@@ -12,10 +12,19 @@ import {
   topics,
 } from './reference.ts';
 
-const frameworks = ['react', 'vue', 'html', 'js'] as const satisfies readonly Framework[];
+const frameworks = [
+  'react',
+  'vue',
+  'svelte',
+  'solid',
+  'html',
+  'js',
+] as const satisfies readonly Framework[];
 const frameworkLabels: Readonly<Record<Framework, string>> = {
   react: 'React (@sonimate/react)',
   vue: 'Vue (@sonimate/vue)',
+  svelte: 'Svelte 5 (@sonimate/svelte)',
+  solid: 'Solid 2 (@sonimate/solid)',
   html: 'Plain HTML, Blade or Inertia (data-sonimate attributes)',
   js: 'Plain TypeScript (sonimate)',
 };
@@ -25,8 +34,17 @@ const failure = (value: string) => ({ ...text(value), isError: true });
 
 const cell = (value: string) => value.replaceAll('|', '\\|');
 
+const languages: Readonly<Record<Framework, string>> = {
+  react: 'tsx',
+  vue: 'html',
+  svelte: 'svelte',
+  solid: 'tsx',
+  html: 'html',
+  js: 'tsx',
+};
+
 const fence = (code: string, framework: Framework) =>
-  `\`\`\`${framework === 'vue' || framework === 'html' ? 'html' : 'tsx'}\n${code}\n\`\`\``;
+  `\`\`\`${languages[framework]}\n${code}\n\`\`\``;
 
 function describeTopic(topic: Topic, framework?: Framework): string {
   const lines = [`# ${topic.title} (${topic.id})`, '', topic.summary];

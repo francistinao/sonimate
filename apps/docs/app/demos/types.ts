@@ -29,6 +29,7 @@ export interface Snippets {
 
 export interface Tuning {
   defaultTransition: 'smooth' | 'snappy' | 'bouncy';
+  shapes?: string;
   moments(state: DemoState): readonly SoundMoment[];
   replay(
     element: HTMLElement,

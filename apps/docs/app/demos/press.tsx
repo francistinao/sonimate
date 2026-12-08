@@ -57,6 +57,7 @@ export const pressDemo: Demo = {
   Stage: PressStage,
   tuning: {
     defaultTransition: 'snappy',
+    shapes: 'Shapes the release',
     moments: () => ['start'],
     replay: (element, transition, sound, state) =>
       pressReplay(element, transition, sound, num(state, 'scale')),

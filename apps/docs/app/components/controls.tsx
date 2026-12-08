@@ -1,4 +1,5 @@
 import { ChevronDown } from 'lucide-react';
+import type { FocusEvent, PointerEvent, ReactNode } from 'react';
 import type { Control, DemoState, Value } from '../demos/types.ts';
 
 export type Update = (key: string, value: Value) => void;
@@ -8,12 +9,20 @@ function Segmented({
   options,
   value,
   onChange,
+  onPreview,
 }: {
   label: string;
   options: readonly string[];
   value: string;
   onChange(value: string): void;
+  onPreview?(value: string): void;
 }) {
+  const hovered = (option: string) => (event: PointerEvent) => {
+    if (event.pointerType === 'mouse') onPreview?.(option);
+  };
+  const focused = (option: string) => (event: FocusEvent<HTMLButtonElement>) => {
+    if (event.currentTarget.matches(':focus-visible')) onPreview?.(option);
+  };
   return (
     <fieldset
       aria-label={label}
@@ -25,6 +34,8 @@ function Segmented({
           type="button"
           aria-pressed={option === value}
           onClick={() => onChange(option)}
+          onPointerEnter={hovered(option)}
+          onFocus={focused(option)}
           className="rounded-[7px] px-2.5 py-1 text-[12px] text-ink-soft transition-colors aria-pressed:bg-raised aria-pressed:text-ink aria-pressed:shadow-[var(--shadow-raised)]"
         >
           {option}
@@ -97,10 +108,12 @@ function ControlInput({
   control,
   state,
   update,
+  onPreview,
 }: {
   control: Control;
   state: DemoState;
   update: Update;
+  onPreview?(value: string): void;
 }) {
   const value = state[control.key];
   switch (control.kind) {
@@ -111,6 +124,7 @@ function ControlInput({
           options={control.options}
           value={String(value)}
           onChange={(next) => update(control.key, next)}
+          {...(onPreview ? { onPreview } : {})}
         />
       );
     case 'select':
@@ -156,23 +170,37 @@ export function ControlRow({
   control,
   state,
   update,
+  onPreview,
+  children,
 }: {
   control: Control;
   state: DemoState;
   update: Update;
+  onPreview?(value: string): void;
+  children?: ReactNode;
 }) {
   const enabled = control.enabledWhen?.(state) ?? true;
   const stacked = control.kind === 'segmented' && control.options.length > 3;
   return (
-    <div
-      className={`flex min-h-11 gap-x-4 gap-y-2 border-line border-b-[0.5px] py-2.5 text-[13px] last:border-0 ${stacked ? 'flex-col items-stretch sm:flex-row sm:items-center sm:justify-between [&_fieldset]:flex-nowrap max-sm:[&_fieldset_button]:flex-1' : 'items-center justify-between'} ${enabled ? '' : 'pointer-events-none opacity-40'}`}
-      aria-disabled={!enabled}
-    >
-      <span className="flex min-w-0 flex-col">
-        <span className="text-ink">{control.label}</span>
-        {control.hint ? <span className="text-[11.5px] text-ink-faint">{control.hint}</span> : null}
-      </span>
-      <ControlInput control={control} state={state} update={update} />
+    <div className="border-line border-b-[0.5px] py-2.5 last:border-0">
+      <div
+        className={`flex min-h-6 gap-x-4 gap-y-2 text-[13px] ${stacked ? 'flex-col items-stretch sm:flex-row sm:items-center sm:justify-between [&_fieldset]:flex-nowrap max-sm:[&_fieldset_button]:flex-1' : 'items-center justify-between'} ${enabled ? '' : 'pointer-events-none opacity-40'}`}
+        aria-disabled={!enabled}
+      >
+        <span className="flex min-w-0 flex-col">
+          <span className="text-ink">{control.label}</span>
+          {control.hint ? (
+            <span className="text-[11.5px] text-ink-faint">{control.hint}</span>
+          ) : null}
+        </span>
+        <ControlInput
+          control={control}
+          state={state}
+          update={update}
+          {...(onPreview ? { onPreview } : {})}
+        />
+      </div>
+      {children ? <div className="mt-2.5">{children}</div> : null}
     </div>
   );
 }

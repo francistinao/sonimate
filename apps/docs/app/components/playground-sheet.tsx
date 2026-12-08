@@ -1,26 +1,66 @@
 import { useIntent } from '@sonimate/react';
 import { BookOpen, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { prefersReducedMotion } from 'sonimate';
 import { demoById } from '../demos/index.ts';
-import type { Demo } from '../demos/types.ts';
+import { transitionOf } from '../demos/intent-options.ts';
+import { type Demo, flag } from '../demos/types.ts';
 import { useDemoState } from '../demos/use-demo-state.ts';
+import type { CurveTransition } from '../lib/curve.ts';
+import type { SpringValues } from '../lib/spring-handle.ts';
 import { CodePanel } from './code-panel.tsx';
 import { ControlRow } from './controls.tsx';
 import { DemoStage } from './demo-stage.tsx';
+import { SpringEditor } from './spring-editor.tsx';
 
 export function DemoWorkbench({ demo }: { demo: Demo }) {
   const [state, update] = useDemoState(demo);
-  const { Stage } = demo;
+  const stage = useRef<HTMLDivElement>(null);
+  const { Stage, tuning } = demo;
+  const replay = (transition: CurveTransition, sound: boolean) => {
+    const target = stage.current?.querySelector<HTMLElement>('[data-replay]');
+    if (tuning && target) void tuning.replay(target, transition, sound, state);
+  };
+  const preview = (option: string) => {
+    if (option === 'smooth' || option === 'snappy' || option === 'bouncy') {
+      if (!prefersReducedMotion()) replay(option, false);
+    }
+  };
+  const commit = ({ duration, bounce }: SpringValues) => {
+    update('transition', 'spring');
+    update('duration', duration);
+    update('bounce', bounce);
+    replay({ type: 'spring', duration, bounce }, flag(state, 'sound'));
+  };
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <DemoStage tall>
-        <Stage state={state} />
+      <DemoStage tall {...(tuning ? { hint: 'Hover a transition to preview it.' } : {})}>
+        <div ref={stage} className="contents">
+          <Stage state={state} />
+        </div>
       </DemoStage>
       <div className="rounded-xl bg-raised px-4 shadow-[var(--shadow-raised)]">
-        {demo.controls.map((control) => (
-          <ControlRow key={control.key} control={control} state={state} update={update} />
-        ))}
+        {demo.controls.map((control) =>
+          tuning && control.key === 'transition' ? (
+            <ControlRow
+              key={control.key}
+              control={control}
+              state={state}
+              update={update}
+              onPreview={preview}
+            >
+              <SpringEditor
+                transition={transitionOf(state)}
+                moments={tuning.moments(state)}
+                {...(tuning.shapes ? { caption: tuning.shapes } : {})}
+                onCommit={commit}
+              />
+            </ControlRow>
+          ) : (
+            <ControlRow key={control.key} control={control} state={state} update={update} />
+          ),
+        )}
       </div>
       <CodePanel snippets={demo.code(state)} />
     </div>

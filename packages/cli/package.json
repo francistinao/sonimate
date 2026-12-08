@@ -1,0 +1,38 @@
+{
+  "name": "@sonimate/cli",
+  "version": "0.0.0",
+  "description": "Sonimate MCP server and agent skill for AI coding agents",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "sonimate": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skill"
+  ],
+  "exports": {
+    "./reference": {
+      "types": "./dist/reference.d.ts",
+      "default": "./dist/reference.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/francistinao/sonimate.git",
+    "directory": "packages/cli"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "sonimate": "workspace:^",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:"
+  }
+}

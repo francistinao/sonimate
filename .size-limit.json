@@ -75,6 +75,13 @@
     "brotli": true
   },
   {
+    "name": "@sonimate/solid",
+    "path": "packages/solid/dist/index.js",
+    "ignore": ["solid-js", "@solidjs/web", "sonimate"],
+    "limit": "2 KB",
+    "brotli": true
+  },
+  {
     "name": "sonimate/effects",
     "path": "packages/sonimate/dist/effects.js",
     "ignore": ["@sonimate/core", "@sonimate/audio"],

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>macOS-style physics animation with sound that runs on the same clock and moves with the element.</strong>
+  <strong>macOS-style motion with short interface sounds that are generated in code and move with the element.</strong>
 </p>
 
 <p align="center">
@@ -15,221 +15,291 @@
 
 ## Introduction
 
-Sonimate is a headless TypeScript motion library. Its springs are set the way SwiftUI sets them, by duration and bounce. Every animation can be interrupted on any frame, and its velocity carries into the next one. Drags rubber-band at their edges, and flicks keep going with momentum.
+Sonimate is a headless TypeScript motion library with sound built in. It ships no components and no styles. You give it your own elements, and it gives them motion and sound.
 
-What sets it apart is that sound is an animation property, not an event callback. A `sound` option sits next to `transition`. Sonimate schedules the sound against the animation's start to the exact audio sample, shapes it by the animation's speed and progress, and pans it left or right by where the element sits on screen.
+- **Intents** cover the common interactions in one line: `press(button)`, `toggle(switch)`, `open(dialog)`, `drag(knob)`, `enter(list)`, and more. Each one bundles the motion and the sound for that interaction.
+- **The core** is underneath every intent. It has springs set by duration and bounce, the way SwiftUI sets them, and animations you can interrupt on any frame. Drags rubber-band at their edges and keep their momentum.
+- **Sounds are generated in code.** They come from modal synthesis, so there are no audio files to download. Each sound is scheduled against its animation, varies slightly each time it plays, and pans left or right by where the element sits on screen.
 
-The core imports no UI framework. Thin adapters cover React, Vue, Svelte and Solid. If you only use motion, your bundle contains no audio code.
+It works in plain TypeScript, React 19, Vue 3.5 and server-rendered HTML through `data-sonimate` attributes. If you only use motion, no audio code ends up in your bundle.
 
 ## Status
 
-Sonimate is in design and is not published on npm yet. The API below is the planned shape and may change before v0.1.
+Version 0.1.0. The API can still change before 1.0.
 
 ## Install
 
 ```bash
 npm i sonimate
+npm i @sonimate/react
+npm i @sonimate/vue
 ```
 
-Or install only the parts you need:
-
-```bash
-npm i @sonimate/core                                   # motion only
-npm i @sonimate/core @sonimate/audio @sonimate/sounds-glass
-npm i @sonimate/react                                  # or vue, svelte, solid
-```
+`sonimate` re-exports `@sonimate/core` (motion) and `@sonimate/audio` (sound). The React and Vue adapters list `sonimate` as a peer dependency.
 
 ## Quick start
 
 ```ts
-import { animate } from "@sonimate/core";
-import { createAudio } from "@sonimate/audio";
-import { glass } from "@sonimate/sounds-glass";
+import { configureAudio } from 'sonimate';
+import { press, toggle } from 'sonimate/intents';
 
-const audio = createAudio({ palette: glass, spatial: "stereo", volume: 0.6 });
-audio.unlockOnFirstGesture();
+configureAudio({ volume: 0.8 });
 
-animate(
-  sheet,
-  { translate: ["0 -100%", "0 0"], opacity: [0, 1] },
-  {
-    transition: { type: "spring", duration: 0.45, bounce: 0.1 },
-    sound: { start: "sheet.open", settle: { cue: "tap.soft", gain: -6 } },
-  },
-);
+press(document.querySelector('#save'));
+toggle(document.querySelector('[role="switch"]'));
 ```
 
-Sound stays off until the app turns it on. Browsers only allow audio after a click or key press, so `unlockOnFirstGesture()` starts it on the user's first one.
+`configureAudio()` creates the shared audio engine and starts audio on the user's first click, tap or key press, as browsers require. Any sound requested before that is skipped, not queued. Every intent also calls `configureAudio()` for you unless you pass `sound: false`.
 
-## Packages
+## Intents
 
-| Package | What it is |
+| Intent | Use it on | Motion | Sound |
+|---|---|---|---|
+| `press` | Buttons, cards | Dips to 0.97 on pointer down and springs back on release. Enter and Space work too | `press`, `release` |
+| `toggle` | `role="switch"` with `aria-checked`, or a checkbox | Slides the thumb (`[data-part="thumb"]` or the first child) | `toggleOn`, `toggleOff` |
+| `open` | `<dialog>`, popovers, elements with `hidden` | Scales and fades in or out. `show()` / `hide()` | `open`, `close` |
+| `notify` | Toasts | Slides and fades in or out. `show()` / `hide()` | `notify` |
+| `success` | Confirmations | A small pop. `play()` | `success` |
+| `error` | Fields | A short shake when `aria-invalid="true"` is set, or on `play()` | `error` |
+| `drag` | Knobs, sheets, cards | Drag with axis lock, bounds, rubber-band edges, momentum and snap points | `friction` while moving, `detent` at each snap point, `drop` on settle |
+| `enter` | Lists | Children fade and rise into view in a stagger | A thinned cluster of `tick`s |
+| `icon` | SVG icons with `[data-part]` groups | Runs a choreography | The choreography's strikes |
+
+Every intent returns controls with `dispose()`. The options every intent shares:
+
+| Option | Effect |
 |---|---|
-| `sonimate` | Re-exports `@sonimate/core` and `@sonimate/audio` |
-| `@sonimate/core` | Generators, frame loop, motion values, `animate`, targets. Subpaths: `/gesture`, `/layout`, `/scroll`, `/sequence` |
-| `@sonimate/audio` | Audio engine, synth and sample sources, spatialiser, scheduler, sound bindings |
-| `@sonimate/react` | React 19 hooks and `<Presence>` |
-| `@sonimate/vue` | Vue 3 `v-motion` directive and `useMotion` composable |
-| `@sonimate/svelte` | Svelte 5 `{@attach motion()}` attachment and `out:` transition |
-| `@sonimate/solid` | Solid 2 `ref` binding and `<Presence>` |
-| `@sonimate/sounds-glass`, `@sonimate/sounds-soft` | Sound palettes: encoded audio, manifest, cue definitions |
+| `transition` | `'smooth'`, `'snappy'`, `'bouncy'`, or a spring or tween object |
+| `sound: false` | Motion only |
+| `motion: false` | Sound only, for elements another library animates |
 
-## Core features
+State intents follow the DOM state that already exists. `toggle` watches `aria-checked` and `checked`. `open` watches `<dialog open>`, popover toggles and `hidden`. `error` watches `aria-invalid`. Nothing sounds for the state an element starts in.
 
-**Motion**
+```ts
+import { drag, enter, open } from 'sonimate/intents';
 
-- **Springs set the Apple way.** Set `duration` and `bounce` (−1 to 1), or `mass`, `stiffness` and `damping` if you prefer. The presets `smooth`, `snappy` and `bouncy` match SwiftUI's.
-- **Always interruptible.** A new target mid-flight starts from the current value and velocity. Nothing jumps.
-- **Gestures with physics.** Press, hover, focus, drag, pan and wheel. Drags support axis lock, rubber-band edges, momentum and snap points.
-- **Runs off the main thread when it can.** Springs on compositor-friendly properties are sampled into a CSS `linear()` easing and handed to the Web Animations API.
-- **Layout, scroll and sequences.** FLIP layout animations, shared elements, View Transitions, scroll and view timelines, staggered timelines.
-- **Reduced motion is a mode.** With reduced motion on, movement becomes a short crossfade or an instant change, and confirmation sounds still play.
+const sheet = open(document.querySelector('dialog'));
+await sheet.show();
 
-**Sound**
+drag(knob, { axis: 'x', bounds: { left: 0, right: 240 }, snap: { x: [0, 80, 160, 240] } });
 
-- **Bound to motion.** Sounds can trigger when an animation starts or settles, at a keyframe, when a value crosses a threshold, or on each spring overshoot. Loops can follow a value continuously.
-- **Exact to the sample.** Sonimate predicts settle times and overshoot peaks before the first frame, schedules them on the audio clock, and corrects for output latency.
-- **Spatial but subtle.** Stereo pan follows the element's position on screen, capped so no sound plays in one ear only. Depth lowers the volume and softens the tone. HRTF mode is opt-in.
-- **Never the same sound twice.** Each cue has 3 to 5 recorded variants, played in turn with small random changes to pitch and volume. Cooldowns and voice limits keep a 20-item stagger from becoming 20 clicks.
-- **Pay for what you use.** Every feature is its own entry point that bundlers can drop when unused. Samples load lazily and never block interaction.
+enter(list, { selector: 'li', stagger: 0.04 });
+```
 
-## Framework adapters
-
-### React
+## React
 
 ```tsx
-import { useMotion, Presence } from "@sonimate/react";
+import { Presence, useIntent } from '@sonimate/react';
+
+function SaveButton() {
+  const press = useIntent<HTMLButtonElement>('press');
+  return <button ref={press} type="button">Save</button>;
+}
 
 function Sheet() {
-  const ref = useMotion({
-    initial: { translate: "0 -100%" },
-    animate: { translate: "0 0" },
-    exit: { translate: "0 -100%" },
-    transition: "snappy",
-    sound: { start: "sheet.open", exit: "sheet.close" },
-  });
-  return <div ref={ref} className="sheet" />;
+  const sheet = useIntent<HTMLDialogElement>('open');
+  return (
+    <>
+      <button type="button" onClick={() => sheet.show()}>Share</button>
+      <dialog ref={sheet}>
+        <button type="button" onClick={() => sheet.hide()}>Done</button>
+      </dialog>
+    </>
+  );
+}
+
+function Tasks({ tasks }: { tasks: string[] }) {
+  return (
+    <ul>
+      <Presence enter={{ opacity: 0, scale: 0.96 }} exit={{ opacity: 0, scale: 0.96 }} transition="snappy">
+        {tasks.map((task) => <li key={task}>{task}</li>)}
+      </Presence>
+    </ul>
+  );
 }
 ```
 
-### Vue
+- `useIntent(name, options)` returns a ref callback that also has `play()`, `show()` and `hide()`. When its options change, it detaches and attaches again.
+- `<Presence>` keeps a removed keyed child on screen until its exit animation has played. A child that comes back during its exit animates back from where it is.
+- `useAnimate()` returns `[ref, animate]` for one-off animations, and `useMotionValue(initial)` returns a motion value.
+
+## Vue
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { vMotion } from "@sonimate/vue";
-const open = ref(false);
+import { presenceHooks, useIntent, vSonimate } from '@sonimate/vue';
+import { ref } from 'vue';
+
+const dialog = ref<HTMLDialogElement | null>(null);
+const sheet = useIntent(dialog, 'open');
+const tasks = ref(['Write the brief']);
+const hooks = presenceHooks({ enter: { opacity: 0 }, exit: { opacity: 0 }, transition: 'snappy' });
 </script>
 
 <template>
-  <div v-motion="{ animate: { scale: open ? 1 : 0.9 }, transition: 'snappy', sound: { settle: 'tap.soft' } }" />
+  <button v-sonimate="'press'" type="button" @click="sheet.show()">Share</button>
+  <dialog ref="dialog"><button type="button" @click="sheet.hide()">Done</button></dialog>
+
+  <div class="track">
+    <div v-sonimate="{ intent: 'drag', axis: 'x', bounds: { left: 0, right: 300 }, snap: { x: [0, 150, 300] } }" />
+  </div>
+
+  <TransitionGroup tag="ul" :css="false" v-bind="hooks">
+    <li v-for="task in tasks" :key="task">{{ task }}</li>
+  </TransitionGroup>
 </template>
 ```
 
-### Svelte
+## Server-rendered HTML (Blade, Inertia, plain HTML)
 
-```svelte
-<script lang="ts">
-  import { motion } from "@sonimate/svelte";
-  let open = $state(false);
+```html
+<button class="btn" data-sonimate="press">Save</button>
+<button role="switch" aria-checked="false" data-sonimate="toggle"><span data-part="thumb"></span></button>
+<dialog data-sonimate="open">…</dialog>
+<ul data-sonimate="enter">…</ul>
+<button data-sonimate="success" data-sonimate-on="click">Publish</button>
+
+<script type="module">
+  import { init } from 'sonimate/auto';
+  init();
 </script>
-
-<div {@attach motion(() => ({ animate: { scale: open ? 1 : 0.9 }, transition: "snappy", sound: { settle: "tap.soft" } }))}></div>
 ```
 
-### Solid
+`init({ root, audio })` binds every `[data-sonimate]` element. It also binds elements added later and disposes elements that are removed, so it works with partial page reloads. It returns a function that stops it.
+
+| Attribute | Effect |
+|---|---|
+| `data-sonimate` | The intent name: `press`, `toggle`, `open`, `notify`, `success`, `error`, `drag`, `enter` |
+| `data-sonimate-transition` | `smooth`, `snappy` or `bouncy` |
+| `data-sonimate-sound="false"` | Motion only |
+| `data-sonimate-motion="false"` | Sound only |
+| `data-sonimate-on="click"` | Runs `play()` or `show()` on click |
+
+## Lists, layout and page transitions
+
+```ts
+import { animate, viewTransition } from 'sonimate';
+import { flip } from 'sonimate/layout';
+import { sequence, stagger } from 'sonimate/sequence';
+
+await viewTransition(() => router.go('/settings'));
+
+flip(cards, () => grid.classList.toggle('compact'), { transition: 'snappy' });
+
+const delay = stagger(0.05, { from: 'center' });
+items.forEach((item, index) =>
+  animate(item, { opacity: [0, 1] }, { delay: delay(index, items.length) }),
+);
+
+sequence([
+  [title, { opacity: [0, 1] }, { transition: 'smooth' }],
+  [subtitle, { opacity: [0, 1] }, { at: '-0.2' }],
+]);
+```
+
+- `viewTransition` uses the View Transitions API when it is available and plays the `open` cue. Otherwise, and under reduced motion, it crossfades.
+- `sonimate/presence` exports `enterElement` and `exitElement`.
+- `sonimate/in-view` exports `inView`, which runs a callback when an element scrolls into view.
+
+## Icons
 
 ```tsx
-import { motion } from "@sonimate/solid";
+import { useIntent } from '@sonimate/react';
+import { bell } from 'sonimate/icons';
 
-<div ref={motion(() => ({ animate: { scale: open() ? 1 : 0.9 }, transition: "snappy" }))} />;
+function BellButton() {
+  const icon = useIntent<HTMLButtonElement>('icon', { choreography: bell });
+  return (
+    <button ref={icon} type="button" aria-label="Notifications">
+      <svg viewBox="0 0 24 24">
+        <g data-part="bell"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /></g>
+        <g data-part="clapper"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></g>
+      </svg>
+    </button>
+  );
+}
 ```
 
-## Sound
-
-### Bindings
-
-| Binding | When it sounds | Example |
-|---|---|---|
-| `start` | When the animation starts | Sheet opening whoosh |
-| `settle` | When the animation comes to rest | Snap click as a card lands |
-| `at` | At a keyframe or progress value | One tick per item in a stagger |
-| `cross` | When a value crosses a threshold | Slider detents, snap points, edges |
-| `impact` | At each spring overshoot | Softer taps as a bouncy element settles |
-| `follow` | Continuously while a value moves | Drag friction, flick air |
-
-### Gestures with sound
+The example choreographies are `bell`, `heart`, `check`, `trash`, `send` and `bookmark`. Each one names the parts it moves. Write your own like this:
 
 ```ts
-import { drag } from "@sonimate/core/gesture";
+import type { Choreography } from 'sonimate/icons';
 
-drag(card, {
-  axis: "x",
-  constraints: { left: -200, right: 200 },
-  elastic: 0.55,
-  snapTo: [-200, 0, 200],
-  sound: {
-    follow: { cue: "friction", map: { gain: "speed", pitch: "speed" } },
-    cross: { values: "snapPoints", cue: "detent" },
-    settle: "snap",
+export const wave: Choreography = {
+  name: 'icon:wave',
+  duration: 0.5,
+  parts: {
+    hand: { keyframes: { rotate: ['0deg', '18deg', '-8deg', '0deg'] }, transition: 'snappy', origin: '80% 90%' },
   },
-});
+  strikes: [{ material: 'cloth', atSeconds: 0.05, gain: 0.5 }],
+};
 ```
 
-### Your own cues
+## Motion with sound
 
 ```ts
-import { defineCue, sample, synth } from "@sonimate/audio";
+import { animate } from 'sonimate';
 
-export const drop = defineCue({
-  layers: [
-    sample("drop", { variants: 4 }),
-    synth.thump({ pitch: { from: "impactSpeed", range: [80, 140] } }),
-  ],
-  jitter: { cents: 30, db: 1.5 },
-  cooldownMs: 40,
-  maxVoices: 3,
-  category: "feedback",
-});
+animate(
+  card,
+  { translate: ['0px 40px', '0px 0px'], opacity: [0, 1] },
+  { transition: { type: 'spring', duration: 0.45, bounce: 0.2 }, sound: { start: 'open', settle: 'tap' } },
+);
 ```
 
-### Accessibility and control
+| `sound` binding | When it sounds |
+|---|---|
+| `start` | When the animation starts |
+| `settle` | When the animation comes to rest |
+| `at: [{ progress, cue }]` | At a point in the animation's progress |
+| `cross: { values, cue }` | When the value crosses one of the thresholds |
+| `impact` | At each spring overshoot, softer each time |
+| `follow: { sound: 'friction' }` | Continuously, shaped by speed |
 
-- Sound is off until the app enables it. Master volume, mute and volume per category are part of the API.
-- Where the browser supports it, Sonimate sets the audio session to `ambient`, so interface sounds play alongside the user's music instead of pausing it.
-- Audio suspends while the tab is hidden.
-- Every sound comes with a visual change, so sound is never the only signal.
+The cues in the `soft` palette are `tap`, `press`, `release`, `toggleOn`, `toggleOff`, `open`, `close`, `notify`, `success`, `error`, `detent`, `drop` and `tick`. Play one directly with `play(cue, { element })`.
 
-## Architecture
+## Working next to framer-motion
 
-```
- ┌──────────────────────────────────────────────────────────────┐
- │  Adapters: react · vue · svelte · solid                      │
- ├────────────────────────────────────────────┬─────────────────┤
- │  Features: gesture · layout · scroll ·     │                 │
- │            sequence · presence             │                 │
- │  animate() + drivers (WAAPI, frame)        │  @sonimate/     │
- │  Targets: DOM style · SVG · object · value │  audio          │
- │  Motion values                             │  (listens to    │
- │  Frame loop + injectable clock             │  motion events) │
- │  Generators: spring · tween · inertia      │                 │
- │  Utilities                                 │                 │
- └────────────────────────────────────────────┴─────────────────┘
+Don't put a Sonimate motion intent and framer-motion on the same element, because both write transforms. On an element framer-motion animates, use `motion: false` to get the sound only, or call `play()` yourself:
+
+```tsx
+const sheet = useIntent<HTMLDivElement>('open', { motion: false });
 ```
 
-- **Generators** are pure functions of time: `(t) => { value, velocity, done }`. They can be stepped frame by frame or sampled ahead into a CSS `linear()` easing, so every animation is interruptible, testable without a DOM, and able to drive sound.
-- **The frame loop** runs all reads before any writes each frame, so it never forces extra layouts.
-- **`@sonimate/audio`** sits beside the core and listens to its motion events. It adds the `sound` option to the core's types through declaration merging, so motion-only users never see it.
-- **Adapters** only translate a framework's lifecycle into the core's `mount`, `update` and `unmount`. They contain no motion logic.
-- **SSR-safe.** Nothing reads `window` or `document` at import time.
+Sonimate adds no global styles, patches no prototypes, and keeps its shared state under one `Symbol.for` key.
+
+## Sound settings and accessibility
+
+```ts
+import { configureAudio } from 'sonimate';
+
+configureAudio({ muted: true });
+configureAudio({ volume: 0.5, categories: { feedback: 1, motion: 0.6, notification: 1 } });
+```
+
+- **Reduced motion:** with reduced motion on, movement becomes instant or a 150 ms opacity fade. Confirmation sounds still play, and the drag friction sound stops.
+- **Other audio:** where the browser supports it, the audio session is set to `ambient`, so the user's music keeps playing. Audio suspends while the tab is hidden.
+- **Load and visibility:** the engine plays at most 16 voices at once, with a cooldown per cue, and quietens rapid repeats. Every sound comes with a visual change.
+
+## Packages and sizes
+
+Sizes are minified and brotli-compressed. Each row is checked by `pnpm size`.
+
+| Entry | Contents | Size |
+|---|---|---|
+| `@sonimate/core` | `animate`, springs, tweens, inertia, frame loop, motion values | ≤ 6 KB for `animate` + `spring` |
+| `@sonimate/core` with every subpath | `/gesture`, `/sequence`, `/presence`, `/in-view`, `/layout` | ≤ 25 KB |
+| `@sonimate/audio` | Engine, materials, cue renderer, `soft` palette, scheduler, bindings | ≤ 10 KB |
+| `sonimate/intents`, `sonimate/auto`, `sonimate/icons` | Intents, data attributes, icon choreographies | ≤ 3.5 KB each |
+| `@sonimate/react`, `@sonimate/vue` | Adapters | ≤ 2 KB each |
 
 ## Browser support
 
-The last two versions of Chrome, Edge, Firefox and Safari. Features that are not Baseline have a documented fallback.
+The last two versions of Chrome, Edge, Firefox and Safari.
 
 ## Development
 
-Requirements: Node 22.18 or later and pnpm 12. The sound pipeline also needs ffmpeg.
+Requirements: Node 22.18 or later and pnpm 12.
 
 ```bash
 git clone https://github.com/francistinao/sonimate.git
@@ -240,39 +310,22 @@ pnpm build
 
 | Command | What it does |
 |---|---|
-| `pnpm dev` | Runs every playground and the docs site with hot reload |
-| `pnpm test` | Runs the Node unit tests for every package |
-| `pnpm test:browser` | Runs the browser tests in Chromium, Firefox and WebKit |
-| `pnpm typecheck` | Type-checks the whole workspace |
-| `pnpm lint` | Lints and checks formatting with Biome |
-| `pnpm build` | Builds every package with tsdown, then checks it with publint and attw |
-| `pnpm size` | Checks the size-limit budgets |
-| `pnpm sounds` | Runs the sound pipeline for every pack |
-| `pnpm changeset` | Records a user-facing change for the next release |
-
-| Path | What it is |
-|---|---|
-| `packages/core` | `@sonimate/core` |
-| `packages/audio` | `@sonimate/audio` |
-| `packages/react`, `vue`, `svelte`, `solid` | Framework adapters |
-| `packages/sonimate` | The umbrella `sonimate` package |
-| `sounds/` | Sound palettes; lossless masters live in `source/` under Git LFS |
-| `apps/docs` | Astro Starlight docs with live demos in all four frameworks |
-| `apps/sound-lab` | Internal tool to audition cues and check sync |
-| `playgrounds/` | One Vite app per framework, plus vanilla |
-| `tools/sound-pipeline` | Trims, finds onsets, normalises loudness, encodes and writes manifests |
-| `tools/adapter-conformance` | Scenarios every adapter must pass |
-| `adr/` | Architecture decision records |
-
-### Releasing
-
-Changesets opens a "Version packages" pull request with the pending changes. Merging it publishes from GitHub Actions with npm trusted publishing and provenance. Versions stay on 0.x until the API settles.
+| `pnpm --filter playground-react dev` | React playground (also `playground-vue`, `playground-vanilla`) |
+| `pnpm --filter sound-lab dev` | Sound lab: tune materials and cues, A/B them, copy as code |
+| `pnpm test` | Node unit tests |
+| `pnpm test:browser` | Browser tests in Chromium, Firefox and WebKit |
+| `pnpm test:e2e` | Playwright tests against the playgrounds |
+| `pnpm typecheck` / `pnpm lint` | Type-check / Biome |
+| `pnpm build` | tsdown builds, checked with publint and attw |
+| `pnpm size` | size-limit budgets |
+| `pnpm pack:all` | Builds and writes installable tarballs to `.packs/` |
+| `pnpm changeset` | Records a change for the next release |
 
 ## Credits
 
 - [SwiftUI springs](https://developer.apple.com/documentation/swiftui/spring) and [Animate with springs (WWDC23)](https://developer.apple.com/videos/play/wwdc2023/10158/), the duration and bounce model
 - [Motion](https://motion.dev), prior art for springs on the Web Animations API
-- [Foley](https://usefoley.dev/), prior art for interface sound on the web
+- [Lucide](https://lucide.dev) icon paths in the playgrounds (ISC, see `playgrounds/NOTICE`)
 
 ## License
 

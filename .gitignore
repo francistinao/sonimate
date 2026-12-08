@@ -10,3 +10,4 @@ __screenshots__/
 .turbo/
 docs/superpowers/
 .vitest/
+.packs/

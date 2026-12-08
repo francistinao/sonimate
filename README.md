@@ -21,7 +21,7 @@ Sonimate is a headless TypeScript motion library with sound built in. It ships n
 - **The core** is underneath every intent. It has springs set by duration and bounce, the way SwiftUI sets them, and animations you can interrupt on any frame. Drags rubber-band at their edges and keep their momentum.
 - **Sounds are generated in code.** They come from modal synthesis, so there are no audio files to download. Each sound is scheduled against its animation, varies slightly each time it plays, and pans left or right by where the element sits on screen.
 
-It works in plain TypeScript, React 19, Vue 3.5 and server-rendered HTML through `data-sonimate` attributes. If you only use motion, no audio code ends up in your bundle.
+It works in plain TypeScript, React 19, Vue 3.5, Svelte 5, Solid 2 and server-rendered HTML through `data-sonimate` attributes. If you only use motion, no audio code ends up in your bundle.
 
 ## Status
 
@@ -33,9 +33,11 @@ Version 0.1.0. The API can still change before 1.0.
 npm i sonimate
 npm i @sonimate/react
 npm i @sonimate/vue
+npm i @sonimate/svelte
+npm i @sonimate/solid
 ```
 
-`sonimate` re-exports `@sonimate/core` (motion) and `@sonimate/audio` (sound). The React and Vue adapters list `sonimate` as a peer dependency.
+`sonimate` re-exports `@sonimate/core` (motion) and `@sonimate/audio` (sound). The React, Vue, Svelte and Solid adapters list `sonimate` as a peer dependency.
 
 ## Quick start
 
@@ -67,6 +69,16 @@ toggle(document.querySelector('[role="switch"]'));
 | `effect` | Anything | Runs a named effect from `sonimate/effects` on click, hover, scroll into view, mount, or `play()` | The effect's sounds |
 | `enter` | Lists | Children fade and rise into view in a stagger | A thinned cluster of `tick`s |
 | `icon` | SVG icons with `[data-part]` groups | Runs a choreography | The choreography's strikes |
+| `hover` | Cards, buttons | Lifts and scales slightly under a mouse or pen; `tilt` leans it toward the pointer. Touch is ignored | `hover`, only with `sound: true` |
+| `focus` | Fields, buttons | Springs `--sonimate-focus` from 0 to 1 on keyboard focus (`:focus-visible`), for the ring you draw | `tick`, only with `sound: true` |
+| `progress` | `role="progressbar"` or `<progress>` | Follows `aria-valuenow` / `value`; springs `--sonimate-progress` and a `[data-part="fill"]` child | `complete` when it reaches the maximum |
+| `count` | Numbers | Counts the text to `data-value` or `set(n)`, formatted with `Intl.NumberFormat` options | Thinned `count` ticks rising in pitch |
+| `loading` | Anything with `aria-busy` | Pulses and loops `--sonimate-loading` while `aria-busy="true"` | None |
+| `typing` | Typing indicators | Bounces the children in turn while the element is not `hidden` | None |
+| `scroll` | Heroes, images, reading bars | `parallax`, `fade` or `progress` presets scrubbed by the scroll position | None |
+| `snap` | Scroll-snap carousels | None; it listens for the scroll to settle | `detent` once per new item |
+
+Intents stack: `attachIntent(['press', 'hover'], button)`, `useIntent(['press', 'hover'])` or `data-sonimate="press hover"`. A pressed button that is also hovered dips from its lifted state and returns to it.
 
 Every intent returns controls with `dispose()`. The options every intent shares:
 
@@ -180,6 +192,51 @@ const hooks = presenceHooks({ enter: { opacity: 0 }, exit: { opacity: 0 }, trans
 </template>
 ```
 
+## Svelte
+
+Svelte 5.29 or later. `intent()` returns an attachment that also has `show()`, `hide()` and `play()`. `enter` and `exit` are transition functions for `in:` and `out:`.
+
+```svelte
+<script lang="ts">
+  import { enter, exit, intent } from '@sonimate/svelte';
+
+  const sheet = intent('open');
+  let saved = $state(false);
+</script>
+
+<button {@attach intent(['press', 'hover'])} onclick={() => sheet.show()}>Share</button>
+<dialog {@attach sheet}><button onclick={() => sheet.hide()}>Done</button></dialog>
+
+{#if saved}
+  <p in:enter={{ values: { opacity: 0 } }} out:exit={{ values: { opacity: 0 }, transition: 'snappy' }}>Saved</p>
+{/if}
+```
+
+## Solid
+
+Solid 2. `intent()` returns a ref that also has `show()`, `hide()` and `play()`, and cleans up with its owner. `<Presence>` keeps leaving children mounted until their exit finishes.
+
+```tsx
+import { Presence, intent } from '@sonimate/solid';
+import { Show, createSignal } from 'solid-js';
+
+export function Share() {
+  const sheet = intent('open');
+  const [saved, setSaved] = createSignal(false);
+  return (
+    <>
+      <button ref={intent(['press', 'hover'])} onClick={() => sheet.show()}>Share</button>
+      <dialog ref={sheet}><button onClick={() => sheet.hide()}>Done</button></dialog>
+      <Presence exit={{ opacity: 0 }} transition="snappy">
+        <Show when={saved()}><p>Saved</p></Show>
+      </Presence>
+    </>
+  );
+}
+```
+
+Solid 2 renders `aria-checked` and `aria-invalid` only from strings, so pass `String(value)`.
+
 ## Server-rendered HTML (Blade, Inertia, plain HTML)
 
 ```html
@@ -199,9 +256,14 @@ const hooks = presenceHooks({ enter: { opacity: 0 }, exit: { opacity: 0 }, trans
 
 | Attribute | Effect |
 |---|---|
-| `data-sonimate` | The intent name: `press`, `toggle`, `open`, `notify`, `success`, `error`, `drag`, `enter` |
+| `data-sonimate` | One or more intent names, space-separated, such as `press` or `press hover` |
 | `data-sonimate-transition` | `smooth`, `snappy` or `bouncy` |
 | `data-sonimate-sound="false"` | Motion only |
+| `data-sonimate-sound="true"` | Turns on the opt-in `hover` and `focus` sounds |
+| `data-sonimate-lift`, `data-sonimate-tilt` | Hover rise in pixels and lean in degrees |
+| `data-value`, `data-sonimate-format`, `data-sonimate-duration` | The number a `count` shows, `integer`, `decimal`, `percent` or `currency:PHP`, and seconds |
+| `data-sonimate-stagger` | Seconds between `typing` dots |
+| `data-sonimate-preset`, `data-sonimate-speed` | `scroll` preset and parallax travel |
 | `data-sonimate-motion="false"` | Sound only |
 | `data-sonimate-on="click"` | Runs `play()` or `show()` on click |
 
@@ -371,15 +433,30 @@ const closeSheet = () => {
 
 Sonimate adds no global styles, patches no prototypes, and keeps its shared state under one `Symbol.for` key.
 
+## Scroll-linked motion
+
+`scroll()` from `sonimate/scroll` scrubs any keyframes with the scroll position, reading layout and writing styles once per frame.
+
+```ts
+import { scroll } from 'sonimate/scroll';
+
+scroll(hero, { opacity: [1, 0], scale: [1, 0.9] }, { range: 'enter-exit' });
+scroll(bar, { scale: ['0 1', '1 1'] }, { range: 'start-end' });
+```
+
+`range: 'enter-exit'` runs from the element entering the viewport to leaving it; `'start-end'` follows the scroll container from top to bottom. Pass `source` for a scroll container other than the page, and `axis: 'x'` for horizontal scrolling. Under reduced motion the `scroll` intent's `parallax` and `fade` presets stay still; `progress` still follows the scroll.
+
 ## Sound settings and accessibility
 
 ```ts
-import { configureAudio } from 'sonimate';
+import { configureAudio, crisp } from 'sonimate';
 
+configureAudio({ palette: crisp });
 configureAudio({ muted: true });
 configureAudio({ volume: 0.5, categories: { feedback: 1, motion: 0.6, notification: 1 } });
 ```
 
+- **Palettes:** `soft` (the default) is warm and woody; `crisp` is glassier and shorter, with a counterpart for every `soft` cue. Each palette can bring its own `materials`.
 - **Reduced motion:** with reduced motion on, movement becomes instant or a 150 ms opacity fade. Confirmation sounds still play, and the drag friction sound stops.
 - **Other audio:** where the browser supports it, the audio session is set to `ambient`, so the user's music keeps playing. Audio suspends while the tab is hidden.
 - **Load and visibility:** the engine plays at most 16 voices at once, with a cooldown per cue, and quietens rapid repeats. Every sound comes with a visual change.
@@ -391,14 +468,15 @@ Sizes are minified and brotli-compressed. Each row is checked by `pnpm size`.
 | Entry | Contents | Size |
 |---|---|---|
 | `@sonimate/core` | `animate`, springs, tweens, inertia, frame loop, motion values | ≤ 6 KB for `animate` + `spring` |
-| `@sonimate/core` with every subpath | `/gesture`, `/sequence`, `/presence`, `/in-view`, `/layout` | ≤ 25 KB |
+| `@sonimate/core` with every subpath | `/gesture`, `/sequence`, `/presence`, `/in-view`, `/layout`, `/scroll` | ≤ 25 KB |
 | `@sonimate/audio` | Engine, materials, cue renderer, `soft` palette, scheduler, bindings | ≤ 10 KB |
 | `sonimate` | Core, audio and `viewTransition` together | ≤ 15 KB |
-| `sonimate/intents` | Every intent (each one alone is under 1 KB) | ≤ 6 KB |
-| `sonimate/auto` | Data attributes and the effect name table | ≤ 7 KB |
+| `@sonimate/audio` `crisp` | The second palette | ≤ 2 KB |
+| `sonimate/intents` | Every intent (each one alone is under 1 KB) | ≤ 7.35 KB |
+| `sonimate/auto` | Data attributes and the effect name table | ≤ 8.55 KB |
 | `sonimate/effects` | 32 effects and `runEffect` | ≤ 4 KB |
 | `sonimate/icons` | Icon choreographies | ≤ 3 KB |
-| `@sonimate/react`, `@sonimate/vue` | Adapters | ≤ 2 KB each |
+| `@sonimate/react`, `@sonimate/vue`, `@sonimate/svelte`, `@sonimate/solid` | Adapters | ≤ 2 KB each |
 
 ## Browser support
 

@@ -1,6 +1,6 @@
 {
   "name": "@sonimate/audio",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Generated interface sounds for Sonimate",
   "license": "MIT",
   "type": "module",

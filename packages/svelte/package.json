@@ -1,6 +1,6 @@
 {
   "name": "@sonimate/svelte",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Svelte 5 attachments and transitions for Sonimate intents and motion",
   "license": "MIT",
   "type": "module",

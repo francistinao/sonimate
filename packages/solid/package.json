@@ -1,6 +1,6 @@
 {
   "name": "@sonimate/solid",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Solid 2 refs and Presence for Sonimate intents and motion",
   "license": "MIT",
   "type": "module",

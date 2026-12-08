@@ -1,6 +1,6 @@
 {
   "name": "@sonimate/react",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "React hooks for Sonimate intents and motion",
   "license": "MIT",
   "type": "module",

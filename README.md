@@ -111,7 +111,8 @@ feed.addEventListener('sonimate:refresh', (event) => event.detail.waitUntil(relo
 
 - `threshold` is a fraction of the element's width (or height on `axis: 'y'`). A flick faster than `flickVelocity` px/s dismisses even when it is short.
 - Directions you leave out resist like a rubber band and never dismiss. With `reveal`, the first swipe stops open at that many pixels and a second swipe dismisses; swiping back closes it.
-- `onSwipe` and `sonimate:swipe` fire after the card has flown off, so removing it from the DOM there is safe.
+- `onSwipe` and `sonimate:swipe` fire after the card has flown off, so removing it from the DOM there is safe. `sonimate:swipe` and `sonimate:refresh` bubble, so one listener on a list covers every row.
+- In HTML: `<li data-sonimate="swipe" data-sonimate-directions="left" data-sonimate-reveal="72">`, `<div data-sonimate="pull" data-sonimate-threshold="80">`. `data-sonimate-axis` and `data-sonimate-threshold` work for `swipe` too.
 - `swipe` with `axis: 'x'` sets `touch-action: pan-y`, so the page still scrolls vertically under it.
 - `pull` only starts while the container is scrolled to the top, sets `overscroll-behavior-y: contain` while it is attached, and moves the container's first element child.
 
@@ -242,6 +243,7 @@ sequence([
 | `cover` | New page slides up over the old one | `swoosh` rising |
 | `reveal` | Old page slides down to uncover the new one | `swish` |
 
+- `flip` and `morph` accept an async `mutate` and then return a promise, so Vue can `await nextTick()` inside it.
 - `morph(elements, mutate, options)` from `sonimate/layout` is `flip` with a `swish`. Pass `sound: false` to keep it quiet or `motion: false` to only run `mutate`.
 - `sonimate/presence` exports `enterElement` and `exitElement`.
 - `sonimate/in-view` exports `inView`, which runs a callback when an element scrolls into view.

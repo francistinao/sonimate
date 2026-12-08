@@ -114,3 +114,73 @@ export function CustomEffectsPage() {
     </Prose>
   );
 }
+
+export function SequencesPage() {
+  return (
+    <Prose>
+      <p>
+        <code>sequence(segments)</code> from <code>sonimate/sequence</code> plays several animations
+        on one timeline. Each segment is <code>[target, keyframes, options]</code>, and its options
+        take the same <code>transition</code> and <code>sound</code> as <code>animate</code>, so
+        every step can carry its own cue.
+      </p>
+      <h2>Placing segments</h2>
+      <ul>
+        <li>
+          With no <code>at</code>, a segment starts when the one before it ends.
+        </li>
+        <li>
+          A number starts it at that many seconds. <code>'&lt;'</code> starts it with the previous
+          segment.
+        </li>
+        <li>
+          <code>'+0.1'</code> and <code>'-0.2'</code> start it after or before the end of the
+          timeline so far.
+        </li>
+        <li>A string on its own adds a label. Later segments can start at that label by name.</li>
+      </ul>
+      <h2>Stagger</h2>
+      <p>
+        <code>
+          stagger(each, {'{'} from, ease {'}'})
+        </code>{' '}
+        returns a function of the index and the count. Use it for <code>at</code> to start a wave
+        from the first, last or centre item, or from any index.
+      </p>
+      <p>
+        <code>sequence</code> returns <code>starts</code>, <code>finished</code>,{' '}
+        <code>stop()</code> and <code>cancel()</code>.
+      </p>
+    </Prose>
+  );
+}
+
+export function ScrollLinkedPage() {
+  return (
+    <Prose>
+      <p>
+        <code>scroll(element, keyframes, options)</code> from <code>sonimate/scroll</code> maps a
+        scroll position to your keyframes. It returns <code>dispose()</code>.
+      </p>
+      <h2>Options</h2>
+      <ul>
+        <li>
+          <code>source</code> is the scroller, the window by default.
+        </li>
+        <li>
+          <code>axis</code> is <code>'y'</code> by default, or <code>'x'</code>.
+        </li>
+        <li>
+          <code>range: 'enter-exit'</code> goes from 0 as the element enters the scroller to 1 as it
+          leaves. <code>'start-end'</code> follows the whole scroll from top to bottom.
+        </li>
+      </ul>
+      <h2>Sound</h2>
+      <p>
+        Scroll-linked motion plays no sound: it follows the finger, so a sound would repeat on every
+        pass. For snap points with a detent, use the{' '}
+        <Link to="/docs/scroll">Scroll &amp; snap</Link> intent.
+      </p>
+    </Prose>
+  );
+}

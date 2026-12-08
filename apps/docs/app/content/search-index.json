@@ -255,6 +255,38 @@
     ]
   },
   {
+    "slug": "sequences",
+    "group": "Custom animations",
+    "title": "Sequences & stagger",
+    "description": "Play several animations on one timeline with sequence, and spread them out with stagger.",
+    "headings": [
+      {
+        "id": "placing-segments",
+        "text": "Placing segments"
+      },
+      {
+        "id": "stagger",
+        "text": "Stagger"
+      }
+    ]
+  },
+  {
+    "slug": "scroll-linked",
+    "group": "Custom animations",
+    "title": "Scroll-linked",
+    "description": "Drive your own keyframes from a scroll position with scroll().",
+    "headings": [
+      {
+        "id": "options",
+        "text": "Options"
+      },
+      {
+        "id": "sound",
+        "text": "Sound"
+      }
+    ]
+  },
+  {
     "slug": "effects",
     "group": "Custom animations",
     "title": "Effects",

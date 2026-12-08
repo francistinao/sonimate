@@ -15,6 +15,8 @@ import { pressDemo } from './press.tsx';
 import { progressDemo } from './progress.tsx';
 import { pullDemo } from './pull.tsx';
 import { scrollDemo } from './scroll.tsx';
+import { scrollLinkedDemo } from './scroll-linked.tsx';
+import { sequencesDemo } from './sequences.tsx';
 import { soundsDemo } from './sounds.tsx';
 import { swipeDemo } from './swipe.tsx';
 import { toggleDemo } from './toggle.tsx';
@@ -43,6 +45,8 @@ export const demos: readonly Demo[] = [
   easingsDemo,
   motionWithSoundDemo,
   customEffectDemo,
+  sequencesDemo,
+  scrollLinkedDemo,
 ];
 
 export function demoById(id: string): Demo | undefined {

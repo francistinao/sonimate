@@ -24,6 +24,8 @@ export const docSlugs = [
   'scroll',
   'motion-with-sound',
   'custom-effects',
+  'sequences',
+  'scroll-linked',
   'effects',
   'easings',
   'page-transitions',

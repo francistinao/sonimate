@@ -12,6 +12,7 @@ import {
   Gauge,
   Hand,
   Hash,
+  Layers,
   List,
   LoaderCircle,
   type LucideIcon,
@@ -22,6 +23,7 @@ import {
   PanelBottom,
   Plug,
   RefreshCw,
+  ScrollText,
   Sparkles,
   Tags,
   ToggleRight,
@@ -30,7 +32,12 @@ import {
   Zap,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
-import { CustomEffectsPage, MotionWithSoundPage } from './custom-animations.tsx';
+import {
+  CustomEffectsPage,
+  MotionWithSoundPage,
+  ScrollLinkedPage,
+  SequencesPage,
+} from './custom-animations.tsx';
 import {
   AttributesPage,
   FrameworkPage,
@@ -295,6 +302,25 @@ export const topicGroups: readonly TopicGroup[] = [
         tint: '#af52de',
         demoId: 'custom-effects',
         Body: CustomEffectsPage,
+      },
+      {
+        slug: 'sequences',
+        title: 'Sequences & stagger',
+        description:
+          'Play several animations on one timeline with sequence, and spread them out with stagger.',
+        icon: Layers,
+        tint: '#34c759',
+        demoId: 'sequences',
+        Body: SequencesPage,
+      },
+      {
+        slug: 'scroll-linked',
+        title: 'Scroll-linked',
+        description: 'Drive your own keyframes from a scroll position with scroll().',
+        icon: ScrollText,
+        tint: '#64d2ff',
+        demoId: 'scroll-linked',
+        Body: ScrollLinkedPage,
       },
       {
         slug: 'effects',

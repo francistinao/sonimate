@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { demoById, demos } from './index.ts';
 
-const scripted = ['motion-with-sound', 'custom-effects'];
+const scripted = ['motion-with-sound', 'custom-effects', 'sequences', 'scroll-linked'];
 
 function demo(id: string) {
   const found = demoById(id);
@@ -32,5 +32,13 @@ describe('demos', () => {
     expect(motion.code(off).react).not.toContain('start:');
     expect(motion.tuning?.moments(motion.initial)).toContain('start');
     expect(motion.tuning?.moments(off)).not.toContain('start');
+  });
+
+  it('stagger the sequence by the chosen step', () => {
+    const sequences = demo('sequences');
+    expect(sequences.code({ ...sequences.initial, each: 0.1 }).js).toContain('stagger(0.1');
+    expect(sequences.code({ ...sequences.initial, from: 'center' }).js).toContain(
+      "{ from: 'center' }",
+    );
   });
 });

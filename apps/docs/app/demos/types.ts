@@ -1,0 +1,48 @@
+import type { ComponentType } from 'react';
+
+export type Value = string | number | boolean;
+export type DemoState = Readonly<Record<string, Value>>;
+
+interface BaseControl {
+  key: string;
+  label: string;
+  quick?: boolean;
+  enabledWhen?(state: DemoState): boolean;
+}
+
+export type Control =
+  | (BaseControl & { kind: 'segmented'; options: readonly string[] })
+  | (BaseControl & { kind: 'select'; options: readonly string[] })
+  | (BaseControl & { kind: 'slider'; min: number; max: number; step: number; unit?: string })
+  | (BaseControl & { kind: 'switch' });
+
+export interface Snippets {
+  react: string;
+  vue: string;
+  html: string | null;
+  js: string;
+}
+
+export interface Demo {
+  id: string;
+  title: string;
+  tagline: string;
+  initial: DemoState;
+  controls: readonly Control[];
+  Stage: ComponentType<{ state: DemoState }>;
+  code(state: DemoState): Snippets;
+}
+
+export function text(state: DemoState, key: string): string {
+  const value = state[key];
+  return typeof value === 'string' ? value : '';
+}
+
+export function num(state: DemoState, key: string): number {
+  const value = state[key];
+  return typeof value === 'number' ? value : 0;
+}
+
+export function flag(state: DemoState, key: string): boolean {
+  return state[key] === true;
+}

@@ -11,3 +11,5 @@ __screenshots__/
 docs/superpowers/
 .vitest/
 .packs/
+.react-router/
+apps/docs/build/

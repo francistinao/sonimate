@@ -1,0 +1,13 @@
+{
+  "extends": "../../tools/tsconfig/base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client"],
+    "rootDirs": [".", "./.react-router/types"]
+  },
+  "include": ["app", ".react-router/types/**/*", "vite.config.ts", "react-router.config.ts"]
+}

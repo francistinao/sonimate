@@ -1,0 +1,64 @@
+import { useIntent } from '@sonimate/react';
+import {
+  feedbackAttributes,
+  feedbackControls,
+  feedbackInitial,
+  feedbackOf,
+  presetAttribute,
+  printableTransition,
+  transitionControls,
+  transitionInitial,
+  transitionOf,
+} from './intent-options.ts';
+import { elementIntentSnippets } from './snippets.ts';
+import { type Demo, type DemoState, num } from './types.ts';
+
+const restScale = 0.97;
+
+function scaleOf(state: DemoState) {
+  const scale = num(state, 'scale');
+  return scale === restScale ? {} : { scale };
+}
+
+function PressStage({ state }: { state: DemoState }) {
+  const transition = transitionOf(state);
+  const ref = useIntent<HTMLButtonElement>('press', {
+    ...scaleOf(state),
+    ...(transition ? { transition } : {}),
+    ...feedbackOf(state),
+  });
+  return (
+    <button ref={ref} type="button" className="mac-button">
+      Save changes
+    </button>
+  );
+}
+
+export const pressDemo: Demo = {
+  id: 'press',
+  title: 'Press',
+  tagline: 'Buttons that dip and click.',
+  initial: { scale: 0.9, ...transitionInitial, transition: 'bouncy', ...feedbackInitial },
+  controls: [
+    { kind: 'slider', key: 'scale', label: 'Scale', min: 0.8, max: 1, step: 0.01, quick: true },
+    ...transitionControls,
+    ...feedbackControls,
+  ],
+  Stage: PressStage,
+  code: (state) =>
+    elementIntentSnippets({
+      intent: 'press',
+      component: 'SaveButton',
+      tag: 'button',
+      label: 'Save changes',
+      options: { ...scaleOf(state), transition: printableTransition(state), ...feedbackOf(state) },
+      attributes:
+        transitionOf(state) && !presetAttribute(state)
+          ? null
+          : {
+              scale: num(state, 'scale') === restScale ? undefined : String(num(state, 'scale')),
+              transition: presetAttribute(state),
+              ...feedbackAttributes(state),
+            },
+    }),
+};

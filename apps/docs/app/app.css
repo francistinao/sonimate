@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-fill: var(--fill);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+}
+
+:root {
+  --page: #ffffff;
+  --surface: #f5f5f7;
+  --raised: #ffffff;
+  --ink: #1d1d1f;
+  --ink-soft: #6e6e73;
+  --ink-faint: #86868b;
+  --line: rgb(0 0 0 / 0.08);
+  --fill: rgb(118 118 128 / 0.12);
+  --accent: #0071e3;
+  --accent-soft: rgb(0 113 227 / 0.12);
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.06), 0 0 0 0.5px rgb(0 0 0 / 0.06);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --page: #000000;
+  --surface: #1c1c1e;
+  --raised: #2c2c2e;
+  --ink: #f5f5f7;
+  --ink-soft: #a1a1a6;
+  --ink-faint: #8e8e93;
+  --line: rgb(255 255 255 / 0.1);
+  --fill: rgb(118 118 128 / 0.24);
+  --accent: #0a84ff;
+  --accent-soft: rgb(10 132 255 / 0.18);
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 0.5px rgb(255 255 255 / 0.08);
+  color-scheme: dark;
+}
+
+html {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  scroll-padding-top: 4rem;
+}
+
+body {
+  margin: 0;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+}
+
+[data-theme="dark"] .shiki,
+[data-theme="dark"] .shiki span {
+  color: var(--shiki-dark);
+}
+
+.mac-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 0.6rem;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.5rem 1.1rem;
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.12),
+    inset 0 0.5px 0 rgb(255 255 255 / 0.25);
+  user-select: none;
+}
+
+.mac-button.secondary {
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-raised);
+}
+
+.sheet-dialog {
+  margin: auto auto 0;
+  max-height: 92dvh;
+  width: min(1100px, 100vw);
+  border: 0;
+  padding: 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: 0 -10px 60px rgb(0 0 0 / 0.25);
+}
+
+.sheet-dialog::backdrop {
+  background: rgb(0 0 0 / 0.3);
+  backdrop-filter: blur(4px);
+}
+
+.toast-output[hidden] {
+  display: none;
+}
+
+.demo-dialog {
+  border: 0;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  width: 18rem;
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow:
+    0 20px 50px rgb(0 0 0 / 0.25),
+    0 0 0 0.5px var(--line);
+}
+
+.demo-dialog::backdrop {
+  background: rgb(0 0 0 / 0.15);
+}

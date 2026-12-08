@@ -1,0 +1,278 @@
+import {
+  AudioLines,
+  Bell,
+  BookOpen,
+  Bot,
+  ChartSpline,
+  CircleCheck,
+  Code,
+  Download,
+  Hand,
+  List,
+  type LucideIcon,
+  Monitor,
+  MousePointerClick,
+  MoveLeft,
+  PanelBottom,
+  Plug,
+  RefreshCw,
+  Sparkles,
+  Tags,
+  ToggleRight,
+  Zap,
+} from 'lucide-react';
+import type { ComponentType } from 'react';
+import {
+  AttributesPage,
+  FrameworkPage,
+  HtmlPage,
+  InstallationPage,
+  IntroductionPage,
+  McpPage,
+  QuickStartPage,
+  SkillPage,
+} from './guides.tsx';
+import type { DocSlug } from './slugs.ts';
+
+export interface Topic {
+  slug: DocSlug;
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  tint: string;
+  demoId?: string;
+  Body?: ComponentType;
+}
+
+export interface TopicGroup {
+  title: string;
+  topics: readonly Topic[];
+}
+
+const gray = '#8e8e93';
+
+export const topicGroups: readonly TopicGroup[] = [
+  {
+    title: 'Get started',
+    topics: [
+      {
+        slug: 'introduction',
+        title: 'Introduction',
+        description: 'What Sonimate is, and what it does for your interface.',
+        icon: BookOpen,
+        tint: gray,
+        Body: IntroductionPage,
+      },
+      {
+        slug: 'installation',
+        title: 'Installation',
+        description: 'Add Sonimate to a React, Vue or plain HTML project.',
+        icon: Download,
+        tint: gray,
+        Body: InstallationPage,
+      },
+      {
+        slug: 'quick-start',
+        title: 'Quick start',
+        description: 'Your first pressed button, toggle and sheet in five minutes.',
+        icon: Zap,
+        tint: gray,
+        Body: QuickStartPage,
+      },
+    ],
+  },
+  {
+    title: 'Frameworks',
+    topics: [
+      {
+        slug: 'react',
+        title: 'React',
+        description: 'useIntent returns a ref. Put it on any element.',
+        icon: Code,
+        tint: '#5ac8fa',
+        Body: () => <FrameworkPage framework="react" />,
+      },
+      {
+        slug: 'vue',
+        title: 'Vue',
+        description: 'The v-sonimate directive, useIntent and transition hooks.',
+        icon: Code,
+        tint: '#34c759',
+        Body: () => <FrameworkPage framework="vue" />,
+      },
+      {
+        slug: 'html',
+        title: 'HTML & Blade',
+        description: 'No build step: data attributes and one script tag.',
+        icon: Code,
+        tint: '#ff9500',
+        Body: HtmlPage,
+      },
+    ],
+  },
+  {
+    title: 'Intents',
+    topics: [
+      {
+        slug: 'press',
+        title: 'Press',
+        description:
+          'Makes any button feel pressed: it dips quickly on pointer down, springs back with your transition on release and clicks softly.',
+        icon: MousePointerClick,
+        tint: '#0a84ff',
+        demoId: 'press',
+      },
+      {
+        slug: 'toggle',
+        title: 'Toggle',
+        description:
+          'Slides a switch thumb with a spring and plays an on or off click. It follows aria-checked, so it works with any state library.',
+        icon: ToggleRight,
+        tint: '#34c759',
+        demoId: 'toggle',
+      },
+      {
+        slug: 'open',
+        title: 'Open & close',
+        description:
+          'Scales and fades dialogs, sheets and popovers in and out. It follows the dialog open attribute, the popover toggle event and hidden.',
+        icon: PanelBottom,
+        tint: '#af52de',
+        demoId: 'open',
+      },
+      {
+        slug: 'notify',
+        title: 'Notify',
+        description: 'Brings a toast in with a soft chime and takes it away quietly.',
+        icon: Bell,
+        tint: '#ff3b30',
+        demoId: 'notify',
+      },
+      {
+        slug: 'success-error',
+        title: 'Success & error',
+        description:
+          'A bouncy pop for things that worked, a short shake for things that did not. Error plays by itself when aria-invalid turns true.',
+        icon: CircleCheck,
+        tint: '#30d158',
+        demoId: 'success-error',
+      },
+      {
+        slug: 'swipe',
+        title: 'Swipe',
+        description: 'Swipe a row to reveal an action, or past the threshold to send it flying.',
+        icon: MoveLeft,
+        tint: '#007aff',
+        demoId: 'swipe',
+      },
+      {
+        slug: 'drag',
+        title: 'Drag',
+        description:
+          'Drag with momentum, snap points and rubber-band edges, with friction you can hear.',
+        icon: Hand,
+        tint: '#ff9500',
+        demoId: 'drag',
+      },
+      {
+        slug: 'pull',
+        title: 'Pull to refresh',
+        description:
+          'Pull a scroll container down past the threshold, hear the click, and it holds open until your refresh finishes.',
+        icon: RefreshCw,
+        tint: '#5856d6',
+        demoId: 'pull',
+      },
+      {
+        slug: 'enter',
+        title: 'List entrance',
+        description: 'Reveals list items in order when the list scrolls into view.',
+        icon: List,
+        tint: '#64d2ff',
+        demoId: 'enter',
+      },
+    ],
+  },
+  {
+    title: 'Motion & sound',
+    topics: [
+      {
+        slug: 'effects',
+        title: 'Effects',
+        description:
+          '32 ready-made entrances, exits and attention effects. Each one carries a sound that matches its movement.',
+        icon: Sparkles,
+        tint: '#ff2d55',
+        demoId: 'effects',
+      },
+      {
+        slug: 'sounds',
+        title: 'Sounds & cues',
+        description:
+          'Every sound is generated in code from a few decaying tones. Play any cue on its own, panned to an element or swept across the screen.',
+        icon: AudioLines,
+        tint: '#ff9500',
+        demoId: 'sounds',
+      },
+      {
+        slug: 'easings',
+        title: 'Easings',
+        description:
+          'Thirty named curves for tweens, from gentle sines to back, elastic and bounce.',
+        icon: ChartSpline,
+        tint: '#30b0c7',
+        demoId: 'easings',
+      },
+      {
+        slug: 'page-transitions',
+        title: 'Page transitions',
+        description:
+          'Animate route changes with the View Transitions API, with a sound for each style.',
+        icon: Monitor,
+        tint: gray,
+        demoId: 'page-transitions',
+      },
+    ],
+  },
+  {
+    title: 'Reference',
+    topics: [
+      {
+        slug: 'attributes',
+        title: 'Data attributes',
+        description: 'Every data-sonimate attribute that sonimate/auto reads.',
+        icon: Tags,
+        tint: gray,
+        Body: AttributesPage,
+      },
+    ],
+  },
+  {
+    title: 'AI agents',
+    topics: [
+      {
+        slug: 'mcp',
+        title: 'MCP server',
+        description:
+          'Give Claude Code, Cursor and other agents the intents, options and examples through one command.',
+        icon: Plug,
+        tint: '#5e5ce6',
+        Body: McpPage,
+      },
+      {
+        slug: 'skill',
+        title: 'Agent skill',
+        description: 'Teach Claude Code when and how to use Sonimate with one installable skill.',
+        icon: Bot,
+        tint: '#5e5ce6',
+        Body: SkillPage,
+      },
+    ],
+  },
+];
+
+export const topics: readonly Topic[] = topicGroups.flatMap((group) => group.topics);
+
+export function topicBySlug(slug: string): Topic | undefined {
+  return topics.find((topic) => topic.slug === slug);
+}

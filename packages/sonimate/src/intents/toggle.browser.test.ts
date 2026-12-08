@@ -1,0 +1,83 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { quick, recordSounds } from '../../test/record-sounds.ts';
+import { toggle } from './toggle.ts';
+
+function switchElement(checked = false): { track: HTMLElement; thumb: HTMLElement } {
+  const track = document.createElement('button');
+  track.setAttribute('role', 'switch');
+  track.setAttribute('aria-checked', String(checked));
+  track.style.cssText =
+    'position:relative;display:inline-block;width:44px;height:24px;padding:0;border:0';
+  const thumb = document.createElement('span');
+  thumb.dataset.part = 'thumb';
+  thumb.style.cssText = 'position:absolute;left:2px;top:2px;width:20px;height:20px';
+  track.append(thumb);
+  document.body.append(track);
+  return { track, thumb };
+}
+
+const cues = (calls: { cue: string }[]) => calls.map((call) => call.cue);
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+describe('toggle', () => {
+  it('slides the thumb across and plays toggleOn when checked', async () => {
+    const sounds = recordSounds();
+    const { track, thumb } = switchElement();
+    toggle(track, { transition: quick });
+    track.setAttribute('aria-checked', 'true');
+    await sounds.settle(80);
+    expect(getComputedStyle(thumb).translate).toBe('20px');
+    expect(cues(sounds.calls)).toEqual(['toggleOn']);
+  });
+
+  it('slides back and plays toggleOff when unchecked', async () => {
+    const sounds = recordSounds();
+    const { track, thumb } = switchElement(true);
+    toggle(track, { transition: quick });
+    track.setAttribute('aria-checked', 'false');
+    await sounds.settle(80);
+    expect(getComputedStyle(thumb).translate).toBe('0px');
+    expect(cues(sounds.calls)).toEqual(['toggleOff']);
+  });
+
+  it('places the thumb for the initial state without sound', async () => {
+    const sounds = recordSounds();
+    const { track, thumb } = switchElement(true);
+    toggle(track, { transition: quick });
+    await sounds.settle(40);
+    expect(getComputedStyle(thumb).translate).toBe('20px');
+    expect(sounds.calls).toEqual([]);
+  });
+
+  it('ignores an attribute write that keeps the same state', async () => {
+    const sounds = recordSounds();
+    const { track } = switchElement(true);
+    toggle(track, { transition: quick });
+    track.setAttribute('aria-checked', 'true');
+    await sounds.settle(40);
+    expect(sounds.calls).toEqual([]);
+  });
+
+  it('follows a checkbox through its change event', async () => {
+    const sounds = recordSounds();
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    document.body.append(input);
+    toggle(input, { transition: quick });
+    input.click();
+    await sounds.settle(40);
+    expect(cues(sounds.calls)).toEqual(['toggleOn']);
+  });
+
+  it('stops watching on dispose', async () => {
+    const sounds = recordSounds();
+    const { track } = switchElement();
+    toggle(track, { transition: quick }).dispose();
+    track.setAttribute('aria-checked', 'true');
+    await sounds.settle(40);
+    expect(sounds.calls).toEqual([]);
+  });
+});

@@ -1,8 +1,9 @@
 import { soft } from '../palette/soft.ts';
-import type { Category, CueName, Palette } from '../palette/types.ts';
+import type { Category, CueName, FollowSound, Palette } from '../palette/types.ts';
 import { toAudioTime } from '../scheduler/clock-map.ts';
 import { renderCue } from '../sources/cue.ts';
 import type { Material, MaterialName } from '../sources/materials.ts';
+import { seededRandom } from '../sources/random.ts';
 import { createBufferCache } from './buffer-cache.ts';
 import { isLiveContext } from './live-context.ts';
 import { preferAmbientSession } from './session.ts';
@@ -27,6 +28,14 @@ export interface PlayOptions {
   atAudioTime?: number;
   atMs?: number;
   pan?: number;
+  signal?: AbortSignal;
+}
+
+export interface FollowOptions {
+  atMs: number;
+  durationSeconds: number;
+  levels: readonly number[];
+  signal?: AbortSignal;
 }
 
 export interface Voice {
@@ -38,6 +47,7 @@ export interface Voice {
 
 export interface AudioEngine {
   play(cue: CueName, options?: PlayOptions): Promise<Voice | null>;
+  follow(sound: keyof Palette['follow'], options: FollowOptions): Promise<boolean>;
   configure(options: Omit<AudioOptions, 'context'>): void;
   unlockOnFirstGesture(target?: EventTarget): () => void;
   readonly activeVoices: number;
@@ -57,6 +67,8 @@ const duckFloor = 0.42;
 const duckFromMs = 75;
 const duckToMs = 550;
 const limiterLookaheadSeconds = 0.006;
+const cancelFadeMs = 20;
+const noiseSeconds = 1;
 
 const smoothstep = (from: number, to: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
@@ -146,8 +158,89 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
     return duckFloor + (1 - duckFloor) * smoothstep(duckFromMs, duckToMs, nowMs - last);
   };
 
+  const noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>();
+  const noiseFor = (context: BaseAudioContext): AudioBuffer => {
+    const cached = noiseBuffers.get(context);
+    if (cached) return cached;
+    const length = Math.round(noiseSeconds * context.sampleRate);
+    const buffer = context.createBuffer(1, length, context.sampleRate);
+    const random = seededRandom(1);
+    const samples = new Float32Array(length);
+    for (let index = 0; index < length; index++) samples[index] = random();
+    buffer.copyToChannel(samples, 0);
+    noiseBuffers.set(context, buffer);
+    return buffer;
+  };
+
+  const audioTimeFor = (context: BaseAudioContext, atMs: number) =>
+    Math.max(
+      context.currentTime,
+      toAudioTime(context, atMs, settings.latencyOffsetMs ?? 0) - limiterLookaheadSeconds,
+    );
+
+  const startFollow = (
+    context: BaseAudioContext,
+    master: GainNode,
+    spec: FollowSound,
+    options: FollowOptions,
+    gainScale: number,
+  ) => {
+    const start = audioTimeFor(context, options.atMs);
+    const levels = options.levels.length >= 2 ? options.levels : [0, 0];
+    const [low, high] = spec.bandHz;
+    const source = context.createBufferSource();
+    source.buffer = noiseFor(context);
+    source.loop = true;
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = spec.q;
+    filter.frequency.setValueCurveAtTime(
+      Float32Array.from(levels, (level) => low + (high - low) * level),
+      start,
+      options.durationSeconds,
+    );
+    const shape = context.createGain();
+    shape.gain.setValueCurveAtTime(
+      Float32Array.from(levels, (level) => spec.gain * gainScale * level),
+      start,
+      options.durationSeconds,
+    );
+    const fade = context.createGain();
+    source.connect(filter);
+    filter.connect(shape);
+    shape.connect(fade);
+    fade.connect(master);
+    source.start(start);
+    source.stop(start + options.durationSeconds);
+    options.signal?.addEventListener(
+      'abort',
+      () => {
+        const now = context.currentTime;
+        if (now < start) {
+          source.stop(start);
+          return;
+        }
+        fade.gain.setTargetAtTime(0, now, cancelFadeMs / 1000 / 3);
+        source.stop(now + cancelFadeMs / 1000);
+      },
+      { once: true },
+    );
+  };
+
   return {
+    async follow(name, followOptions) {
+      const spec = palette().follow[name];
+      const gainScale = settings.categories?.motion ?? 1;
+      if (volume() <= 0 || gainScale <= 0 || followOptions.durationSeconds <= 0) return false;
+      if (followOptions.signal?.aborted) return false;
+      const { context, master } = ensureGraph();
+      if (!(await waitForRunning(context)) || followOptions.signal?.aborted) return false;
+      startFollow(context, master, spec, followOptions, gainScale);
+      return true;
+    },
     async play(cue, playOptions = {}) {
+      const { signal } = playOptions;
+      if (signal?.aborted) return null;
       const entry = palette().cues[cue];
       const categoryGain = settings.categories?.[entry.category] ?? 1;
       if (volume() <= 0 || categoryGain <= 0) return null;
@@ -157,13 +250,22 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       const { context, master } = ensureGraph();
       const requestedAudioTime =
         playOptions.atAudioTime ??
-        (playOptions.atMs === undefined
-          ? 0
-          : toAudioTime(context, playOptions.atMs, settings.latencyOffsetMs ?? 0) -
-            limiterLookaheadSeconds);
+        (playOptions.atMs === undefined ? 0 : audioTimeFor(context, playOptions.atMs));
       const duck = duckFor(cue, whenMs);
       lastPlayedMs.set(cue, whenMs);
-      if (!(await waitForRunning(context))) return null;
+      let voice: VoiceHandle | null = null;
+      signal?.addEventListener(
+        'abort',
+        () => {
+          if (lastPlayedMs.get(cue) === whenMs) {
+            if (last === undefined) lastPlayedMs.delete(cue);
+            else lastPlayedMs.set(cue, last);
+          }
+          voice?.stop(cancelFadeMs);
+        },
+        { once: true },
+      );
+      if (!(await waitForRunning(context)) || signal?.aborted) return null;
 
       const variant = (variants.get(cue) ?? 0) % variantCount;
       variants.set(cue, variant + 1);
@@ -179,12 +281,12 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       panner.connect(master);
       const startAudioTime = Math.max(context.currentTime, requestedAudioTime);
 
-      const voice: VoiceHandle = {
+      const handle: VoiceHandle = {
         cue,
         variant,
         startAudioTime,
         stop(fadeMs) {
-          voices.remove(voice);
+          voices.remove(handle);
           if (context.currentTime < startAudioTime) {
             source.stop(startAudioTime);
             return;
@@ -194,17 +296,18 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
           source.stop(at + fadeMs / 1000);
         },
         release(fadeMs = stealFadeMs) {
-          voice.stop(fadeMs);
+          handle.stop(fadeMs);
         },
       };
-      source.addEventListener('ended', () => voices.remove(voice));
+      voice = handle;
+      source.addEventListener('ended', () => voices.remove(handle));
 
       const sameCue = [...voices.items()].filter((other) => other.cue === cue);
       const oldestSame = sameCue[0];
       if (sameCue.length >= entry.maxVoices && oldestSame) oldestSame.stop(stealFadeMs);
-      voices.add(voice)?.stop(stealFadeMs);
+      voices.add(handle)?.stop(stealFadeMs);
       source.start(startAudioTime);
-      return voice;
+      return handle;
     },
     configure(next) {
       if (next.palette || next.materials) cache.clear();

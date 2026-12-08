@@ -1,4 +1,13 @@
-export type { AudioEngine, AudioOptions, PlayOptions, Voice } from './engine/create-audio.ts';
+export type {} from './augment.ts';
+export { attachSound } from './bindings/attach-sound.ts';
+export type { CueRef, SoundOption } from './bindings/sound-option.ts';
+export type {
+  AudioEngine,
+  AudioOptions,
+  FollowOptions,
+  PlayOptions,
+  Voice,
+} from './engine/create-audio.ts';
 export { createAudio } from './engine/create-audio.ts';
 export { cueNames } from './palette/cue-names.ts';
 export { soft } from './palette/soft.ts';

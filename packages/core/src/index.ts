@@ -1,4 +1,4 @@
-export { animate } from './animation/animate.ts';
+export { animate, releaseKeys } from './animation/animate.ts';
 export { toLinearEasing } from './animation/linear-easing.ts';
 export type { AnimationControls, AnimationOptions, Transition } from './animation/types.ts';
 export {

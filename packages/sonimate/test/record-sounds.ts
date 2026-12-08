@@ -4,6 +4,8 @@ export interface SoundCall {
   cue: string;
   element: Element | undefined;
   atMs: number | undefined;
+  travel?: string | undefined;
+  gainDb?: number | undefined;
   aborted: boolean;
   strikes?: Cue;
 }
@@ -31,6 +33,8 @@ export function recordSounds(): RecordedSounds {
       cue,
       element: options?.element,
       atMs: options?.atMs,
+      travel: options?.travel,
+      gainDb: options?.gainDb,
       aborted: false,
     };
     calls.push(call);

@@ -12,6 +12,7 @@ export default defineConfig({
     presence: 'src/core/presence.ts',
     'in-view': 'src/core/in-view.ts',
     layout: 'src/core/layout.ts',
+    scroll: 'src/core/scroll.ts',
   },
   format: 'esm',
   dts: true,

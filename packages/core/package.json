@@ -33,6 +33,10 @@
       "types": "./dist/layout.d.ts",
       "default": "./dist/layout.js"
     },
+    "./scroll": {
+      "types": "./dist/scroll.d.ts",
+      "default": "./dist/scroll.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

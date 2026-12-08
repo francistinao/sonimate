@@ -41,6 +41,10 @@
       "types": "./dist/layout.d.ts",
       "default": "./dist/layout.js"
     },
+    "./scroll": {
+      "types": "./dist/scroll.d.ts",
+      "default": "./dist/scroll.js"
+    },
     "./icons": {
       "types": "./dist/icons.d.ts",
       "default": "./dist/icons.js"

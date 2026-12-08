@@ -7,7 +7,8 @@
       "packages/core/dist/sequence.js",
       "packages/core/dist/presence.js",
       "packages/core/dist/in-view.js",
-      "packages/core/dist/layout.js"
+      "packages/core/dist/layout.js",
+      "packages/core/dist/scroll.js"
     ],
     "limit": "25 KB",
     "brotli": true

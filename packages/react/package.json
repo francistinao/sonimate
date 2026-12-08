@@ -29,6 +29,7 @@
     "sonimate": "workspace:^"
   },
   "devDependencies": {
+    "@sonimate/adapter-conformance": "workspace:*",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "react": "catalog:",

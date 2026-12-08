@@ -210,6 +210,9 @@ catalogs:
     '@vitejs/plugin-react':
       specifier: 6.3.0
       version: 6.3.0
+    '@vitejs/plugin-vue':
+      specifier: 6.0.11
+      version: 6.0.11
     '@vitest/browser-playwright':
       specifier: 5.1.1
       version: 5.1.1
@@ -357,6 +360,9 @@ importers:
 
   packages/react:
     devDependencies:
+      '@sonimate/adapter-conformance':
+        specifier: workspace:*
+        version: link:../../tools/adapter-conformance
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.0
@@ -384,6 +390,9 @@ importers:
 
   packages/vue:
     devDependencies:
+      '@sonimate/adapter-conformance':
+        specifier: workspace:*
+        version: link:../../tools/adapter-conformance
       sonimate:
         specifier: workspace:*
         version: link:../sonimate
@@ -393,6 +402,9 @@ importers:
 
   playgrounds/react:
     dependencies:
+      '@sonimate/react':
+        specifier: workspace:*
+        version: link:../../packages/react
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -415,6 +427,41 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
+
+  playgrounds/vanilla:
+    dependencies:
+      sonimate:
+        specifier: workspace:*
+        version: link:../../packages/sonimate
+    devDependencies:
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
+
+  playgrounds/vue:
+    dependencies:
+      '@sonimate/vue':
+        specifier: workspace:*
+        version: link:../../packages/vue
+      sonimate:
+        specifier: workspace:*
+        version: link:../../packages/sonimate
+      vue:
+        specifier: 'catalog:'
+        version: 3.5.46(typescript@7.0.2)
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: 'catalog:'
+        version: 6.0.11(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.46(typescript@7.0.2))
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
+
+  tools/adapter-conformance:
+    dependencies:
+      sonimate:
+        specifier: workspace:*
+        version: link:../../packages/sonimate
 
 packages:
 
@@ -1316,6 +1363,13 @@ packages:
         optional: true
       oxc-transform-react:
         optional: true
+
+  '@vitejs/plugin-vue@6.0.11':
+    resolution: {integrity: sha512-m48lskIUJGlB6qUiYhDMI8nd2ngeidz2U4nKTjqI13cFMu5rH8JeEILPkDtK9Fk/TjBA2pkj8AlbenqDaKu+ww==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    peerDependencies:
+      vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+      vue: ^3.2.25 || ^3.6.0-rc.15
 
   '@vitest/browser-playwright@5.1.1':
     resolution: {integrity: sha512-GYitBgjG7/+TkhkFXiPEYvEV1DtvwIVuFi5Jg0QUC6RK7Dt9pCMlI0W5WmKs8FFU7TBq3mc7VIg4oq6cDyzzgA==}
@@ -2884,6 +2938,12 @@ snapshots:
     dependencies:
       '@rolldown/pluginutils': 1.1.1
       vite: 8.3.8(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
+
+  '@vitejs/plugin-vue@6.0.11(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.46(typescript@7.0.2))':
+    dependencies:
+      '@rolldown/pluginutils': 1.1.1
+      vite: 8.3.8(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
+      vue: 3.5.46(typescript@7.0.2)
 
   '@vitest/browser-playwright@5.1.1(playwright@1.65.1)(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.1)':
     dependencies:

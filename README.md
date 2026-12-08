@@ -260,10 +260,22 @@ The cues in the `soft` palette are `tap`, `press`, `release`, `toggleOn`, `toggl
 
 ## Working next to framer-motion
 
-Don't put a Sonimate motion intent and framer-motion on the same element, because both write transforms. On an element framer-motion animates, use `motion: false` to get the sound only, or call `play()` yourself:
+Don't put a Sonimate motion intent and framer-motion on the same element, because both write transforms.
+
+- For an element that stays mounted, pass `motion: false` to get the sound only.
+- For a modal that `AnimatePresence` mounts and unmounts, play the cues from the handlers that open and close it:
 
 ```tsx
-const sheet = useIntent<HTMLDivElement>('open', { motion: false });
+import { play } from 'sonimate';
+
+const openSheet = (event: React.MouseEvent<HTMLButtonElement>) => {
+  setOpen(true);
+  void play('open', { element: event.currentTarget });
+};
+const closeSheet = () => {
+  setOpen(false);
+  void play('close');
+};
 ```
 
 Sonimate adds no global styles, patches no prototypes, and keeps its shared state under one `Symbol.for` key.

@@ -79,7 +79,9 @@ export function swipe(element: HTMLElement, options: SwipeOptions = {}): IntentC
       if (running !== current) return;
       flying = false;
       options.onSwipe?.(direction);
-      element.dispatchEvent(new CustomEvent('sonimate:swipe', { detail: { direction } }));
+      element.dispatchEvent(
+        new CustomEvent('sonimate:swipe', { bubbles: true, detail: { direction } }),
+      );
     });
   };
 
@@ -107,8 +109,12 @@ export function swipe(element: HTMLElement, options: SwipeOptions = {}): IntentC
         if (closing && (Math.abs(delta) >= Math.abs(rest) / 2 || flicked)) {
           return settleAt(0, moved);
         }
-        if (!far || !directions.includes(direction)) return settleAt(rest, moved);
-        if (options.reveal !== undefined && rest === 0) return open(direction);
+        const opening = options.reveal !== undefined && rest === 0;
+        const opens = Math.abs(delta) >= (options.reveal ?? 0) / 2 || flicked;
+        if (!directions.includes(direction) || !(opening ? opens : far)) {
+          return settleAt(rest, moved);
+        }
+        if (opening) return open(direction);
         dismiss(direction);
       };
     },

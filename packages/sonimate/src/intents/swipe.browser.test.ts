@@ -180,4 +180,24 @@ describe('swipe intent', () => {
     expect(element.style.opacity).toBe('');
     expect(Math.abs(offsetX(element))).toBeLessThan(0.5);
   });
+  it('a reveal row opens once dragged past half the reveal', async () => {
+    const sounds = recordSounds();
+    const element = card();
+    element.style.width = '300px';
+    swipe(element, { directions: ['left'], reveal: 72 });
+    await gesture(element, [200, 180, 160, 150]);
+    await wait(800);
+    expect(offsetX(element)).toBeCloseTo(-72, 0);
+    expect(sounds.heard()).toContain('detent');
+  });
+  it('sonimate:swipe bubbles so a list can listen once', async () => {
+    recordSounds();
+    const element = card();
+    const heardBy: string[] = [];
+    document.body.addEventListener('sonimate:swipe', () => heardBy.push('body'));
+    swipe(element);
+    await gesture(element, [0, 20, 40, 50]);
+    await wait(400);
+    expect(heardBy).toEqual(['body']);
+  });
 });

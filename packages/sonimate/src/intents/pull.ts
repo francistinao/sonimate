@@ -68,7 +68,7 @@ export function pull(container: HTMLElement, options: PullOptions = {}): IntentC
     const waits: Promise<void>[] = [];
     if (options.onRefresh) waits.push(options.onRefresh());
     const detail: RefreshDetail = { waitUntil: (promise) => waits.push(promise) };
-    container.dispatchEvent(new CustomEvent('sonimate:refresh', { detail }));
+    container.dispatchEvent(new CustomEvent('sonimate:refresh', { bubbles: true, detail }));
     const results = await Promise.allSettled(waits);
     for (const result of results) if (result.status === 'rejected') reportError(result.reason);
     if (listening.signal.aborted) return;
@@ -94,8 +94,10 @@ export function pull(container: HTMLElement, options: PullOptions = {}): IntentC
     (event) => {
       if (event.pointerType === 'touch' || !event.isPrimary || event.button > 0) return;
       if (!begin(event.clientY)) return;
+      event.preventDefault();
       const gesture = new AbortController();
       const on = { signal: AbortSignal.any([gesture.signal, signal]) };
+      window.addEventListener('selectstart', (select) => select.preventDefault(), on);
       const end = (up: PointerEvent) => {
         if (up.pointerId !== event.pointerId) return;
         gesture.abort();

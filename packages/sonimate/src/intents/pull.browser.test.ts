@@ -181,4 +181,33 @@ describe('pull intent', () => {
     await wait(800);
     expect(sounds.heard()).toContain('drop');
   });
+  it('sonimate:refresh bubbles so a page can listen once', async () => {
+    recordSounds();
+    const { container, content } = feed();
+    const heardBy: string[] = [];
+    document.body.addEventListener('sonimate:refresh', () => heardBy.push('body'));
+    pull(container);
+    await drag(content, [0, 100, 200, 300]);
+    await wait(50);
+    expect(heardBy).toEqual(['body']);
+  });
+  it('a mouse pull cancels text selection so the browser does not drag-scroll the feed', () => {
+    recordSounds();
+    const { container, content } = feed();
+    pull(container);
+    const down = new PointerEvent('pointerdown', {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 1,
+      isPrimary: true,
+      pointerType: 'mouse',
+      clientY: 0,
+    });
+    content.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+    const select = new Event('selectstart', { bubbles: true, cancelable: true });
+    content.dispatchEvent(select);
+    expect(select.defaultPrevented).toBe(true);
+    pointer(content, 'pointerup', 0);
+  });
 });

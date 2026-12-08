@@ -215,6 +215,46 @@
     "headings": []
   },
   {
+    "slug": "motion-with-sound",
+    "group": "Custom animations",
+    "title": "Motion with sound",
+    "description": "Animate anything with animate(), and bind sounds to its start, settle, progress, crossings and overshoots.",
+    "headings": [
+      {
+        "id": "the-sound-bindings",
+        "text": "The sound bindings"
+      },
+      {
+        "id": "following-a-drag",
+        "text": "Following a drag"
+      },
+      {
+        "id": "in-react-and-vue",
+        "text": "In React and Vue"
+      }
+    ]
+  },
+  {
+    "slug": "custom-effects",
+    "group": "Custom animations",
+    "title": "Your own effects",
+    "description": "Write an effect record with values, a transition and sounds, and run it with runEffect.",
+    "headings": [
+      {
+        "id": "the-record",
+        "text": "The record"
+      },
+      {
+        "id": "enter-and-exit-in-each-framework",
+        "text": "Enter and exit in each framework"
+      },
+      {
+        "id": "from-html",
+        "text": "From HTML"
+      }
+    ]
+  },
+  {
     "slug": "effects",
     "group": "Custom animations",
     "title": "Effects",

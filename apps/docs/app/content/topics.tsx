@@ -25,9 +25,12 @@ import {
   Sparkles,
   Tags,
   ToggleRight,
+  Wand,
+  Waves,
   Zap,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
+import { CustomEffectsPage, MotionWithSoundPage } from './custom-animations.tsx';
 import {
   AttributesPage,
   FrameworkPage,
@@ -273,6 +276,26 @@ export const topicGroups: readonly TopicGroup[] = [
   {
     title: 'Custom animations',
     topics: [
+      {
+        slug: 'motion-with-sound',
+        title: 'Motion with sound',
+        description:
+          'Animate anything with animate(), and bind sounds to its start, settle, progress, crossings and overshoots.',
+        icon: Waves,
+        tint: '#ff2d55',
+        demoId: 'motion-with-sound',
+        Body: MotionWithSoundPage,
+      },
+      {
+        slug: 'custom-effects',
+        title: 'Your own effects',
+        description:
+          'Write an effect record with values, a transition and sounds, and run it with runEffect.',
+        icon: Wand,
+        tint: '#af52de',
+        demoId: 'custom-effects',
+        Body: CustomEffectsPage,
+      },
       {
         slug: 'effects',
         title: 'Effects',

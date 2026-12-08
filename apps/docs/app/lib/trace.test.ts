@@ -45,6 +45,19 @@ describe('belongsToStage', () => {
 });
 
 describe('burstOf', () => {
+  it('orders sounds by when they play, not when they were scheduled', () => {
+    let burst: TracedCue[] = [];
+    for (const [cue, at] of [
+      ['tap', 0],
+      ['release', 800],
+      ['tick', 300],
+    ] as const) {
+      burst = burstOf(burst, traced(cue, at));
+    }
+    expect(burst.map((entry) => entry.cue)).toEqual(['tap', 'tick', 'release']);
+    expect(burst.map((entry) => entry.secondary)).toEqual([false, true, true]);
+  });
+
   it('keeps at most six sounds', () => {
     let burst: TracedCue[] = [];
     for (let index = 0; index < 7; index++) burst = burstOf(burst, traced(`c${index}`, index * 10));

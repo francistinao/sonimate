@@ -39,7 +39,7 @@ const ways = [
     code: `animate(card, { scale: [1, 1.04, 1] }, {
   sound: { start: 'tap', settle: 'release' },
 });`,
-    to: '/docs/effects',
+    to: '/docs/motion-with-sound',
     link: 'Animate your own',
   },
 ] as const;

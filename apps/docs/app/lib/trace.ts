@@ -40,6 +40,7 @@ export function burstOf(burst: readonly TracedCue[], incoming: TracedCue): Trace
     return [{ ...incoming, secondary: false }];
   }
   return [...burst, incoming]
+    .sort((a, b) => a.startTime - b.startTime)
     .slice(-burstLimit)
     .map((entry, index) => ({ ...entry, secondary: index > 0 }));
 }

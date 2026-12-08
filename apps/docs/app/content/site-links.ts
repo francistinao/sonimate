@@ -26,6 +26,8 @@ export const footerColumns: readonly FooterColumn[] = [
   {
     title: 'Custom animations',
     links: [
+      { label: 'Motion with sound', to: '/docs/motion-with-sound' },
+      { label: 'Your own effects', to: '/docs/custom-effects' },
       { label: 'Effects', to: '/docs/effects' },
       { label: 'Easings', to: '/docs/easings' },
       { label: 'Page transitions', to: '/docs/page-transitions' },

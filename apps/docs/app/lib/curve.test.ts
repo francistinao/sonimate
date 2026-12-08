@@ -26,10 +26,18 @@ describe('curveOf', () => {
 });
 
 describe('momentTimes', () => {
-  it('places sounds at the start, the settle and a progress point', () => {
+  it('places sounds at the start and the settle', () => {
     const curve = curveOf('smooth');
-    const d = curve.durationSeconds;
-    expect(momentTimes(['start', 'settle', { at: 0.5 }], curve)).toEqual([0, d, d / 2]);
+    expect(momentTimes(['start', 'settle'], curve)).toEqual([0, curve.durationSeconds]);
+  });
+
+  it('places a progress point where the motion reaches it, like the at binding', () => {
+    const linear = curveOf({ type: 'tween', duration: 1 }, 100);
+    expect(momentTimes([{ at: 0.5 }], linear)[0]).toBeCloseTo(0.5, 2);
+    const spring = curveOf('smooth');
+    const [reached = 0] = momentTimes([{ at: 0.5 }], spring);
+    expect(reached).toBeLessThan(spring.durationSeconds / 2);
+    expect(spring.points.find(([time]) => time >= reached)?.[1]).toBeGreaterThanOrEqual(0.5);
   });
 
   it('places impacts on the overshoot peaks', () => {

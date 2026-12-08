@@ -22,6 +22,8 @@ export const docSlugs = [
   'count',
   'loading',
   'scroll',
+  'motion-with-sound',
+  'custom-effects',
   'effects',
   'easings',
   'page-transitions',

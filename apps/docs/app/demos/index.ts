@@ -1,4 +1,5 @@
 import { countDemo } from './count.tsx';
+import { customEffectDemo } from './custom-effect.tsx';
 import { dragDemo } from './drag.tsx';
 import { easingsDemo } from './easings.tsx';
 import { effectsDemo } from './effects.tsx';
@@ -7,6 +8,7 @@ import { feedbackDemo } from './feedback.tsx';
 import { focusDemo } from './focus.tsx';
 import { hoverDemo } from './hover.tsx';
 import { loadingDemo } from './loading.tsx';
+import { motionWithSoundDemo } from './motion-with-sound.tsx';
 import { notifyDemo } from './notify.tsx';
 import { openDemo } from './open.tsx';
 import { pressDemo } from './press.tsx';
@@ -39,6 +41,8 @@ export const demos: readonly Demo[] = [
   scrollDemo,
   transitionDemo,
   easingsDemo,
+  motionWithSoundDemo,
+  customEffectDemo,
 ];
 
 export function demoById(id: string): Demo | undefined {

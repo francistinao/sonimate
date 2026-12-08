@@ -38,6 +38,7 @@ export function momentTimes(moments: readonly SoundMoment[], curve: Curve): numb
     if (moment === 'start') return [0];
     if (moment === 'settle') return [curve.durationSeconds];
     if (moment === 'impact') return curve.peaks.map((peak) => peak.atSeconds);
-    return [moment.at * curve.durationSeconds];
+    const reached = curve.points.find(([, value]) => value >= moment.at);
+    return [reached ? reached[0] : curve.durationSeconds];
   });
 }

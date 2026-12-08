@@ -1,4 +1,5 @@
 import type { Keyframe, Transition } from 'sonimate';
+import { type EnterEffect, type ExitEffect, isEffect, runEffect } from 'sonimate/effects';
 import { enterElement, exitElement } from 'sonimate/presence';
 
 type Values = Readonly<Record<string, Keyframe>>;
@@ -12,8 +13,8 @@ const isStyled = (element: Element): element is HTMLElement | SVGElement =>
   element instanceof HTMLElement || element instanceof SVGElement;
 
 export function presenceHooks(options: {
-  enter?: Values;
-  exit: Values;
+  enter?: Values | EnterEffect;
+  exit: Values | ExitEffect;
   transition?: Transition;
 }): PresenceHooks {
   const animation = options.transition ? { transition: options.transition } : {};
@@ -23,13 +24,21 @@ export function presenceHooks(options: {
         done();
         return;
       }
-      void enterElement(element, options.enter, animation).then(done);
+      const { enter } = options;
+      if (isEffect(enter)) void runEffect(element, enter, animation).finished.then(done);
+      else void enterElement(element, enter, animation).then(done);
     },
     onLeave(element, done) {
-      void exitElement(element, options.exit, animation).then(() => {
+      const { exit } = options;
+      const values = isEffect(exit) ? exit.values : exit;
+      const leaving =
+        isEffect(exit) && isStyled(element)
+          ? runEffect(element, exit, animation).finished
+          : exitElement(element, values, animation);
+      void leaving.then(() => {
         done();
         if (!isStyled(element)) return;
-        for (const key of Object.keys(options.exit)) element.style.removeProperty(key);
+        for (const key of Object.keys(values)) element.style.removeProperty(key);
       });
     },
   };

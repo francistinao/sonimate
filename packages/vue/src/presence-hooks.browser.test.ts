@@ -1,3 +1,4 @@
+import { scaleIn, scaleOut } from 'sonimate/effects';
 import { describe, expect, it } from 'vitest';
 import {
   createApp,
@@ -9,6 +10,7 @@ import {
   vShow,
   withDirectives,
 } from 'vue';
+import { recordSounds } from '../../sonimate/test/record-sounds.ts';
 import { presenceHooks } from './presence-hooks.ts';
 
 const quick = { type: 'tween', duration: 0.05 } as const;
@@ -64,5 +66,19 @@ describe('presenceHooks with v-show', () => {
     );
     app.unmount();
     host.remove();
+  });
+});
+
+describe('presenceHooks with effects', () => {
+  it('runs enter and exit effects with their sounds', async () => {
+    const sounds = recordSounds();
+    const element = document.createElement('div');
+    document.body.append(element);
+    const hooks = presenceHooks({ enter: scaleIn, exit: scaleOut, transition: quick });
+    await new Promise<void>((resolve) => hooks.onEnter(element, resolve));
+    expect(getComputedStyle(element).opacity).toBe('1');
+    await new Promise<void>((resolve) => hooks.onLeave(element, resolve));
+    expect(sounds.heard()).toEqual(['pop', 'plop']);
+    element.remove();
   });
 });

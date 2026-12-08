@@ -1,6 +1,7 @@
 import { createElement, type ReactNode, StrictMode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
+import { scaleIn, scaleOut } from 'sonimate/effects';
 import { afterEach, describe, expect, it } from 'vitest';
 import { recordSounds } from '../../sonimate/test/record-sounds.ts';
 import { Presence } from './presence.ts';
@@ -128,5 +129,47 @@ describe('Presence with refs and StrictMode', () => {
     const returned = container.querySelector('[data-item="b"]');
     expect(returned ? getComputedStyle(returned).opacity : 'missing').toBe('1');
     expect(shown(container)).toEqual(['a', 'b']);
+  });
+});
+
+describe('Presence with effects', () => {
+  const effectList = (items: readonly string[]) =>
+    mount(
+      createElement(
+        Presence,
+        { enter: scaleIn, exit: scaleOut, transition: quick },
+        items.map((item) => createElement('p', { key: item, 'data-item': item }, item)),
+      ),
+    );
+
+  it('plays an enter effect with its sound', async () => {
+    const sounds = recordSounds();
+    const container = effectList(['a']);
+    effectList(['a', 'b']);
+    await wait(200);
+    expect(sounds.heard()).toEqual(['pop']);
+    const added = container.querySelector('[data-item="b"]');
+    expect(added ? getComputedStyle(added).opacity : 'missing').toBe('1');
+  });
+
+  it('runs an exit effect with its sound before unmounting', async () => {
+    const sounds = recordSounds();
+    const container = effectList(['a', 'b']);
+    effectList(['a']);
+    expect(shown(container)).toEqual(['a', 'b']);
+    await wait(250);
+    expect(shown(container)).toEqual(['a']);
+    expect(sounds.heard()).toEqual(['plop']);
+  });
+
+  it('re-enters a child that returns during its exit effect', async () => {
+    recordSounds();
+    const container = effectList(['a', 'b']);
+    effectList(['a']);
+    effectList(['a', 'b']);
+    await wait(250);
+    expect(shown(container)).toEqual(['a', 'b']);
+    const returned = container.querySelector('[data-item="b"]');
+    expect(returned ? getComputedStyle(returned).opacity : 'missing').toBe('1');
   });
 });

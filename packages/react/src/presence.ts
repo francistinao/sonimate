@@ -13,14 +13,15 @@ import {
   useRef,
 } from 'react';
 import type { Keyframe, Transition } from 'sonimate';
+import { type EnterEffect, type ExitEffect, isEffect, runEffect } from 'sonimate/effects';
 import { enterElement, exitElement } from 'sonimate/presence';
 
 type Values = Readonly<Record<string, Keyframe>>;
 
 export interface PresenceProps {
   children?: ReactNode;
-  enter?: Values;
-  exit: Values;
+  enter?: Values | EnterEffect;
+  exit: Values | ExitEffect;
   transition?: Transition;
 }
 
@@ -87,18 +88,25 @@ export function Presence({ children, enter, exit, transition }: PresenceProps): 
           committed.current = committed.current.filter((entry) => keyOf(entry) !== key);
           rerender();
         };
-        if (node) void exitElement(node, exit, options).then(finish, finish);
+        if (isEffect(exit) && isStyled(node))
+          void runEffect(node, exit, options).finished.then(finish);
+        else if (node && !isEffect(exit))
+          void exitElement(node, exit, options).then(finish, finish);
         else finish();
       } else if (exiting.current.has(key)) {
         exiting.current.delete(key);
         if (!isStyled(node)) continue;
         const style = getComputedStyle(node);
         const from = Object.fromEntries(
-          Object.keys(exit).map((name) => [name, style.getPropertyValue(name)]),
+          Object.keys(isEffect(exit) ? exit.values : exit).map((name) => [
+            name,
+            style.getPropertyValue(name),
+          ]),
         );
         void enterElement(node, from, options);
       } else if (mounted.current && enter && !before.has(key) && isStyled(node)) {
-        void enterElement(node, enter, options);
+        if (isEffect(enter)) runEffect(node, enter, options);
+        else void enterElement(node, enter, options);
       }
     }
     mounted.current = true;

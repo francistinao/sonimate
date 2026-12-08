@@ -8,6 +8,7 @@ import { createFrameLoop } from '../frameloop/frame-loop.ts';
 import { createManualClock, type ManualClock } from '../frameloop/manual-clock.ts';
 import { spring } from '../generators/spring.ts';
 import { springPresets } from '../generators/spring-presets.ts';
+import { motionValue } from '../value/motion-value.ts';
 import { animate } from './animate.ts';
 import type { Transition } from './types.ts';
 
@@ -182,5 +183,45 @@ describe('animate', () => {
     run(clock, 504);
     expect(padded.translate).toMatch(/^\d+(\.\d+)?px \d+(\.\d+)?px$/);
     expect(mixed.translate).toMatch(/^-50% \d+(\.\d+)?px$/);
+  });
+
+  it('plays keyframes that return to where they started', () => {
+    const { clock, loop } = setup();
+    const state = { x: 0 };
+    const seen: number[] = [];
+    animate(state, { x: [0, 1, 0] }, { loop });
+    run(clock, 2000, () => seen.push(state.x));
+    expect(Math.max(...seen)).toBeGreaterThan(0.9);
+    expect(state.x).toBe(0);
+  });
+
+  it('pads a two-value scale from a uniform one', () => {
+    const { clock, loop } = setup();
+    const state = { scale: '1' };
+    animate(state, { scale: '1.2 0.8' }, { loop });
+    run(clock, 16);
+    const [, y = 0] = state.scale.split(' ').map(Number);
+    expect(y).toBeGreaterThan(0.8);
+  });
+
+  it('rejects keyframes whose units conflict even when the last one is a bare zero', () => {
+    const { loop } = setup();
+    expect(() => animate({ width: '0px' }, { width: ['10px', '2rem', '0'] }, { loop })).toThrow(
+      TypeError,
+    );
+  });
+
+  it('tells a motion value it settled only when it really settles', () => {
+    const { clock, loop } = setup();
+    const x = motionValue(0);
+    const events: string[] = [];
+    x.on('settle', () => events.push('settle'));
+    animate(x, { value: 100 }, { loop });
+    run(clock, 16);
+    animate(x, { value: 200 }, { loop });
+    run(clock, 16);
+    expect(events).toEqual([]);
+    run(clock, 3000);
+    expect(events).toEqual(['settle']);
   });
 });

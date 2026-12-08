@@ -13,6 +13,7 @@ export interface WaapiDriver {
   setSpeed(speed: number): void;
   setTimeMs(ms: number): void;
   cancel(): void;
+  cancelKey(key: string): void;
 }
 
 const sampleStepMs = 10;
@@ -41,10 +42,11 @@ function keyframesFor(channel: WaapiChannel): {
     return { frames: [{ [name]: final }, { [name]: final }], durationMs, easing: 'linear' };
   }
   const moving = channel.generators.filter((generator) => generator.durationSeconds > 0);
-  const proportional = moving.length <= 1 || moving.every((g) => g.next(0).velocity === 0);
+  const from = longest?.next(0).value ?? 0;
+  const to = longest?.next(longest.durationSeconds).value ?? 0;
+  const proportional =
+    from !== to && (moving.length <= 1 || moving.every((g) => g.next(0).velocity === 0));
   if (longest && proportional) {
-    const from = longest.next(0).value;
-    const to = longest.next(longest.durationSeconds).value;
     const { easing } = toLinearEasing(longest, from, to);
     return {
       frames: [
@@ -68,25 +70,35 @@ export function waapiDriver(
   channels: readonly WaapiChannel[],
   delayMs: number,
 ): WaapiDriver {
-  const animations = channels.map((channel) => {
+  const animations = new Map<string, Animation>();
+  for (const channel of channels) {
     const { frames, durationMs, easing } = keyframesFor(channel);
-    return element.animate(frames, { duration: durationMs, delay: delayMs, easing, fill: 'both' });
-  });
+    const timing: KeyframeAnimationOptions = {
+      duration: durationMs,
+      delay: delayMs,
+      easing,
+      fill: 'both',
+    };
+    animations.set(channel.key, element.animate(frames, timing));
+  }
+  const each = (apply: (animation: Animation) => void) => {
+    for (const animation of animations.values()) apply(animation);
+  };
   return {
-    pause: () => {
-      for (const animation of animations) animation.pause();
-    },
-    play: () => {
-      for (const animation of animations) animation.play();
-    },
-    setSpeed: (speed) => {
-      for (const animation of animations) animation.playbackRate = speed;
-    },
-    setTimeMs: (ms) => {
-      for (const animation of animations) animation.currentTime = ms + delayMs;
-    },
-    cancel: () => {
-      for (const animation of animations) animation.cancel();
+    pause: () => each((animation) => animation.pause()),
+    play: () => each((animation) => animation.play()),
+    setSpeed: (speed) =>
+      each((animation) => {
+        animation.playbackRate = speed;
+      }),
+    setTimeMs: (ms) =>
+      each((animation) => {
+        animation.currentTime = ms + delayMs;
+      }),
+    cancel: () => each((animation) => animation.cancel()),
+    cancelKey: (key) => {
+      animations.get(key)?.cancel();
+      animations.delete(key);
     },
   };
 }

@@ -33,7 +33,7 @@ export function createGenerator(
     return inertia({ ...rest, from, velocity: release ?? velocity });
   }
   const params = springParams(transition);
-  const settle = spring({ from, to, velocity, ...params });
-  if (keyframes.length <= 2) return settle;
-  return tween({ keyframes, duration: settle.durationSeconds, ease: easings.easeInOut });
+  if (keyframes.length <= 2) return spring({ from, to, velocity, ...params });
+  const unit = spring({ from: 0, to: 1, velocity: 0, ...params });
+  return tween({ keyframes, duration: unit.durationSeconds, ease: easings.easeInOut });
 }

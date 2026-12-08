@@ -39,13 +39,13 @@ interface Running {
 const active = new WeakMap<object, Map<string, Running>>();
 let nextId = 1;
 
-function padTo(parsed: ParsedValue, count: number): ParsedValue {
+function padTo(parsed: ParsedValue, count: number, fill: number): ParsedValue {
   if (parsed.numbers.length >= count || parsed.numbers.length === 0) return parsed;
   const numbers = [...parsed.numbers];
   const template = [...parsed.template];
   const tail = template[template.length - 1] ?? '';
   while (numbers.length < count) {
-    numbers.push(0);
+    numbers.push(fill);
     template[template.length - 1] = `${tail} `;
     template.push(tail);
   }
@@ -79,11 +79,14 @@ function buildChannel(
   const target = parseValue(last);
   const parsed = list.map((frame, index) => {
     const value = parseValue(frame);
-    const shaped = index === 0 && frames.length === 1 ? padTo(value, target.numbers.length) : value;
+    const fill = key === 'scale' ? (value.numbers.at(-1) ?? 1) : 0;
+    const shaped =
+      index === 0 && frames.length === 1 ? padTo(value, target.numbers.length, fill) : value;
     assertCompatible(key, shaped, target);
     return shaped;
   });
   const template = mergeUnits([target, ...parsed]);
+  for (const frame of parsed) assertCompatible(key, frame, template);
   const plain = template.template.every((part) => part === '');
   const frameNumbers = target.numbers.map((_, index) =>
     frames.length === 1 && carried
@@ -175,7 +178,7 @@ export function animate(
       if (owned.get(key) === running) owned.delete(key);
     }
     motionEvents().emit(reason, { id, element: resolved.element, atMs: loop.now() });
-    if (isMotionValue(target)) target.emit('settle');
+    if (isMotionValue(target) && reason === 'settle') target.emit('settle');
     resolveFinished();
   };
 
@@ -191,7 +194,10 @@ export function animate(
       };
     },
     release(key) {
-      if (compositor && !done) resolved.write(valuesAt(secondsAt(loop.now())));
+      if (compositor && !done) {
+        resolved.write(valuesAt(secondsAt(loop.now())));
+        compositor.cancelKey(key);
+      }
       channels.delete(key);
       if (channels.size === 0) finish('interrupt', false);
     },
@@ -207,7 +213,10 @@ export function animate(
       }
       if (!paused) elapsedMs += (nowMs - lastTickMs) * speed;
       lastTickMs = nowMs;
-      if (elapsedMs < 0) return;
+      if (elapsedMs < 0) {
+        pending = valuesAt(0);
+        return;
+      }
       const seconds = elapsedMs / 1000;
       pending = valuesAt(seconds);
       const settled = [...channels.values()].every((channel) =>
@@ -249,12 +258,13 @@ export function animate(
     id,
     finished,
     play() {
-      if (!paused) return;
+      if (!paused || done) return;
       lastTickMs = loop.now();
       paused = false;
       compositor?.play();
     },
     pause() {
+      if (done) return;
       elapsedMs = elapsedAt(loop.now());
       lastTickMs = loop.now();
       paused = true;
@@ -273,6 +283,7 @@ export function animate(
       return Math.max(0, elapsedAt(loop.now()));
     },
     set timeMs(value: number) {
+      if (done) return;
       elapsedMs = value;
       lastTickMs = loop.now();
       compositor?.setTimeMs(value);
@@ -281,6 +292,7 @@ export function animate(
       return speed;
     },
     set speed(value: number) {
+      if (done) return;
       elapsedMs = elapsedAt(loop.now());
       lastTickMs = loop.now();
       speed = value;

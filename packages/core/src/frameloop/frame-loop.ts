@@ -27,8 +27,10 @@ export function createFrameLoop(clock: Clock = rafClock()): FrameLoop {
   const hasWork = () =>
     phases.some((phase) => (queues.get(phase)?.size ?? 0) + (persistent.get(phase)?.size ?? 0) > 0);
 
+  let running = false;
   const runFrame = (timeMs: number) => {
     handle = null;
+    running = true;
     const frame = { timeMs, deltaMs: timeMs - lastTime };
     lastTime = timeMs;
     for (const phase of phases) {
@@ -37,6 +39,7 @@ export function createFrameLoop(clock: Clock = rafClock()): FrameLoop {
       for (const task of due) task(frame);
       for (const task of [...(persistent.get(phase) ?? [])]) task(frame);
     }
+    running = false;
     if (hasWork()) handle = clock.request(runFrame);
   };
 
@@ -51,7 +54,7 @@ export function createFrameLoop(clock: Clock = rafClock()): FrameLoop {
     schedule(phase, task, keepAlive = false) {
       const target = keepAlive ? persistent.get(phase) : queues.get(phase);
       target?.add(task);
-      if (handle === null) {
+      if (handle === null && !running) {
         lastTime = clock.now();
         handle = clock.request(runFrame);
       }

@@ -82,4 +82,57 @@ describe('WAAPI driver', () => {
     expect(selectDriver(target, ['scale', 'opacity'], {})).toBe('waapi');
     expect(selectDriver(target, ['scale'], { onUpdate: () => {} })).toBe('frame');
   });
+
+  it('plays keyframes that return to their start on the compositor', () => {
+    const clock = createManualClock();
+    const loop = createFrameLoop(clock);
+    const div = box();
+    animate(div, { opacity: [0, 1, 0] }, { loop, transition: { type: 'tween', duration: 1 } });
+    const [animation] = div.getAnimations();
+    if (!animation) throw new Error('no compositor animation');
+    animation.pause();
+    animation.currentTime = 500;
+    expect(Number(getComputedStyle(div).opacity)).toBeGreaterThan(0.9);
+  });
+
+  it('gives a key back when a newer animation takes it over', async () => {
+    const clock = createManualClock();
+    const loop = createFrameLoop(clock);
+    const div = box();
+    animate(div, { opacity: 0.5, scale: 2 }, { loop, transition: { type: 'spring', duration: 2 } });
+    clock.advance(16);
+    const newer = animate(div, { scale: 0.5 }, { loop, onUpdate: () => {} });
+    for (let ms = 0; ms < 1500; ms += 16) clock.advance(16);
+    await newer.finished;
+    expect(getComputedStyle(div).scale).toBe('0.5');
+  });
+
+  it('stays finished when paused or seeked afterwards', async () => {
+    const clock = createManualClock();
+    const loop = createFrameLoop(clock);
+    const div = box();
+    div.style.opacity = '0';
+    const controls = animate(div, { opacity: 1 }, { loop });
+    for (let ms = 0; ms < 1500; ms += 16) clock.advance(16);
+    await controls.finished;
+    controls.pause();
+    controls.timeMs = 0;
+    controls.play();
+    expect(div.getAnimations()).toHaveLength(0);
+    expect(getComputedStyle(div).opacity).toBe('1');
+  });
+
+  it('holds the first keyframe during a delay on both drivers', () => {
+    const clock = createManualClock();
+    const loop = createFrameLoop(clock);
+    const compositor = box();
+    const framed = box();
+    compositor.style.opacity = '1';
+    framed.style.opacity = '1';
+    animate(compositor, { opacity: [0.2, 1] }, { loop, delay: 1 });
+    animate(framed, { opacity: [0.2, 1] }, { loop, delay: 1, onUpdate: () => {} });
+    clock.advance(16);
+    expect(getComputedStyle(compositor).opacity).toBe('0.2');
+    expect(framed.style.opacity).toBe('0.2');
+  });
 });

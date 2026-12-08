@@ -72,4 +72,20 @@ describe('frame loop', () => {
     expect(typeof globalThis.requestAnimationFrame).toBe('undefined');
     expect(defaultFrameLoop().idle).toBe(true);
   });
+
+  it('runs each keep-alive task once per frame when work is scheduled mid-frame', () => {
+    const clock = createManualClock();
+    const loop = createFrameLoop(clock);
+    let runs = 0;
+    loop.schedule(
+      'update',
+      () => {
+        runs++;
+        loop.schedule('update', () => {});
+      },
+      true,
+    );
+    for (let frame = 0; frame < 10; frame++) clock.advance(16);
+    expect(runs).toBe(10);
+  });
 });

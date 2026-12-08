@@ -17,6 +17,10 @@
       "types": "./dist/gesture.d.ts",
       "default": "./dist/gesture.js"
     },
+    "./sequence": {
+      "types": "./dist/sequence.d.ts",
+      "default": "./dist/sequence.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

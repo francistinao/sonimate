@@ -37,3 +37,7 @@ export function createGenerator(
   const unit = spring({ from: 0, to: 1, velocity: 0, ...params });
   return tween({ keyframes, duration: unit.durationSeconds, ease: easings.easeInOut });
 }
+
+export function predictDuration(transition: Transition): number {
+  return createGenerator(transition, [0, 1], 0).durationSeconds;
+}

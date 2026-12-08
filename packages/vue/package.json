@@ -2,6 +2,15 @@
   "name": "@sonimate/vue",
   "version": "0.1.0",
   "description": "Vue directive and composables for Sonimate intents and motion",
+  "keywords": [
+    "vue",
+    "animation",
+    "motion",
+    "sound",
+    "ui-sounds",
+    "directive"
+  ],
+  "homepage": "https://sonimate.francistinao.com",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -24,6 +33,7 @@
     "url": "git+https://github.com/francistinao/sonimate.git",
     "directory": "packages/vue"
   },
+  "bugs": "https://github.com/francistinao/sonimate/issues",
   "peerDependencies": {
     "sonimate": "workspace:^",
     "vue": ">=3.5"

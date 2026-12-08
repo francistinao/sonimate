@@ -2,6 +2,18 @@
   "name": "sonimate",
   "version": "0.1.0",
   "description": "Headless motion with generated, physics-aware interface sounds",
+  "keywords": [
+    "animation",
+    "motion",
+    "spring",
+    "sound",
+    "ui-sounds",
+    "web-audio",
+    "interaction",
+    "micro-interactions",
+    "headless"
+  ],
+  "homepage": "https://sonimate.francistinao.com",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -57,13 +69,15 @@
   },
   "scripts": {
     "build": "tsdown",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "cp ../../README.md README.md"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/francistinao/sonimate.git",
     "directory": "packages/sonimate"
   },
+  "bugs": "https://github.com/francistinao/sonimate/issues",
   "dependencies": {
     "@sonimate/audio": "workspace:^",
     "@sonimate/core": "workspace:^"

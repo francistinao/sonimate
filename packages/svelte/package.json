@@ -2,6 +2,15 @@
   "name": "@sonimate/svelte",
   "version": "0.1.0",
   "description": "Svelte 5 attachments and transitions for Sonimate intents and motion",
+  "keywords": [
+    "svelte",
+    "animation",
+    "motion",
+    "sound",
+    "ui-sounds",
+    "attachments"
+  ],
+  "homepage": "https://sonimate.francistinao.com",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -24,6 +33,7 @@
     "url": "git+https://github.com/francistinao/sonimate.git",
     "directory": "packages/svelte"
   },
+  "bugs": "https://github.com/francistinao/sonimate/issues",
   "peerDependencies": {
     "sonimate": "workspace:^",
     "svelte": ">=5.29"

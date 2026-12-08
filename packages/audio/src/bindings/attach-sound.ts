@@ -1,6 +1,7 @@
 import {
   type AnimationOptions,
   type Generator,
+  type MotionRetimeEvent,
   type MotionStartEvent,
   motionEvents,
   prefersReducedMotion,
@@ -90,8 +91,26 @@ function speedLevels(generator: Generator): number[] {
   return fastest > 0 ? speeds.map((speed) => speed / fastest) : speeds;
 }
 
+interface Pending {
+  event: MotionStartEvent;
+  sound: SoundOption;
+  cancel: () => void;
+}
+
+function remaining(
+  event: MotionStartEvent,
+  sound: SoundOption,
+  retimed: MotionRetimeEvent,
+): ScheduledCue[] {
+  return planCues(event, sound).flatMap((item) => {
+    const offsetMs = item.atMs - event.startTimeMs;
+    if (offsetMs <= retimed.timeMs) return [];
+    return [{ ...item, atMs: retimed.atMs + (offsetMs - retimed.timeMs) / retimed.speed }];
+  });
+}
+
 export function attachSound(engine: AudioEngine): () => void {
-  const pending = new Map<number, () => void>();
+  const pending = new Map<number, Pending>();
   const events = motionEvents();
 
   const offStart = events.on('start', (event) => {
@@ -108,13 +127,25 @@ export function attachSound(engine: AudioEngine): () => void {
         signal: follow.signal,
       });
     }
-    pending.set(event.id, () => {
-      cancelCues();
-      follow.abort();
+    pending.set(event.id, {
+      event,
+      sound,
+      cancel: () => {
+        cancelCues();
+        follow.abort();
+      },
     });
   });
+  const offRetime = events.on('retime', (retimed) => {
+    const entry = pending.get(retimed.id);
+    if (!entry) return;
+    entry.cancel();
+    entry.cancel = () => {};
+    if (retimed.paused || retimed.speed <= 0) return;
+    entry.cancel = scheduleCues(engine, remaining(entry.event, entry.sound, retimed));
+  });
   const offInterrupt = events.on('interrupt', (event) => {
-    pending.get(event.id)?.();
+    pending.get(event.id)?.cancel();
     pending.delete(event.id);
   });
   const offSettle = events.on('settle', (event) => {
@@ -123,9 +154,10 @@ export function attachSound(engine: AudioEngine): () => void {
 
   return () => {
     offStart();
+    offRetime();
     offInterrupt();
     offSettle();
-    for (const cancel of pending.values()) cancel();
+    for (const entry of pending.values()) entry.cancel();
     pending.clear();
   };
 }

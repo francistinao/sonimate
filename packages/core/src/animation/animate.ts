@@ -254,6 +254,18 @@ export function animate(
   });
   if (isMotionValue(target)) target.emit('start');
 
+  const retime = () => {
+    const nowMs = loop.now();
+    motionEvents().emit('retime', {
+      id,
+      element: resolved.element,
+      atMs: nowMs,
+      timeMs: Math.max(0, elapsedAt(nowMs)),
+      speed,
+      paused,
+    });
+  };
+
   return {
     id,
     finished,
@@ -262,6 +274,7 @@ export function animate(
       lastTickMs = loop.now();
       paused = false;
       compositor?.play();
+      retime();
     },
     pause() {
       if (done) return;
@@ -269,6 +282,7 @@ export function animate(
       lastTickMs = loop.now();
       paused = true;
       compositor?.pause();
+      retime();
     },
     stop() {
       finish('interrupt');
@@ -287,6 +301,7 @@ export function animate(
       elapsedMs = value;
       lastTickMs = loop.now();
       compositor?.setTimeMs(value);
+      retime();
     },
     get speed() {
       return speed;
@@ -297,6 +312,7 @@ export function animate(
       lastTickMs = loop.now();
       speed = value;
       compositor?.setSpeed(value);
+      retime();
     },
   };
 }

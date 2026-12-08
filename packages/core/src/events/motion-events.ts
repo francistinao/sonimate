@@ -19,37 +19,50 @@ export interface MotionEndEvent {
   atMs: number;
 }
 
-export interface MotionEvents {
-  on(event: 'start', listener: (event: MotionStartEvent) => void): () => void;
-  on(event: 'settle' | 'interrupt', listener: (event: MotionEndEvent) => void): () => void;
-  emit(event: 'start', payload: MotionStartEvent): void;
-  emit(event: 'settle' | 'interrupt', payload: MotionEndEvent): void;
+export interface MotionRetimeEvent {
+  id: number;
+  element: Element | null;
+  atMs: number;
+  timeMs: number;
+  speed: number;
+  paused: boolean;
 }
+
+export interface MotionEventMap {
+  start: MotionStartEvent;
+  settle: MotionEndEvent;
+  interrupt: MotionEndEvent;
+  retime: MotionRetimeEvent;
+}
+
+export interface MotionEvents {
+  on<K extends keyof MotionEventMap>(
+    event: K,
+    listener: (event: MotionEventMap[K]) => void,
+  ): () => void;
+  emit<K extends keyof MotionEventMap>(event: K, payload: MotionEventMap[K]): void;
+}
+
+type Listeners = { [K in keyof MotionEventMap]: Set<(event: MotionEventMap[K]) => void> };
 
 const busKey = Symbol.for('sonimate.motion-events');
 
 function createBus(): MotionEvents {
-  const starts = new Set<(event: MotionStartEvent) => void>();
-  const ends = new Map<'settle' | 'interrupt', Set<(event: MotionEndEvent) => void>>([
-    ['settle', new Set()],
-    ['interrupt', new Set()],
-  ]);
+  const listeners: Listeners = {
+    start: new Set(),
+    settle: new Set(),
+    interrupt: new Set(),
+    retime: new Set(),
+  };
   return {
-    on(event: 'start' | 'settle' | 'interrupt', listener: (event: never) => void) {
-      const set: Set<(event: never) => void> | undefined =
-        event === 'start' ? starts : ends.get(event);
-      set?.add(listener);
+    on(event, listener) {
+      listeners[event].add(listener);
       return () => {
-        set?.delete(listener);
+        listeners[event].delete(listener);
       };
     },
-    emit(event: 'start' | 'settle' | 'interrupt', payload: MotionStartEvent | MotionEndEvent) {
-      if ('keys' in payload) {
-        for (const listener of [...starts]) listener(payload);
-        return;
-      }
-      if (event === 'start') return;
-      for (const listener of [...(ends.get(event) ?? [])]) listener(payload);
+    emit(event, payload) {
+      for (const listener of [...listeners[event]]) listener(payload);
     },
   };
 }

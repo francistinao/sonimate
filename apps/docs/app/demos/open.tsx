@@ -13,6 +13,7 @@ import {
   transitionInitial,
   transitionOf,
 } from './intent-options.ts';
+import { openReplay } from './replays.ts';
 import { autoScript } from './snippets.ts';
 import { type Demo, type DemoState, text } from './types.ts';
 
@@ -23,9 +24,18 @@ function OpenStage({ state }: { state: DemoState }) {
   });
   return (
     <>
-      <button type="button" className="mac-button" onClick={() => void sheet.show()}>
-        Share
-      </button>
+      <div className="grid place-items-center [&>*]:[grid-area:1/1]">
+        <button type="button" className="mac-button" onClick={() => void sheet.show()}>
+          Share
+        </button>
+        <div data-replay aria-hidden="true" className="demo-dialog pointer-events-none opacity-0">
+          <p className="m-0 font-semibold text-[15px]">Share “Roadmap”</p>
+          <p className="mt-1 mb-4 text-ink-soft text-[13px]">
+            Anyone with the link can view this file.
+          </p>
+          <span className="mac-button w-full justify-center">Done</span>
+        </div>
+      </div>
       <dialog ref={sheet} className="demo-dialog" aria-label="Share">
         <p className="m-0 font-semibold text-[15px]">Share “Roadmap”</p>
         <p className="mt-1 mb-4 text-ink-soft text-[13px]">
@@ -50,6 +60,11 @@ export const openDemo: Demo = {
   initial: { ...transitionInitial('smooth'), ...feedbackInitial },
   controls: [...transitionControls, ...feedbackControls],
   Stage: OpenStage,
+  tuning: {
+    defaultTransition: 'smooth',
+    moments: () => ['start'],
+    replay: (element, transition, sound) => openReplay(element, transition, sound),
+  },
   code: (state) => {
     const options = { transition: printableTransition(state, 'smooth'), ...feedbackOf(state) };
     const plain = !isCustomSpring(state);

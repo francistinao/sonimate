@@ -12,6 +12,7 @@ import {
   transitionInitial,
   transitionOf,
 } from './intent-options.ts';
+import { toggleReplay } from './replays.ts';
 import { elementIntentSnippets } from './snippets.ts';
 import type { Demo, DemoState } from './types.ts';
 
@@ -28,6 +29,7 @@ function ToggleStage({ state }: { state: DemoState }) {
       role="switch"
       aria-checked={checked}
       aria-label="Notifications"
+      data-replay
       onClick={() => setChecked((value) => !value)}
       className="relative h-[31px] w-[51px] rounded-full bg-fill transition-colors duration-200 aria-checked:bg-[#34c759]"
     >
@@ -46,6 +48,11 @@ export const toggleDemo: Demo = {
   initial: { ...transitionInitial('snappy'), ...feedbackInitial },
   controls: [...transitionControls, ...feedbackControls],
   Stage: ToggleStage,
+  tuning: {
+    defaultTransition: 'snappy',
+    moments: () => ['start'],
+    replay: (element, transition, sound) => toggleReplay(element, transition, sound),
+  },
   code: (state) =>
     elementIntentSnippets({
       intent: 'toggle',

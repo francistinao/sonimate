@@ -11,6 +11,7 @@ import {
   transitionInitial,
   transitionOf,
 } from './intent-options.ts';
+import { pressReplay } from './replays.ts';
 import { elementIntentSnippets } from './snippets.ts';
 import { type Demo, type DemoState, num } from './types.ts';
 
@@ -28,7 +29,7 @@ function PressStage({ state }: { state: DemoState }) {
     ...feedbackOf(state),
   });
   return (
-    <button ref={ref} type="button" className="mac-button">
+    <button ref={ref} type="button" className="mac-button" data-replay>
       Save changes
     </button>
   );
@@ -54,6 +55,12 @@ export const pressDemo: Demo = {
     ...feedbackControls,
   ],
   Stage: PressStage,
+  tuning: {
+    defaultTransition: 'snappy',
+    moments: () => ['start'],
+    replay: (element, transition, sound, state) =>
+      pressReplay(element, transition, sound, num(state, 'scale')),
+  },
   code: (state) =>
     elementIntentSnippets({
       intent: 'press',

@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { CurveTransition, SoundMoment } from '../lib/curve.ts';
 
 export type Value = string | number | boolean;
 export type DemoState = Readonly<Record<string, Value>>;
@@ -26,6 +27,17 @@ export interface Snippets {
   js: string;
 }
 
+export interface Tuning {
+  defaultTransition: 'smooth' | 'snappy' | 'bouncy';
+  moments(state: DemoState): readonly SoundMoment[];
+  replay(
+    element: HTMLElement,
+    transition: CurveTransition,
+    sound: boolean,
+    state: DemoState,
+  ): Promise<void>;
+}
+
 export interface Demo {
   id: string;
   title: string;
@@ -34,6 +46,7 @@ export interface Demo {
   controls: readonly Control[];
   Stage: ComponentType<{ state: DemoState }>;
   code(state: DemoState): Snippets;
+  tuning?: Tuning;
 }
 
 export function text(state: DemoState, key: string): string {

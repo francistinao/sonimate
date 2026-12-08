@@ -1,7 +1,22 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
+import { useAnimate } from '../use-animate.ts';
+
+const visibleMs = 3000;
 
 export function Toast({ message }: { message: string }) {
   const [visible, setVisible] = useState(false);
+  const [ref, run] = useAnimate();
+
+  useLayoutEffect(() => {
+    if (!visible) return;
+    run({ translate: ['-50% 16px', '-50% 0px'], opacity: [0, 1] }, { transition: 'snappy' });
+    const timer = setTimeout(() => {
+      const exit = run({ translate: '-50% 16px', opacity: 0 }, { transition: 'smooth' });
+      void exit?.finished.then(() => setVisible(false));
+    }, visibleMs);
+    return () => clearTimeout(timer);
+  }, [visible, run]);
+
   return (
     <>
       <button
@@ -13,7 +28,7 @@ export function Toast({ message }: { message: string }) {
         Show toast
       </button>
       {visible && (
-        <output className="toast" data-testid="toast">
+        <output ref={ref} className="toast" data-testid="toast">
           {message}
         </output>
       )}

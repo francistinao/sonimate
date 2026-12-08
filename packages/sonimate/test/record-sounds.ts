@@ -3,6 +3,7 @@ import { configureAudio } from '@sonimate/audio';
 export interface SoundCall {
   cue: string;
   element: Element | undefined;
+  atMs: number | undefined;
   aborted: boolean;
 }
 
@@ -25,7 +26,12 @@ export function recordSounds(): RecordedSounds {
     };
   };
   engine.play = async (cue, options) => {
-    const call: SoundCall = { cue, element: options?.element, aborted: false };
+    const call: SoundCall = {
+      cue,
+      element: options?.element,
+      atMs: options?.atMs,
+      aborted: false,
+    };
     calls.push(call);
     options?.signal?.addEventListener('abort', () => {
       call.aborted = true;

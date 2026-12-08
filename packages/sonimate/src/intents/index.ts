@@ -6,12 +6,14 @@ export {
   isIntentName,
 } from './attach-intent.ts';
 export { type DragIntentOptions, drag } from './drag.ts';
+export { type EnterOptions, enter } from './enter.ts';
 export { error } from './error.ts';
 export { notify } from './notify.ts';
 export { open } from './open.ts';
 export { press } from './press.ts';
 export { success } from './success.ts';
 export { type ToggleOptions, toggle } from './toggle.ts';
+export { type TransitionControls, transition } from './transition.ts';
 export type {
   DisclosureControls,
   IntentControls,

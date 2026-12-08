@@ -1,0 +1,28 @@
+import { materials } from '@sonimate/audio';
+import { describe, expect, it } from 'vitest';
+import * as examples from './examples.ts';
+
+const all = Object.entries(examples);
+
+describe('example choreographies', () => {
+  it('ships bell, heart, check, trash, send and bookmark', () => {
+    expect(all.map(([name]) => name).sort()).toEqual(
+      ['bell', 'bookmark', 'check', 'heart', 'send', 'trash'].sort(),
+    );
+  });
+
+  it.each(all)('%s strikes known materials inside its duration', (_, choreography) => {
+    expect(Object.keys(choreography.parts).length).toBeGreaterThan(0);
+    expect(choreography.strikes.length).toBeGreaterThan(0);
+    for (const strike of choreography.strikes) {
+      expect(Object.hasOwn(materials, strike.material)).toBe(true);
+      expect(strike.atSeconds).toBeGreaterThanOrEqual(0);
+      expect(strike.atSeconds).toBeLessThan(choreography.duration);
+    }
+  });
+
+  it('gives every choreography its own sound id', () => {
+    const names = all.map(([, choreography]) => choreography.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+});

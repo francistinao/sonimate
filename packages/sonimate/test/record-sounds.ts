@@ -1,10 +1,11 @@
-import { configureAudio } from '@sonimate/audio';
+import { type Cue, configureAudio } from '@sonimate/audio';
 
 export interface SoundCall {
   cue: string;
   element: Element | undefined;
   atMs: number | undefined;
   aborted: boolean;
+  strikes?: Cue;
 }
 
 export interface RecordedSounds {
@@ -31,6 +32,20 @@ export function recordSounds(): RecordedSounds {
       element: options?.element,
       atMs: options?.atMs,
       aborted: false,
+    };
+    calls.push(call);
+    options?.signal?.addEventListener('abort', () => {
+      call.aborted = true;
+    });
+    return null;
+  };
+  engine.playCue = async (id, strikes, options) => {
+    const call: SoundCall = {
+      cue: id,
+      element: options?.element,
+      atMs: options?.atMs,
+      aborted: false,
+      strikes,
     };
     calls.push(call);
     options?.signal?.addEventListener('abort', () => {

@@ -1,0 +1,265 @@
+import { motionEvents } from '../events/motion-events.ts';
+import { defaultFrameLoop } from '../frameloop/frame-loop.ts';
+import type { Generator } from '../generators/types.ts';
+import { isMotionValue, resolveTarget } from '../targets/registry.ts';
+import type { Keyframe } from '../targets/types.ts';
+import { isColor, mixColor } from '../utils/color.ts';
+import {
+  assertCompatible,
+  formatValue,
+  type ParsedValue,
+  parseValue,
+} from '../utils/parse-value.ts';
+import { frameDriver } from './drivers/frame.ts';
+import { createGenerator } from './transition.ts';
+import type { AnimationControls, AnimationOptions } from './types.ts';
+
+interface Channel {
+  key: string;
+  generators: Generator[];
+  format: (values: readonly number[]) => string | number;
+  startValue: string | number;
+  numeric: boolean;
+}
+
+interface Sample {
+  values: number[];
+  velocities: number[];
+}
+
+interface Running {
+  sample(key: string): Sample | null;
+  release(key: string): void;
+}
+
+const active = new WeakMap<object, Map<string, Running>>();
+let nextId = 1;
+
+function padTo(parsed: ParsedValue, count: number): ParsedValue {
+  if (parsed.numbers.length >= count || parsed.numbers.length === 0) return parsed;
+  const numbers = [...parsed.numbers];
+  const template = [...parsed.template];
+  const tail = template.pop() ?? '';
+  while (numbers.length < count) {
+    numbers.push(0);
+    template.push(`${tail} `);
+  }
+  template[template.length - 1] = (template[template.length - 1] ?? '').trimEnd();
+  template.push(tail);
+  return { numbers, template };
+}
+
+function buildChannel(
+  key: string,
+  frames: readonly Keyframe[],
+  current: Keyframe,
+  carried: Sample | null,
+  options: AnimationOptions,
+): Channel {
+  const transition = options.transition ?? 'smooth';
+  const list = frames.length === 1 ? [current, ...frames] : [...frames];
+  const last = list[list.length - 1] ?? current;
+
+  if (typeof last === 'string' && isColor(last)) {
+    const from = String(list[0] ?? last);
+    const to = last;
+    const progress = createGenerator(transition, [0, 1], 0);
+    return {
+      key,
+      generators: [progress],
+      numeric: false,
+      startValue: from,
+      format: ([p = 0]) => mixColor(isColor(from) ? from : to, to, p),
+    };
+  }
+
+  const target = parseValue(last);
+  const parsed = list.map((frame, index) => {
+    const value = parseValue(frame);
+    const shaped = index === 0 && frames.length === 1 ? padTo(value, target.numbers.length) : value;
+    assertCompatible(key, shaped, target);
+    return shaped;
+  });
+  const template = target.template.every((part) => part === '') ? (parsed[0] ?? target) : target;
+  const plain = template.template.every((part) => part === '');
+  const generators = target.numbers.map((_, index) => {
+    const frameNumbers =
+      frames.length === 1 && carried
+        ? [carried.values[index] ?? 0, ...parsed.slice(1).map((p) => p.numbers[index] ?? 0)]
+        : parsed.map((p) => p.numbers[index] ?? 0);
+    return createGenerator(transition, frameNumbers, carried?.velocities[index] ?? 0);
+  });
+  const format = (values: readonly number[]) =>
+    plain && values.length === 1 ? (values[0] ?? 0) : formatValue(template, values);
+  const firstNumbers = generators.map((generator) => generator.next(0).value);
+  return { key, generators, numeric: true, startValue: format(firstNumbers), format };
+}
+
+export function animate(
+  target: unknown,
+  keyframes: Readonly<Record<string, Keyframe | readonly Keyframe[]>>,
+  options: AnimationOptions = {},
+): AnimationControls {
+  const resolved = resolveTarget(target);
+  const loop = options.loop ?? defaultFrameLoop();
+  const id = nextId++;
+  const identity = typeof target === 'object' && target !== null ? target : resolved;
+  const owned = active.get(identity) ?? new Map<string, Running>();
+  active.set(identity, owned);
+
+  const channels = new Map<string, Channel>();
+  for (const [key, value] of Object.entries(keyframes)) {
+    const frames: readonly Keyframe[] = Array.isArray(value) ? value : [value];
+    const previous = owned.get(key);
+    const carried = previous?.sample(key) ?? null;
+    const current = resolved.read(key);
+    channels.set(key, buildChannel(key, frames, current, carried, options));
+  }
+  for (const key of channels.keys()) owned.get(key)?.release(key);
+
+  const delayMs = (options.delay ?? 0) * 1000;
+  let elapsedMs = -delayMs;
+  let lastTickMs = loop.now();
+  let speed = 1;
+  let paused = false;
+  let done = false;
+  let resolveFinished: () => void = () => {};
+  const finished = new Promise<void>((resolve) => {
+    resolveFinished = resolve;
+  });
+
+  const elapsedAt = (nowMs: number) =>
+    paused ? elapsedMs : elapsedMs + (nowMs - lastTickMs) * speed;
+  const secondsAt = (nowMs: number) => Math.max(0, elapsedAt(nowMs)) / 1000;
+
+  const valuesAt = (seconds: number) => {
+    const output: Record<string, string | number> = {};
+    for (const channel of channels.values()) {
+      output[channel.key] = channel.format(
+        channel.generators.map((generator) => generator.next(seconds).value),
+      );
+    }
+    return output;
+  };
+
+  const longest = [...channels.values()]
+    .flatMap((channel) => channel.generators)
+    .reduce<Generator | null>(
+      (best, generator) =>
+        best === null || generator.durationSeconds > best.durationSeconds ? generator : best,
+      null,
+    );
+
+  let pending: Record<string, string | number> | null = null;
+  const finish = (reason: 'settle' | 'interrupt') => {
+    if (done) return;
+    done = true;
+    driver.stop();
+    for (const key of channels.keys()) {
+      if (owned.get(key) === running) owned.delete(key);
+    }
+    motionEvents().emit(reason, { id, element: resolved.element, atMs: loop.now() });
+    if (isMotionValue(target)) target.emit('settle');
+    resolveFinished();
+  };
+
+  const running: Running = {
+    sample(key) {
+      const channel = channels.get(key);
+      if (!channel || !channel.numeric || done) return null;
+      const seconds = secondsAt(loop.now());
+      const states = channel.generators.map((generator) => generator.next(seconds));
+      return {
+        values: states.map((state) => state.value),
+        velocities: states.map((state) => state.velocity),
+      };
+    },
+    release(key) {
+      channels.delete(key);
+      if (channels.size === 0) finish('interrupt');
+    },
+  };
+  for (const key of channels.keys()) owned.set(key, running);
+
+  const driver = frameDriver(
+    loop,
+    (nowMs) => {
+      if (resolved.element && !resolved.element.isConnected) {
+        finish('interrupt');
+        return;
+      }
+      if (!paused) elapsedMs += (nowMs - lastTickMs) * speed;
+      lastTickMs = nowMs;
+      if (elapsedMs < 0) return;
+      const seconds = elapsedMs / 1000;
+      pending = valuesAt(seconds);
+      const settled = [...channels.values()].every((channel) =>
+        channel.generators.every((generator) => generator.next(seconds).done),
+      );
+      if (settled) {
+        resolved.write(pending);
+        options.onUpdate?.(pending);
+        pending = null;
+        finish('settle');
+      }
+    },
+    () => {
+      if (!pending) return;
+      resolved.write(pending);
+      options.onUpdate?.(pending);
+      pending = null;
+    },
+  );
+
+  motionEvents().emit('start', {
+    id,
+    element: resolved.element,
+    target,
+    keys: [...channels.keys()],
+    startTimeMs: lastTickMs + delayMs,
+    durationSeconds: longest?.durationSeconds ?? 0,
+    peaks: longest?.peaks ?? [],
+    generators: new Map([...channels].map(([key, channel]) => [key, channel.generators])),
+    options,
+  });
+  if (isMotionValue(target)) target.emit('start');
+
+  return {
+    id,
+    finished,
+    play() {
+      if (!paused) return;
+      lastTickMs = loop.now();
+      paused = false;
+    },
+    pause() {
+      elapsedMs = elapsedAt(loop.now());
+      lastTickMs = loop.now();
+      paused = true;
+    },
+    stop() {
+      finish('interrupt');
+    },
+    cancel() {
+      const start: Record<string, string | number> = {};
+      for (const channel of channels.values()) start[channel.key] = channel.startValue;
+      resolved.write(start);
+      finish('interrupt');
+    },
+    get timeMs() {
+      return Math.max(0, elapsedAt(loop.now()));
+    },
+    set timeMs(value: number) {
+      elapsedMs = value;
+      lastTickMs = loop.now();
+    },
+    get speed() {
+      return speed;
+    },
+    set speed(value: number) {
+      elapsedMs = elapsedAt(loop.now());
+      lastTickMs = loop.now();
+      speed = value;
+    },
+  };
+}

@@ -1,4 +1,12 @@
+export { animate } from './animation/animate.ts';
 export { toLinearEasing } from './animation/linear-easing.ts';
+export type { AnimationControls, AnimationOptions, Transition } from './animation/types.ts';
+export {
+  type MotionEndEvent,
+  type MotionEvents,
+  type MotionStartEvent,
+  motionEvents,
+} from './events/motion-events.ts';
 export { type Clock, rafClock } from './frameloop/clock.ts';
 export {
   createFrameLoop,

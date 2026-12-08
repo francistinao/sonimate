@@ -19,7 +19,9 @@ export function defineTarget(
   custom.unshift({ test, create });
 }
 
-const isMotionValue = (target: unknown): target is MotionValue<number> | MotionValue<string> =>
+export const isMotionValue = (
+  target: unknown,
+): target is MotionValue<number> | MotionValue<string> =>
   typeof target === 'object' &&
   target !== null &&
   'getVelocity' in target &&

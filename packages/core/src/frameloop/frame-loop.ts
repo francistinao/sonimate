@@ -9,6 +9,7 @@ export interface FrameInfo {
 
 export interface FrameLoop {
   schedule(phase: Phase, task: (frame: FrameInfo) => void, keepAlive?: boolean): () => void;
+  now(): number;
   readonly timeMs: number;
   readonly idle: boolean;
 }
@@ -40,6 +41,7 @@ export function createFrameLoop(clock: Clock = rafClock()): FrameLoop {
   };
 
   return {
+    now: () => clock.now(),
     get timeMs() {
       return lastTime;
     },

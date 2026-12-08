@@ -74,6 +74,16 @@ function showToast() {
       </button>
     </section>
     <section>
+      <h2>Drag</h2>
+      <div class="slider" data-testid="slider">
+        <div
+          v-sonimate="{ intent: 'drag', axis: 'x', bounds: { left: 0, right: 240 }, snap: { x: [0, 80, 160, 240] } }"
+          class="slider-knob"
+          data-testid="slider-knob"
+        />
+      </div>
+    </section>
+    <section>
       <h2>Sheet</h2>
       <button type="button" class="button" data-testid="sheet-trigger" @click="sheet.show()">
         Open sheet

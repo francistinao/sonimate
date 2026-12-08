@@ -1,12 +1,12 @@
 import {
   type AnyIntentControls,
+  type AnyIntentOptions,
   attachIntent,
   type IntentName,
-  type IntentOptions,
 } from 'sonimate/intents';
 import type { ObjectDirective } from 'vue';
 
-export type SonimateBinding = IntentName | ({ intent: IntentName } & IntentOptions);
+export type SonimateBinding = IntentName | ({ intent: IntentName } & AnyIntentOptions);
 
 interface Bound {
   key: string;

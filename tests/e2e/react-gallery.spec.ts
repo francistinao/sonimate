@@ -171,3 +171,19 @@ test('form shakes an invalid email and confirms a valid one', async ({ page }) =
   await expect(page.getByTestId('email-saved')).toBeVisible();
   await expect(field).toHaveAttribute('aria-invalid', 'false');
 });
+
+test('slider knob drags and snaps to the nearest stop', async ({ page }) => {
+  await page.addInitScript(watchVoices);
+  await page.goto('/');
+  const knob = page.getByTestId('slider-knob');
+  const box = await knob.boundingBox();
+  if (!box) throw new Error('no knob');
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + 20, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 120, y, { steps: 10 });
+  await page.waitForTimeout(200);
+  await page.mouse.up();
+  await expect.poll(() => styleOf(knob, 'translate')).toBe('80px');
+  await expect.poll(async () => (await voiceRecord(page)).most).toBeGreaterThan(0);
+});

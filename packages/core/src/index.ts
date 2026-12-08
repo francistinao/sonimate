@@ -3,7 +3,9 @@ export { toLinearEasing } from './animation/linear-easing.ts';
 export type { AnimationControls, AnimationOptions, Transition } from './animation/types.ts';
 export {
   type MotionEndEvent,
+  type MotionEventMap,
   type MotionEvents,
+  type MotionRetimeEvent,
   type MotionStartEvent,
   motionEvents,
 } from './events/motion-events.ts';

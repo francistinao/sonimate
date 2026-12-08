@@ -41,6 +41,7 @@ function recording(engine: AudioEngine) {
       call.voice = await engine.play(cue, options);
       return call.voice;
     },
+    followLive: (name, options) => engine.followLive(name, options),
     follow(name, options) {
       const entry = { aborted: false };
       follows.push(entry);
@@ -152,6 +153,31 @@ describe('attachSound', () => {
         .map((call) => call.cue)
         .sort(),
     ).toEqual(['drop', 'tap']);
+  });
+
+  it('drops pending sounds while paused', async () => {
+    const { loop, audio } = setup();
+    const controls = animate({ x: 0 }, { x: 100 }, { loop, sound: { settle: 'tap' } });
+    await settled();
+    controls.pause();
+    await settled();
+    expect(audio.live()).toEqual([]);
+  });
+
+  it('reschedules the remaining sounds when resumed at a new speed', async () => {
+    const { clock, loop, audio, starts } = setup();
+    const controls = animate({ x: 0 }, { x: 100 }, { loop, sound: { settle: 'tap' } });
+    await settled();
+    const durationMs = (starts[0]?.durationSeconds ?? 0) * 1000;
+    clock.advance(100);
+    controls.pause();
+    clock.advance(1000);
+    controls.speed = 2;
+    controls.play();
+    await settled();
+    const [settle] = audio.live();
+    expect(settle?.cue).toBe('tap');
+    expect(Math.abs((settle?.atMs ?? 0) - (2100 + (durationMs - 100) / 2))).toBeLessThan(1);
   });
 
   it('stays quiet with sound turned off', async () => {

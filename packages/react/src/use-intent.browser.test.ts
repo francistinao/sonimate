@@ -27,6 +27,18 @@ function PressButton({ label, sound }: { label: string; sound?: boolean }) {
   );
 }
 
+function Knob() {
+  return createElement('div', {
+    'data-testid': 'knob',
+    style: { width: 40, height: 40 },
+    ref: useIntent<HTMLDivElement>('drag', {
+      axis: 'x',
+      bounds: { left: 0, right: 30 },
+      elastic: false,
+    }),
+  });
+}
+
 const sheetRef: { current: IntentRef<HTMLDialogElement> | null } = { current: null };
 
 function Sheet() {
@@ -70,6 +82,26 @@ describe('useIntent', () => {
     container.querySelector('button')?.dispatchEvent(new PointerEvent('pointerdown'));
     await sounds.settle(20);
     expect(sounds.calls).toEqual([]);
+  });
+
+  it('passes intent specific options through', () => {
+    recordSounds();
+    const container = render(createElement(Knob));
+    const knob = container.querySelector('[data-testid="knob"]');
+    const at = (type: string, x: number, y: number) =>
+      knob?.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: 3,
+          isPrimary: true,
+          clientX: x,
+          clientY: y,
+        }),
+      );
+    at('pointerdown', 0, 0);
+    at('pointermove', 80, 50);
+    at('pointerup', 80, 50);
+    expect(knob instanceof HTMLElement ? knob.style.translate : '').toBe('30px');
   });
 
   it('disposes on unmount', async () => {

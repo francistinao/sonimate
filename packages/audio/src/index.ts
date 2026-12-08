@@ -1,3 +1,11 @@
+export { soft } from './palette/soft.ts';
+export type {
+  Category,
+  CueName,
+  FollowSound,
+  Palette,
+  PaletteCue,
+} from './palette/types.ts';
 export type { Cue, CueRenderOptions, Strike } from './sources/cue.ts';
 export { compressPitch, renderCue } from './sources/cue.ts';
 export type { Material, MaterialName, Mode } from './sources/materials.ts';

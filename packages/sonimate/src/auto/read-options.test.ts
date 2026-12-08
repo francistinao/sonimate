@@ -23,4 +23,26 @@ describe('readOptions', () => {
     });
     expect(readOptions({ sonimateTrigger: 'sometimes' })).toEqual({});
   });
+
+  it('reads swipe and pull options', () => {
+    expect(
+      readOptions({
+        sonimateAxis: 'x',
+        sonimateDirections: 'left  right',
+        sonimateReveal: '72',
+        sonimateThreshold: '0.3',
+      }),
+    ).toEqual({ axis: 'x', directions: ['left', 'right'], reveal: 72, threshold: 0.3 });
+  });
+
+  it('drops unknown directions and non-numeric sizes', () => {
+    expect(
+      readOptions({
+        sonimateAxis: 'z',
+        sonimateDirections: 'left sideways',
+        sonimateReveal: 'wide',
+        sonimateThreshold: '',
+      }),
+    ).toEqual({ directions: ['left'] });
+  });
 });

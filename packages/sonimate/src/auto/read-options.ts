@@ -1,19 +1,37 @@
+import type { Travel } from '@sonimate/audio';
 import type { EffectTrigger } from '../intents/effect.ts';
 import type { IntentOptions } from '../intents/types.ts';
 
 const presets = ['smooth', 'snappy', 'bouncy'] as const;
 const triggers: readonly EffectTrigger[] = ['click', 'hover', 'in-view', 'mount', 'manual'];
+const axes = ['x', 'y'] as const;
+const travels: readonly Travel[] = ['left', 'right', 'up', 'down'];
 
 export interface AutoIntentOptions extends IntentOptions {
   effectName?: string;
   trigger?: EffectTrigger;
+  axis?: 'x' | 'y';
+  directions?: readonly Travel[];
+  reveal?: number;
+  threshold?: number;
 }
+
+const numberOf = (value: string | undefined) => {
+  const parsed = value?.trim() ? Number(value) : Number.NaN;
+  return Number.isFinite(parsed) ? parsed : undefined;
+};
 
 export function readOptions(
   dataset: Readonly<Record<string, string | undefined>>,
 ): AutoIntentOptions {
   const transition = presets.find((preset) => preset === dataset.sonimateTransition);
   const trigger = triggers.find((option) => option === dataset.sonimateTrigger);
+  const axis = axes.find((option) => option === dataset.sonimateAxis);
+  const directions = dataset.sonimateDirections
+    ?.split(/\s+/)
+    .flatMap((word) => travels.filter((travel) => travel === word));
+  const reveal = numberOf(dataset.sonimateReveal);
+  const threshold = numberOf(dataset.sonimateThreshold);
   const effectName = dataset.sonimateEffect;
   return {
     ...(dataset.sonimateSound === 'false' ? { sound: false } : {}),
@@ -21,5 +39,9 @@ export function readOptions(
     ...(transition ? { transition } : {}),
     ...(effectName ? { effectName } : {}),
     ...(trigger ? { trigger } : {}),
+    ...(axis ? { axis } : {}),
+    ...(directions?.length ? { directions } : {}),
+    ...(reveal === undefined ? {} : { reveal }),
+    ...(threshold === undefined ? {} : { threshold }),
   };
 }

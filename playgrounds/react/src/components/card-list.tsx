@@ -1,21 +1,11 @@
-import { animate } from 'sonimate';
-
-const staggerSeconds = 0.04;
-
-const enter = (index: number) => (node: HTMLLIElement) => {
-  const controls = animate(
-    node,
-    { opacity: [0, 1], translate: ['0 8px', '0 0px'] },
-    { transition: 'smooth', delay: index * staggerSeconds, sound: { start: 'tick' } },
-  );
-  return () => controls.stop();
-};
+import { useIntent } from '@sonimate/react';
 
 export function CardList({ items }: { items: readonly string[] }) {
+  const list = useIntent<HTMLUListElement>('enter');
   return (
-    <ul className="cards" data-testid="card-list">
-      {items.map((item, index) => (
-        <li key={item} ref={enter(index)} className="card">
+    <ul ref={list} className="cards" data-testid="card-list">
+      {items.map((item) => (
+        <li key={item} className="card">
           {item}
         </li>
       ))}

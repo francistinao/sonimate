@@ -1,8 +1,100 @@
 [
   {
-    "name": "@sonimate/core",
-    "path": "packages/core/dist/index.js",
+    "name": "@sonimate/core with all subpaths",
+    "path": [
+      "packages/core/dist/index.js",
+      "packages/core/dist/gesture.js",
+      "packages/core/dist/sequence.js",
+      "packages/core/dist/presence.js",
+      "packages/core/dist/in-view.js",
+      "packages/core/dist/layout.js",
+      "packages/core/dist/scroll.js"
+    ],
     "limit": "25 KB",
+    "brotli": true
+  },
+  {
+    "name": "@sonimate/core { animate, spring }",
+    "path": "packages/core/dist/index.js",
+    "import": "{ animate, spring }",
+    "limit": "6 KB",
+    "brotli": true
+  },
+  {
+    "name": "@sonimate/audio",
+    "path": "packages/audio/dist/index.js",
+    "ignore": ["@sonimate/core"],
+    "limit": "10 KB",
+    "brotli": true
+  },
+  {
+    "name": "sonimate (core + audio + viewTransition)",
+    "path": "packages/sonimate/dist/index.js",
+    "limit": "15 KB",
+    "brotli": true
+  },
+  {
+    "name": "sonimate/intents",
+    "path": "packages/sonimate/dist/intents.js",
+    "ignore": ["@sonimate/core", "@sonimate/audio"],
+    "limit": "7.4 KB",
+    "brotli": true
+  },
+  {
+    "name": "sonimate/auto",
+    "path": "packages/sonimate/dist/auto.js",
+    "ignore": ["@sonimate/core", "@sonimate/audio"],
+    "limit": "8.6 KB",
+    "brotli": true
+  },
+  {
+    "name": "sonimate/icons",
+    "path": "packages/sonimate/dist/icons.js",
+    "ignore": ["@sonimate/core", "@sonimate/audio"],
+    "limit": "3 KB",
+    "brotli": true
+  },
+  {
+    "name": "@sonimate/react",
+    "path": "packages/react/dist/index.js",
+    "ignore": ["react", "sonimate"],
+    "limit": "2 KB",
+    "brotli": true
+  },
+  {
+    "name": "@sonimate/vue",
+    "path": "packages/vue/dist/index.js",
+    "ignore": ["vue", "sonimate"],
+    "limit": "2 KB",
+    "brotli": true
+  },
+  {
+    "name": "@sonimate/svelte",
+    "path": "packages/svelte/dist/index.js",
+    "ignore": ["svelte", "sonimate"],
+    "limit": "2 KB",
+    "brotli": true
+  },
+  {
+    "name": "@sonimate/solid",
+    "path": "packages/solid/dist/index.js",
+    "ignore": ["solid-js", "@solidjs/web", "sonimate"],
+    "limit": "2 KB",
+    "brotli": true
+  },
+  {
+    "name": "sonimate/effects",
+    "path": "packages/sonimate/dist/effects.js",
+    "ignore": ["@sonimate/core", "@sonimate/audio"],
+    "limit": "4 KB",
+    "brotli": true
+  },
+  {
+    "name": "@sonimate/audio { crisp }",
+    "path": "packages/audio/dist/index.js",
+    "import": "{ crisp }",
+    "ignore": ["@sonimate/core"],
+    "limit": "2 KB",
     "brotli": true
   }
 ]

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sonimate auto playground</title>
+  </head>
+  <body>
+    <main class="gallery" data-testid="gallery" data-active-voices="0">
+      <h1>Sonimate auto playground</h1>
+      <section>
+        <h2>Press</h2>
+        <button type="button" class="button" data-sonimate="press" data-testid="press-button">
+          Save changes
+        </button>
+      </section>
+      <section>
+        <h2>Toggle</h2>
+        <button
+          type="button"
+          role="switch"
+          class="switch"
+          aria-checked="false"
+          aria-label="Notifications"
+          data-sonimate="toggle"
+          data-testid="toggle-switch"
+        >
+          <span class="switch-thumb" data-part="thumb" data-testid="toggle-thumb"></span>
+        </button>
+      </section>
+      <section>
+        <h2>Sheet</h2>
+        <button type="button" class="button" data-testid="sheet-trigger">Open sheet</button>
+        <dialog class="sheet" data-sonimate="open" data-testid="sheet">
+          <h3>Share</h3>
+          <p>Anyone with the link can view this file.</p>
+          <form method="dialog">
+            <button type="submit" class="button" data-testid="sheet-close">Done</button>
+          </form>
+        </dialog>
+      </section>
+      <section>
+        <h2>Success</h2>
+        <button
+          type="button"
+          class="button"
+          data-sonimate="success"
+          data-sonimate-on="click"
+          data-testid="success-button"
+        >
+          Publish
+        </button>
+      </section>
+      <section>
+        <h2>List</h2>
+        <ul class="cards" data-sonimate="enter" data-testid="card-list">
+          <li class="card">Inbox</li>
+          <li class="card">Drafts</li>
+          <li class="card">Sent</li>
+          <li class="card">Archive</li>
+          <li class="card">Trash</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Effects</h2>
+        <div
+          class="card"
+          data-sonimate="effect"
+          data-sonimate-effect="nudge"
+          data-sonimate-trigger="hover"
+          data-testid="effect-target"
+        >
+          Hover me
+        </div>
+      </section>
+      <section>
+        <h2>Swipe</h2>
+        <div class="swipe-list">
+          <ul data-testid="swipe-list">
+            <li class="swipe-card" data-sonimate="swipe">Lunch on Friday?</li>
+            <li class="swipe-card" data-sonimate="swipe">Deploy finished</li>
+            <li class="swipe-card" data-sonimate="swipe">Review requested</li>
+          </ul>
+          <button type="button" data-testid="swipe-undo" disabled>Undo</button>
+        </div>
+      </section>
+      <section>
+        <h2>Swipe to delete</h2>
+        <div data-testid="delete-slot">
+          <div class="delete-row" data-testid="delete-row">
+            <button type="button" class="delete-action" data-testid="delete-action">Delete</button>
+            <div
+              class="delete-row-face"
+              data-sonimate="swipe"
+              data-sonimate-directions="left"
+              data-sonimate-reveal="72"
+              data-testid="delete-row-face"
+            >
+              Weekly report.pdf
+            </div>
+          </div>
+        </div>
+        <button type="button" data-testid="delete-restore" hidden>Restore</button>
+      </section>
+      <section>
+        <h2>Card stack</h2>
+        <div class="card-stack">
+          <div class="stack" data-testid="stack"></div>
+          <button type="button" data-testid="stack-reset">Reset</button>
+        </div>
+      </section>
+      <section>
+        <h2>Morph</h2>
+        <div class="morph-demo">
+          <button type="button" class="button" data-testid="morph-toggle">Show as list</button>
+          <ul class="morph-board grid" data-testid="morph-board" data-layout="grid">
+            <li>Photos</li>
+            <li>Music</li>
+            <li>Notes</li>
+            <li>Maps</li>
+            <li>Mail</li>
+            <li>Files</li>
+          </ul>
+        </div>
+      </section>
+      <section>
+        <h2>Pull to refresh</h2>
+        <div class="pull-panel" data-sonimate="pull" data-testid="pull-panel">
+          <ul>
+            <li data-testid="refreshed-at">Not refreshed yet</li>
+            <li>Design sync</li>
+            <li>Standup notes</li>
+            <li>Release checklist</li>
+            <li>Retro</li>
+          </ul>
+        </div>
+      </section>
+      <section>
+        <h2>Pages</h2>
+        <div class="route">
+          <label>
+            Page style
+            <select data-testid="route-style">
+              <option value="crossfade">crossfade</option>
+              <option value="push">push</option>
+              <option value="pop">pop</option>
+              <option value="zoom">zoom</option>
+              <option value="cover">cover</option>
+              <option value="reveal">reveal</option>
+            </select>
+          </label>
+          <button type="button" class="button" data-testid="route-next">Next page</button>
+          <article class="route-page" data-testid="route-page"><h3>Overview</h3></article>
+        </div>
+      </section>
+      <section>
+        <h2>Effect gallery</h2>
+        <div class="effect-gallery" data-testid="effect-gallery"></div>
+      </section>
+      <section>
+        <h2>Added later</h2>
+        <button type="button" class="button" data-testid="add-button">Add a button</button>
+        <div data-testid="added"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

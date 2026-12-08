@@ -1,0 +1,400 @@
+[
+  {
+    "slug": "introduction",
+    "group": "Get started",
+    "title": "Introduction",
+    "description": "What Sonimate is, and what it does for your interface.",
+    "headings": [
+      {
+        "id": "why-it-helps",
+        "text": "Why it helps"
+      },
+      {
+        "id": "where-to-go-next",
+        "text": "Where to go next"
+      }
+    ]
+  },
+  {
+    "slug": "installation",
+    "group": "Get started",
+    "title": "Installation",
+    "description": "Add Sonimate to a React, Vue, Svelte, Solid or plain HTML project.",
+    "headings": [
+      {
+        "id": "react",
+        "text": "React"
+      },
+      {
+        "id": "vue",
+        "text": "Vue"
+      },
+      {
+        "id": "svelte",
+        "text": "Svelte"
+      },
+      {
+        "id": "solid",
+        "text": "Solid"
+      },
+      {
+        "id": "plain-html-blade-or-inertia",
+        "text": "Plain HTML, Blade or Inertia"
+      },
+      {
+        "id": "turn-on-sound",
+        "text": "Turn on sound"
+      }
+    ]
+  },
+  {
+    "slug": "quick-start",
+    "group": "Get started",
+    "title": "Quick start",
+    "description": "Your first pressed button, toggle and sheet in five minutes.",
+    "headings": []
+  },
+  {
+    "slug": "react",
+    "group": "Frameworks",
+    "title": "React",
+    "description": "useIntent returns a ref. Put it on any element.",
+    "headings": [
+      {
+        "id": "exit-animations",
+        "text": "Exit animations"
+      }
+    ]
+  },
+  {
+    "slug": "vue",
+    "group": "Frameworks",
+    "title": "Vue",
+    "description": "The v-sonimate directive, useIntent and transition hooks.",
+    "headings": [
+      {
+        "id": "transition-hooks",
+        "text": "Transition hooks"
+      }
+    ]
+  },
+  {
+    "slug": "svelte",
+    "group": "Frameworks",
+    "title": "Svelte",
+    "description": "intent() returns an attachment for {@attach}, plus enter and exit transitions.",
+    "headings": [
+      {
+        "id": "exit-animations",
+        "text": "Exit animations"
+      }
+    ]
+  },
+  {
+    "slug": "solid",
+    "group": "Frameworks",
+    "title": "Solid",
+    "description": "intent() returns a ref, plus a Presence component for exits.",
+    "headings": [
+      {
+        "id": "exit-animations",
+        "text": "Exit animations"
+      }
+    ]
+  },
+  {
+    "slug": "html",
+    "group": "Frameworks",
+    "title": "HTML & Blade",
+    "description": "No build step: data attributes and one script tag.",
+    "headings": []
+  },
+  {
+    "slug": "press",
+    "group": "Intents",
+    "title": "Press",
+    "description": "Makes any button feel pressed: it dips quickly on pointer down, springs back with your transition on release and clicks softly.",
+    "headings": []
+  },
+  {
+    "slug": "toggle",
+    "group": "Intents",
+    "title": "Toggle",
+    "description": "Slides a switch thumb with a spring and plays an on or off click. It follows aria-checked, so it works with any state library.",
+    "headings": []
+  },
+  {
+    "slug": "open",
+    "group": "Intents",
+    "title": "Open & close",
+    "description": "Scales and fades dialogs, sheets and popovers in and out. It follows the dialog open attribute, the popover toggle event and hidden.",
+    "headings": []
+  },
+  {
+    "slug": "notify",
+    "group": "Intents",
+    "title": "Notify",
+    "description": "Brings a toast in with a soft chime and takes it away quietly.",
+    "headings": []
+  },
+  {
+    "slug": "success-error",
+    "group": "Intents",
+    "title": "Success & error",
+    "description": "A bouncy pop for things that worked, a short shake for things that did not. Error plays by itself when aria-invalid turns true.",
+    "headings": []
+  },
+  {
+    "slug": "swipe",
+    "group": "Intents",
+    "title": "Swipe",
+    "description": "Swipe a row to reveal an action, or past the threshold to send it flying.",
+    "headings": []
+  },
+  {
+    "slug": "drag",
+    "group": "Intents",
+    "title": "Drag",
+    "description": "Drag with momentum, snap points and rubber-band edges, with friction you can hear.",
+    "headings": []
+  },
+  {
+    "slug": "pull",
+    "group": "Intents",
+    "title": "Pull to refresh",
+    "description": "Pull a scroll container down past the threshold, hear the click, and it holds open until your refresh finishes.",
+    "headings": []
+  },
+  {
+    "slug": "enter",
+    "group": "Intents",
+    "title": "List entrance",
+    "description": "Reveals list items in order when the list scrolls into view.",
+    "headings": []
+  },
+  {
+    "slug": "hover",
+    "group": "Intents",
+    "title": "Hover",
+    "description": "Lifts a card or button under a mouse or pen, and with tilt leans it toward the pointer. Touch is ignored, and it stacks with press.",
+    "headings": []
+  },
+  {
+    "slug": "focus",
+    "group": "Intents",
+    "title": "Focus",
+    "description": "Springs --sonimate-focus from 0 to 1 when an element gets keyboard focus, so the ring you draw with it pops in.",
+    "headings": []
+  },
+  {
+    "slug": "progress",
+    "group": "Intents",
+    "title": "Progress",
+    "description": "Follows aria-valuenow or a progress element, glides the fill and chimes when it reaches the end.",
+    "headings": []
+  },
+  {
+    "slug": "count",
+    "group": "Intents",
+    "title": "Count",
+    "description": "Rolls a number to its new value with soft ticks that rise in pitch. Change data-value to count.",
+    "headings": []
+  },
+  {
+    "slug": "loading",
+    "group": "Intents",
+    "title": "Loading & typing",
+    "description": "Pulses an element while aria-busy is true, and bounces typing dots while they are visible. Both are silent.",
+    "headings": []
+  },
+  {
+    "slug": "scroll",
+    "group": "Intents",
+    "title": "Scroll & snap",
+    "description": "Parallax, fade and reading-progress presets that follow the scroll, and a detent each time a carousel snaps to a new item.",
+    "headings": []
+  },
+  {
+    "slug": "motion-with-sound",
+    "group": "Custom animations",
+    "title": "Motion with sound",
+    "description": "Animate anything with animate(), and bind sounds to its start, settle, progress, crossings and overshoots.",
+    "headings": [
+      {
+        "id": "the-sound-bindings",
+        "text": "The sound bindings"
+      },
+      {
+        "id": "following-the-motion-s-speed",
+        "text": "Following the motion's speed"
+      },
+      {
+        "id": "in-react-and-vue",
+        "text": "In React and Vue"
+      }
+    ]
+  },
+  {
+    "slug": "custom-effects",
+    "group": "Custom animations",
+    "title": "Your own effects",
+    "description": "Write an effect record with values, a transition and sounds, and run it with runEffect.",
+    "headings": [
+      {
+        "id": "the-record",
+        "text": "The record"
+      },
+      {
+        "id": "enter-and-exit-in-each-framework",
+        "text": "Enter and exit in each framework"
+      },
+      {
+        "id": "from-html",
+        "text": "From HTML"
+      }
+    ]
+  },
+  {
+    "slug": "sequences",
+    "group": "Custom animations",
+    "title": "Sequences & stagger",
+    "description": "Play several animations on one timeline with sequence, and spread them out with stagger.",
+    "headings": [
+      {
+        "id": "placing-segments",
+        "text": "Placing segments"
+      },
+      {
+        "id": "stagger",
+        "text": "Stagger"
+      }
+    ]
+  },
+  {
+    "slug": "scroll-linked",
+    "group": "Custom animations",
+    "title": "Scroll-linked",
+    "description": "Drive your own keyframes from a scroll position with scroll().",
+    "headings": [
+      {
+        "id": "options",
+        "text": "Options"
+      },
+      {
+        "id": "sound",
+        "text": "Sound"
+      }
+    ]
+  },
+  {
+    "slug": "gestures",
+    "group": "Custom animations",
+    "title": "Gestures",
+    "description": "Drag with sonimate/gesture and add your own reactions: a friction sound that follows speed and a drop on release.",
+    "headings": [
+      {
+        "id": "callbacks",
+        "text": "Callbacks"
+      },
+      {
+        "id": "sound-that-follows-a-finger",
+        "text": "Sound that follows a finger"
+      }
+    ]
+  },
+  {
+    "slug": "intents-and-motion",
+    "group": "Custom animations",
+    "title": "Intents + your motion",
+    "description": "Tune intents through options, keep only their sound with motion: false, and play any cue on its own.",
+    "headings": [
+      {
+        "id": "tuning-an-intent",
+        "text": "Tuning an intent"
+      },
+      {
+        "id": "keeping-only-the-sound",
+        "text": "Keeping only the sound"
+      },
+      {
+        "id": "sounds-on-their-own",
+        "text": "Sounds on their own"
+      }
+    ]
+  },
+  {
+    "slug": "effects",
+    "group": "Custom animations",
+    "title": "Effects",
+    "description": "32 ready-made entrances, exits and attention effects. Each one carries a sound that matches its movement.",
+    "headings": []
+  },
+  {
+    "slug": "easings",
+    "group": "Custom animations",
+    "title": "Easings",
+    "description": "Thirty named curves for tweens, from gentle sines to back, elastic and bounce.",
+    "headings": []
+  },
+  {
+    "slug": "page-transitions",
+    "group": "Custom animations",
+    "title": "Page transitions",
+    "description": "Animate route changes with the View Transitions API, with a sound for each style.",
+    "headings": []
+  },
+  {
+    "slug": "sounds",
+    "group": "Sound",
+    "title": "Sounds & cues",
+    "description": "Every sound is generated in code from a few decaying tones. Play any cue on its own, panned to an element or swept across the screen.",
+    "headings": []
+  },
+  {
+    "slug": "attributes",
+    "group": "Reference",
+    "title": "Data attributes",
+    "description": "Every data-sonimate attribute that sonimate/auto reads.",
+    "headings": []
+  },
+  {
+    "slug": "mcp",
+    "group": "AI agents",
+    "title": "MCP server",
+    "description": "Give Claude Code, Cursor and other agents the intents, options and examples through one command.",
+    "headings": [
+      {
+        "id": "claude-code",
+        "text": "Claude Code"
+      },
+      {
+        "id": "cursor-windsurf-claude-desktop-and-others",
+        "text": "Cursor, Windsurf, Claude Desktop and others"
+      },
+      {
+        "id": "tools",
+        "text": "Tools"
+      }
+    ]
+  },
+  {
+    "slug": "skill",
+    "group": "AI agents",
+    "title": "Agent skill",
+    "description": "Teach Claude Code when and how to use Sonimate with one installable skill.",
+    "headings": [
+      {
+        "id": "install-in-this-project",
+        "text": "Install in this project"
+      },
+      {
+        "id": "install-for-every-project",
+        "text": "Install for every project"
+      },
+      {
+        "id": "options",
+        "text": "Options"
+      }
+    ]
+  }
+]

@@ -15,7 +15,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "size": "turbo run build && size-limit",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "pack:all": "turbo run build && pnpm -r --filter \"./packages/*\" pack --pack-destination .packs"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
@@ -23,6 +24,7 @@
     "@changesets/cli": "catalog:",
     "@playwright/test": "catalog:",
     "@size-limit/preset-small-lib": "catalog:",
+    "@sveltejs/vite-plugin-svelte": "catalog:",
     "@types/node": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "fast-check": "catalog:",
@@ -31,6 +33,7 @@
     "playwright": "catalog:",
     "publint": "catalog:",
     "size-limit": "catalog:",
+    "svelte": "catalog:",
     "tsdown": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:",

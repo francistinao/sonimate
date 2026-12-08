@@ -9,3 +9,7 @@ playwright-report/
 __screenshots__/
 .turbo/
 docs/superpowers/
+.vitest/
+.packs/
+.react-router/
+apps/docs/build/

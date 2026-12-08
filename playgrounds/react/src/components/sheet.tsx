@@ -1,25 +1,27 @@
-import { useRef } from 'react';
+import { useIntent } from '@sonimate/react';
+import { usePlayground } from '../config/config-context.tsx';
 
 export function Sheet() {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const { intentOptions } = usePlayground();
+  const sheet = useIntent<HTMLDialogElement>('open', intentOptions);
   return (
     <>
       <button
         type="button"
         className="button"
         data-testid="sheet-trigger"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => void sheet.show()}
       >
         Open sheet
       </button>
-      <dialog ref={dialog} className="sheet" data-testid="sheet">
+      <dialog ref={sheet} className="sheet" data-testid="sheet">
         <h3>Share</h3>
         <p>Anyone with the link can view this file.</p>
         <button
           type="button"
           className="button"
           data-testid="sheet-close"
-          onClick={() => dialog.current?.close()}
+          onClick={() => void sheet.hide()}
         >
           Done
         </button>

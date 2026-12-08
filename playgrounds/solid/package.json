@@ -1,0 +1,19 @@
+{
+  "name": "playground-solid",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@solidjs/web": "catalog:",
+    "@sonimate/solid": "workspace:*",
+    "solid-js": "catalog:",
+    "sonimate": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "catalog:",
+    "vite-plugin-solid": "3.0.0-next.27"
+  }
+}

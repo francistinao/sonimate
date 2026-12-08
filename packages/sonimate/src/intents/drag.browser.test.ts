@@ -105,4 +105,18 @@ describe('drag intent', () => {
     expect(sounds.calls).toEqual([]);
     expect(sounds.follows).toEqual([]);
   });
+
+  it('lets friction fall silent while the pointer holds still', async () => {
+    const sounds = recordSounds();
+    const element = box();
+    drag(element, { axis: 'x' });
+    pointer(element, 'pointerdown', 0);
+    for (const x of [30, 60, 90]) {
+      await wait(16);
+      pointer(element, 'pointermove', x);
+    }
+    await wait(200);
+    expect(sounds.follows.at(-1)).toBe('level zero');
+    pointer(element, 'pointerup', 90);
+  });
 });

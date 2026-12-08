@@ -1,5 +1,6 @@
 import { animate } from '../animation/animate.ts';
 import type { AnimationControls } from '../animation/types.ts';
+import { inertia } from '../generators/inertia.ts';
 import { type MotionValue, motionValue } from '../value/motion-value.ts';
 import { rubberBand } from './rubber-band.ts';
 import { createVelocityTracker } from './velocity-tracker.ts';
@@ -24,6 +25,7 @@ export interface DragOptions {
   elastic?: boolean;
   momentum?: boolean;
   snap?: { x?: readonly number[]; y?: readonly number[] };
+  reducedMotion?: 'user' | 'always' | 'never';
   onStart?(state: DragState): void;
   onMove?(state: DragState): void;
   onEnd?(state: DragState): void;
@@ -48,9 +50,35 @@ function constrain(
   return value;
 }
 
+function inlineTranslate(element: HTMLElement): { x: number; y: number } {
+  const [x = '', y = ''] = element.style.translate.split(/\s+/);
+  const pixels = (part: string) => (part.endsWith('px') ? Number.parseFloat(part) : 0);
+  return { x: pixels(x), y: pixels(y) };
+}
+
+const touchActions = { x: 'pan-y', y: 'pan-x', both: 'none' } as const;
+
+function claimTouchAction(element: HTMLElement, axis: DragOptions['axis']): () => void {
+  if (element.style.touchAction) return () => {};
+  element.style.touchAction = touchActions[axis ?? 'both'];
+  return () => element.style.removeProperty('touch-action');
+}
+
+function capture(element: HTMLElement, pointerId: number): void {
+  try {
+    element.setPointerCapture(pointerId);
+  } catch (error) {
+    if (!(error instanceof DOMException)) throw error;
+  }
+}
+
+const blockSelection = (event: Event) => event.preventDefault();
+
 export function drag(element: HTMLElement, options: DragOptions = {}): DragControls {
-  const x = motionValue(0);
-  const y = motionValue(0);
+  const seed = inlineTranslate(element);
+  const x = motionValue(seed.x);
+  const y = motionValue(seed.y);
+  const releaseTouchAction = claimTouchAction(element, options.axis);
   const elastic = options.elastic ?? true;
   const bounds = options.bounds ?? {};
   const moves = { x: options.axis !== 'y', y: options.axis !== 'x' };
@@ -67,7 +95,12 @@ export function drag(element: HTMLElement, options: DragOptions = {}): DragContr
   const offY = y.on('change', render);
   const state = (): DragState => {
     const velocity = tracker.velocity();
-    return { x: x.get(), y: y.get(), velocityX: velocity.x, velocityY: velocity.y };
+    return {
+      x: x.get(),
+      y: y.get(),
+      velocityX: moves.x ? velocity.x : 0,
+      velocityY: moves.y ? velocity.y : 0,
+    };
   };
 
   const move = (event: PointerEvent) => {
@@ -104,20 +137,23 @@ export function drag(element: HTMLElement, options: DragOptions = {}): DragContr
     min: number | undefined,
     max: number | undefined,
     snapTo: readonly number[] | undefined,
-  ) =>
-    animate(
+  ) => {
+    const limits = {
+      ...(min === undefined ? {} : { min }),
+      ...(max === undefined ? {} : { max }),
+      ...(snapTo === undefined ? {} : { snapTo }),
+    };
+    const release = options.momentum === false ? 0 : velocity;
+    const path = inertia({ from: value.get(), velocity: release, ...limits });
+    return animate(
       value,
-      { value: value.get() },
+      { value: path.next(path.durationSeconds).value },
       {
-        transition: {
-          type: 'inertia',
-          velocity: options.momentum === false ? 0 : velocity,
-          ...(min === undefined ? {} : { min }),
-          ...(max === undefined ? {} : { max }),
-          ...(snapTo === undefined ? {} : { snapTo }),
-        },
+        transition: { type: 'inertia', velocity: release, ...limits },
+        ...(options.reducedMotion ? { reducedMotion: options.reducedMotion } : {}),
       },
     );
+  };
 
   const end = (event: PointerEvent) => {
     if (event.pointerId !== pointerId) return;
@@ -145,6 +181,7 @@ export function drag(element: HTMLElement, options: DragOptions = {}): DragContr
     for (const controls of settling) controls.stop();
     settling = [];
     pointerId = event.pointerId;
+    capture(element, event.pointerId);
     origin = { x: event.clientX - x.get(), y: event.clientY - y.get() };
     tracker = createVelocityTracker();
     tracker.add(event.clientX, event.clientY, event.timeStamp);
@@ -153,6 +190,7 @@ export function drag(element: HTMLElement, options: DragOptions = {}): DragContr
     window.addEventListener('pointermove', move, on);
     window.addEventListener('pointerup', end, on);
     window.addEventListener('pointercancel', end, on);
+    window.addEventListener('selectstart', blockSelection, on);
     options.onStart?.(state());
   };
 
@@ -165,7 +203,10 @@ export function drag(element: HTMLElement, options: DragOptions = {}): DragContr
     dispose() {
       listening.abort();
       gesture?.abort();
-      for (const controls of settling) controls.stop();
+      const stopping = settling;
+      settling = [];
+      for (const controls of stopping) controls.stop();
+      releaseTouchAction();
       offX();
       offY();
     },

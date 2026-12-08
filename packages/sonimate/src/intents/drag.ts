@@ -10,6 +10,7 @@ export interface DragIntentOptions
 
 const frictionFullSpeed = 2000;
 const moveThreshold = 3;
+const stillMs = 60;
 
 const crossings = (from: number, to: number, points: readonly number[] = []) =>
   points.filter((point) => (from < point && to >= point) || (from > point && to <= point)).length;
@@ -20,8 +21,10 @@ export function drag(element: HTMLElement, options: DragIntentOptions = {}): Int
   let friction: LiveFollow | null = null;
   let travelled = 0;
   let start: DragState | null = null;
+  let stillTimer = 0;
 
   const stopFriction = () => {
+    clearTimeout(stillTimer);
     friction?.stop();
     friction = null;
   };
@@ -36,7 +39,11 @@ export function drag(element: HTMLElement, options: DragIntentOptions = {}): Int
     },
     onMove(state) {
       if (start) travelled = Math.max(travelled, Math.hypot(state.x - start.x, state.y - start.y));
-      friction?.set(Math.hypot(state.velocityX, state.velocityY) / frictionFullSpeed);
+      if (friction) {
+        friction.set(Math.hypot(state.velocityX, state.velocityY) / frictionFullSpeed);
+        clearTimeout(stillTimer);
+        stillTimer = window.setTimeout(() => friction?.set(0), stillMs);
+      }
       options.onMove?.(state);
     },
     onEnd(state) {

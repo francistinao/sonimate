@@ -1,9 +1,18 @@
-import { type CueName, createAudio, cueNames, type MaterialName, materials } from '@sonimate/audio';
+import {
+  type CueName,
+  createAudio,
+  cueNames,
+  type MaterialName,
+  materials,
+  type Travel,
+} from '@sonimate/audio';
 import { useEffect, useRef, useState } from 'react';
 import { CuePanel } from './cue-panel.tsx';
 import { MaterialPanel } from './material-panel.tsx';
 import { type LabState, loadSaved, save } from './saved-state.ts';
 import { materialsToSource, paletteToSource } from './to-source.ts';
+
+const travels = ['none', 'left', 'right', 'up', 'down'] as const;
 
 const materialNames = Object.keys(materials).filter((key): key is MaterialName => key in materials);
 
@@ -12,6 +21,7 @@ export function App() {
   const [working, setWorking] = useState<LabState>(saved);
   const [showing, setShowing] = useState<'working' | 'saved'>('working');
   const [source, setSource] = useState('');
+  const [travel, setTravel] = useState<Travel | 'none'>('none');
   const [engine] = useState(() =>
     createAudio({ materials: saved.materials, palette: saved.palette }),
   );
@@ -40,7 +50,7 @@ export function App() {
   };
 
   const play = (cue: CueName, variant: number) => {
-    void engine.play(cue, { variant });
+    void engine.play(cue, travel === 'none' ? { variant } : { variant, travel });
   };
 
   const copy = () => {
@@ -69,6 +79,23 @@ export function App() {
         >
           Save
         </button>
+        <label>
+          Travel{' '}
+          <select
+            data-testid="travel"
+            value={travel}
+            onChange={(event) => {
+              const next = travels.find((option) => option === event.target.value);
+              if (next) setTravel(next);
+            }}
+          >
+            {travels.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </label>
         <button type="button" onClick={copy}>
           Copy as code
         </button>

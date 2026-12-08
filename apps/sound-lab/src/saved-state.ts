@@ -17,12 +17,24 @@ const isLabState = (value: unknown): value is LabState =>
   typeof value.materials === 'object' &&
   typeof value.palette === 'object';
 
+function withDefaults(saved: LabState): LabState {
+  return {
+    materials: { ...materials, ...saved.materials },
+    palette: {
+      ...soft,
+      ...saved.palette,
+      cues: { ...soft.cues, ...saved.palette.cues },
+      follow: { ...soft.follow, ...saved.palette.follow },
+    },
+  };
+}
+
 export function loadSaved(): LabState {
   const raw = localStorage.getItem(storageKey);
   if (raw === null) return defaultState;
   try {
     const parsed: unknown = JSON.parse(raw);
-    return isLabState(parsed) ? parsed : defaultState;
+    return isLabState(parsed) ? withDefaults(parsed) : defaultState;
   } catch {
     return defaultState;
   }

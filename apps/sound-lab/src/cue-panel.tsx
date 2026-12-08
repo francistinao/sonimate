@@ -6,6 +6,7 @@ import {
   materials,
   type PaletteCue,
   type Strike,
+  type Sweep,
 } from '@sonimate/audio';
 import { Slider } from './slider.tsx';
 
@@ -84,6 +85,61 @@ function StrikeFields({ name, index, strike, locked, onChange }: StrikeFieldsPro
   );
 }
 
+interface SweepFieldsProps {
+  name: CueName;
+  index: number;
+  sweep: Sweep;
+  locked: boolean;
+  onChange: (sweep: Sweep) => void;
+}
+
+const sweepRanges = [
+  { field: 'at', key: 'atSeconds', label: 'At s', min: 0, max: 0.3, step: 0.005 },
+  {
+    field: 'duration',
+    key: 'durationSeconds',
+    label: 'Duration s',
+    min: 0.05,
+    max: 0.45,
+    step: 0.005,
+  },
+  { field: 'from', key: 'fromHz', label: 'From Hz', min: 250, max: 2400, step: 10 },
+  { field: 'to', key: 'toHz', label: 'To Hz', min: 250, max: 2400, step: 10 },
+  { field: 'q', key: 'q', label: 'Q', min: 0.5, max: 4, step: 0.05 },
+  { field: 'peak', key: 'peakAt', label: 'Peak at', min: 0.05, max: 0.95, step: 0.01 },
+] as const;
+
+function SweepFields({ name, index, sweep, locked, onChange }: SweepFieldsProps) {
+  return (
+    <fieldset>
+      <legend>Sweep {index + 1}</legend>
+      {sweepRanges.map((range) => (
+        <Slider
+          key={range.field}
+          disabled={locked}
+          testId={`cue-${name}-${index}-${range.field}`}
+          label={range.label}
+          min={range.min}
+          max={range.max}
+          step={range.step}
+          value={sweep[range.key]}
+          onChange={(value) => onChange({ ...sweep, [range.key]: value })}
+        />
+      ))}
+      <Slider
+        disabled={locked}
+        testId={`cue-${name}-${index}-gain`}
+        label="Gain"
+        min={0}
+        max={1.5}
+        step={0.01}
+        value={sweep.gain ?? 1}
+        onChange={(gain) => onChange({ ...sweep, gain })}
+      />
+    </fieldset>
+  );
+}
+
 export function CuePanel({ name, cue, locked, onChange, onPlay }: CuePanelProps) {
   const setEvent = (index: number, next: CueEvent) =>
     onChange({ ...cue, strikes: cue.strikes.map((s, i) => (i === index ? next : s)) });
@@ -92,7 +148,16 @@ export function CuePanel({ name, cue, locked, onChange, onPlay }: CuePanelProps)
     <section className="panel">
       <h2>{name}</h2>
       {cue.strikes.map((event, index) =>
-        isSweep(event) ? null : (
+        isSweep(event) ? (
+          <SweepFields
+            key={`${name}-${index}`}
+            name={name}
+            index={index}
+            sweep={event}
+            locked={locked}
+            onChange={(sweep) => setEvent(index, sweep)}
+          />
+        ) : (
           <StrikeFields
             key={`${name}-${index}`}
             name={name}

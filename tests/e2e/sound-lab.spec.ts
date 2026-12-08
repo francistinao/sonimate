@@ -34,3 +34,30 @@ test('locks the controls while showing the saved state', async ({ page }) => {
   await page.getByTestId('ab-toggle').click();
   await expect(page.getByTestId('material-wood-level')).toBeEnabled();
 });
+
+test('shows sweep rows for swoosh and plays it with travel', async ({ page }) => {
+  await page.goto('/');
+  for (const field of ['from', 'to', 'q', 'duration', 'peak']) {
+    await expect(page.getByTestId(`cue-swoosh-0-${field}`)).toBeVisible();
+  }
+  await page.getByTestId('travel').selectOption('right');
+  await page.getByTestId('cue-swoosh-play-1').click();
+  await page.waitForFunction(
+    () =>
+      Number(
+        document.querySelector('[data-testid="sound-lab"]')?.getAttribute('data-active-voices'),
+      ) > 0,
+  );
+});
+
+test('loads a palette saved before the new cues existed', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const raw = { materials: {}, palette: { name: 'soft', cues: {}, follow: {} } };
+    localStorage.setItem('sonimate.sound-lab.saved', JSON.stringify(raw));
+  });
+  await page.reload();
+  await expect(page.getByTestId('cue-swoosh-play-1')).toBeVisible();
+  await expect(page.getByTestId('material-wood-level')).toBeVisible();
+  await page.evaluate(() => localStorage.removeItem('sonimate.sound-lab.saved'));
+});

@@ -18,4 +18,18 @@ describe('copy as code', () => {
     expect(source).toContain('export const soft');
     expect(literalOf(source)).toEqual(soft);
   });
+
+  it('prints sweep events with kind, Hz, q, duration and peakAt', () => {
+    const source = paletteToSource(soft);
+    for (const key of [
+      '"kind": "sweep"',
+      '"fromHz"',
+      '"toHz"',
+      '"q"',
+      '"durationSeconds"',
+      '"peakAt"',
+    ]) {
+      expect(source).toContain(key);
+    }
+  });
 });

@@ -3,6 +3,7 @@ import { fallAway } from 'sonimate/effects';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 import { recordSounds } from '../../sonimate/test/record-sounds.ts';
+import ExitOnlyFixture from '../test/exit-only-fixture.svelte';
 import PresenceFixture from '../test/presence-fixture.svelte';
 import { exit } from './transitions.ts';
 
@@ -16,10 +17,10 @@ afterEach(async () => {
   document.body.replaceChildren();
 });
 
-function render(props: Record<string, unknown>) {
+function render(props: Record<string, unknown>, fixture = PresenceFixture) {
   const target = document.createElement('div');
   document.body.append(target);
-  const app = mount(PresenceFixture, { target, props: props as never });
+  const app = mount(fixture as typeof PresenceFixture, { target, props: props as never });
   apps.push(app);
   flushSync();
   const show = (value: boolean) => {
@@ -47,7 +48,7 @@ describe('svelte transitions', () => {
   it('returns the predicted duration', () => {
     const div = document.createElement('div');
     document.body.append(div);
-    const config = exit(div, { values: { opacity: 0 }, transition: 'smooth' });
+    const config = exit(div, { values: { opacity: 0 }, transition: 'smooth' })();
     expect(config.duration).toBeCloseTo(predictDuration('smooth') * 1000, 0);
   });
 
@@ -79,6 +80,30 @@ describe('svelte transitions', () => {
     await wait(60);
     view.show(true);
     await wait(900);
+    const card = view.card();
+    if (!card) throw new Error('card missing');
+    expect(opacityOf(card)).toBe(1);
+    expect(card.style.opacity).toBe('');
+  });
+
+  it('exits again after being re-shown', async () => {
+    const view = render({ exitParams: { values: { opacity: 0 }, transition: 'snappy' } });
+    view.show(false);
+    await wait(60);
+    view.show(true);
+    await wait(900);
+    view.show(false);
+    await wait(150);
+    const leaving = view.card();
+    expect(leaving && opacityOf(leaving)).toBeLessThan(1);
+  });
+
+  it('shows an exit-only node again when re-shown mid-exit', async () => {
+    const view = render({ exitParams: { values: { opacity: 0 } } }, ExitOnlyFixture);
+    view.show(false);
+    await wait(60);
+    view.show(true);
+    await wait(150);
     const card = view.card();
     if (!card) throw new Error('card missing');
     expect(opacityOf(card)).toBe(1);

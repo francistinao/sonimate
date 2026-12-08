@@ -1,7 +1,7 @@
 import type { Keyframe, Transition } from 'sonimate';
-import { predictDuration } from 'sonimate';
+import { animate, predictDuration } from 'sonimate';
 import { type EnterEffect, type ExitEffect, isEffect, runEffect } from 'sonimate/effects';
-import { enterElement, exitElement } from 'sonimate/presence';
+import { enterElement } from 'sonimate/presence';
 import type { TransitionConfig } from 'svelte/transition';
 
 type Values = Readonly<Record<string, Keyframe>>;
@@ -26,16 +26,29 @@ export function enter(node: Element, params: PresenceParams<EnterEffect>): Trans
   return durationOf(params.transition);
 }
 
-export function exit(node: Element, params: PresenceParams<ExitEffect>): TransitionConfig {
-  const { values } = params;
-  const animation = params.transition ? { transition: params.transition } : {};
-  const leaving =
-    isEffect(params) && isStyled(node)
-      ? runEffect(node, params).finished
-      : exitElement(node, values, animation);
-  void leaving.then(() => {
-    if (!isStyled(node)) return;
-    for (const key of Object.keys(values)) node.style.removeProperty(key);
-  });
-  return durationOf(params.transition);
+export function exit(node: Element, params: PresenceParams<ExitEffect>): () => TransitionConfig {
+  return () => {
+    const { values } = params;
+    const animation = params.transition ? { transition: params.transition } : {};
+    const leaving =
+      isEffect(params) && isStyled(node)
+        ? runEffect(node, params)
+        : animate(node, values, animation);
+    const clear = () => {
+      if (!isStyled(node)) return;
+      for (const key of Object.keys(values)) node.style.removeProperty(key);
+    };
+    const reshown = new MutationObserver(() => {
+      if (node.hasAttribute('inert')) return;
+      reshown.disconnect();
+      leaving.stop();
+      clear();
+    });
+    reshown.observe(node, { attributes: true, attributeFilter: ['inert'] });
+    void leaving.finished.then(() => {
+      reshown.disconnect();
+      clear();
+    });
+    return durationOf(params.transition);
+  };
 }

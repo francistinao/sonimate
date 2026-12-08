@@ -89,3 +89,19 @@ describe('frame loop', () => {
     expect(runs).toBe(10);
   });
 });
+
+describe('frame loop failures', () => {
+  it('keeps running other tasks and frames when one task throws', () => {
+    const clock = createManualClock();
+    const loop = createFrameLoop(clock);
+    const ran: number[] = [];
+    loop.schedule('update', () => {
+      throw new Error('bad task');
+    });
+    loop.schedule('update', () => ran.push(1));
+    expect(() => clock.advance(16)).toThrow('bad task');
+    loop.schedule('update', () => ran.push(2));
+    clock.advance(16);
+    expect(ran).toEqual([1, 2]);
+  });
+});

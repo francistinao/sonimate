@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { animate } from '../animation/animate.ts';
 import { createFrameLoop } from '../frameloop/frame-loop.ts';
 import { createManualClock } from '../frameloop/manual-clock.ts';
 import { sequence } from './sequence.ts';
@@ -71,5 +72,31 @@ describe('sequence', () => {
     expect(first.x).toBeGreaterThan(0);
     expect(first.x).toBeLessThan(100);
     expect(second.x).toBe(0);
+  });
+});
+
+describe('sequence failures', () => {
+  it('runs a bad segment once and leaves other animations moving', () => {
+    const clock = createManualClock(0);
+    const loop = createFrameLoop(clock);
+    let failures = 0;
+    sequence(
+      [
+        [{ x: 0 }, { x: 1 }, { transition: tween(0.05) }],
+        [{ w: '0px' }, { w: '50%' }, { transition: tween(0.05) }],
+      ],
+      { loop },
+    );
+    const other = { y: 0 };
+    animate(other, { y: 100 }, { loop, transition: tween(0.1) });
+    for (let step = 0; step < 30; step++) {
+      try {
+        clock.advance(10);
+      } catch {
+        failures += 1;
+      }
+    }
+    expect(failures).toBe(1);
+    expect(other.y).toBe(100);
   });
 });

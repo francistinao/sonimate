@@ -24,6 +24,7 @@ export interface SequenceControls {
 interface Planned {
   start: number;
   run: () => AnimationControls;
+  started: boolean;
   controls: AnimationControls | null;
 }
 
@@ -63,6 +64,7 @@ export function sequence(
     cursor = Math.max(cursor, end);
     planned.push({
       start,
+      started: false,
       controls: null,
       run: () => animate(target, keyframes, { ...animation, loop }),
     });
@@ -76,7 +78,7 @@ export function sequence(
   });
 
   const settleWhenDone = () => {
-    if (planned.some((item) => !item.controls) && !stopped) return;
+    if (planned.some((item) => !item.started) && !stopped) return;
     const running = planned.flatMap((item) => (item.controls ? [item.controls.finished] : []));
     void Promise.all(running).then(() => resolveFinished());
   };
@@ -84,9 +86,11 @@ export function sequence(
   const tick = () => {
     const elapsed = (loop.now() - startedAt) / 1000;
     for (const item of planned) {
-      if (!item.controls && item.start <= elapsed + 1e-9) item.controls = item.run();
+      if (item.started || item.start > elapsed + 1e-9) continue;
+      item.started = true;
+      item.controls = item.run();
     }
-    if (planned.every((item) => item.controls)) {
+    if (planned.every((item) => item.started)) {
       cancelTick();
       settleWhenDone();
     }

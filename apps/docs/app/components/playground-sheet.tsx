@@ -5,9 +5,10 @@ import { Link, useSearchParams } from 'react-router';
 import { prefersReducedMotion } from 'sonimate';
 import { demoById } from '../demos/index.ts';
 import { transitionOf } from '../demos/intent-options.ts';
-import { type Demo, flag } from '../demos/types.ts';
+import type { Demo } from '../demos/types.ts';
 import { useDemoState } from '../demos/use-demo-state.ts';
 import type { CurveTransition } from '../lib/curve.ts';
+import { soundOn } from '../lib/sound-flag.ts';
 import type { SpringValues } from '../lib/spring-handle.ts';
 import { CodePanel } from './code-panel.tsx';
 import { ControlRow } from './controls.tsx';
@@ -31,7 +32,7 @@ export function DemoWorkbench({ demo }: { demo: Demo }) {
     update('transition', 'spring');
     update('duration', duration);
     update('bounce', bounce);
-    replay({ type: 'spring', duration, bounce }, flag(state, 'sound'));
+    replay({ type: 'spring', duration, bounce }, soundOn(state));
   };
   return (
     <div className="flex min-w-0 flex-col gap-4">

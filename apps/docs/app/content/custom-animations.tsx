@@ -2,6 +2,16 @@ import { Link } from 'react-router';
 import { CodeBlock } from '../components/code-block.tsx';
 import { Prose } from './guides.tsx';
 
+function AudioSetup() {
+  return (
+    <p>
+      These calls make no sound until audio is set up. Call <code>configureAudio()</code> once when
+      your app starts; intents do it for you. See{' '}
+      <Link to="/docs/installation#turn-on-sound">Turn on sound</Link>.
+    </p>
+  );
+}
+
 export function MotionWithSoundPage() {
   return (
     <Prose>
@@ -42,10 +52,12 @@ export function MotionWithSoundPage() {
         Switch the bindings above and watch the dots on the curve: each one is a moment that sounds.
         Drag the handle and the dots move with the spring.
       </p>
-      <h2>Following a drag</h2>
+      <h2>Following the motion's speed</h2>
       <p>
-        <code>follow</code> suits motion you drive yourself, such as a knob or a sheet under a
-        finger. The level rises with speed and fades out when the value rests.
+        <code>follow</code> plays a continuous sound shaped by the animation's own speed: it rises
+        as the motion speeds up and fades as it comes to rest. For motion a finger drives, set the
+        level yourself with <code>followLive</code>, as the{' '}
+        <Link to="/docs/gestures">Gestures</Link> page shows.
       </p>
       <CodeBlock
         language="ts"
@@ -60,6 +72,7 @@ export function MotionWithSoundPage() {
         anything still running when the element goes away. In Svelte, Solid and plain scripts, call{' '}
         <code>animate</code> with the element.
       </p>
+      <AudioSetup />
     </Prose>
   );
 }
@@ -151,6 +164,7 @@ export function SequencesPage() {
         <code>sequence</code> returns <code>starts</code>, <code>finished</code>,{' '}
         <code>stop()</code> and <code>cancel()</code>.
       </p>
+      <AudioSetup />
     </Prose>
   );
 }
@@ -216,6 +230,7 @@ export function GesturesPage() {
         For the ready-made version with detents and a drop, use the{' '}
         <Link to="/docs/drag">Drag</Link> intent.
       </p>
+      <AudioSetup />
     </Prose>
   );
 }

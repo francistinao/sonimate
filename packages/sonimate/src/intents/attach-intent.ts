@@ -1,4 +1,5 @@
 import { type IconOptions, icon } from '../icons/icon.ts';
+import { type CountControls, type CountOptions, count } from './count.ts';
 import { type DragIntentOptions, drag } from './drag.ts';
 import { type EffectIntentOptions, type EffectTrigger, effectIntent } from './effect.ts';
 import { type EnterOptions, enter } from './enter.ts';
@@ -30,10 +31,15 @@ export type IntentName =
   | 'pull'
   | 'hover'
   | 'focus'
-  | 'progress';
+  | 'progress'
+  | 'count';
 
 export type AnyIntentControls = IntentControls &
-  Partial<Pick<PlayableControls, 'play'> & Pick<DisclosureControls, 'show' | 'hide'>>;
+  Partial<
+    Pick<PlayableControls, 'play'> &
+      Pick<DisclosureControls, 'show' | 'hide'> &
+      Pick<CountControls, 'set'>
+  >;
 
 export type AnyIntentOptions = PressOptions &
   ToggleOptions &
@@ -42,6 +48,7 @@ export type AnyIntentOptions = PressOptions &
   SwipeOptions &
   PullOptions &
   HoverOptions &
+  CountOptions &
   Omit<EffectIntentOptions, 'trigger'> &
   Partial<Pick<IconOptions, 'choreography'>> & { trigger?: EffectTrigger };
 
@@ -72,6 +79,7 @@ const intents: Readonly<
   hover,
   focus,
   progress,
+  count,
 };
 
 export const isIntentName = (value: unknown): value is IntentName =>
@@ -93,10 +101,12 @@ export function attachIntent(
   const play = attached.find((controls) => controls.play)?.play;
   const show = attached.find((controls) => controls.show)?.show;
   const hide = attached.find((controls) => controls.hide)?.hide;
+  const set = attached.find((controls) => controls.set)?.set;
   return {
     ...(play && { play }),
     ...(show && { show }),
     ...(hide && { hide }),
+    ...(set && { set }),
     dispose() {
       for (const controls of attached) controls.dispose();
     },

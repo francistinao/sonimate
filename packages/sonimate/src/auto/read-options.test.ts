@@ -45,6 +45,21 @@ describe('readOptions', () => {
     expect(readOptions({ sonimateLift: 'high', sonimateTilt: '' })).toEqual({});
   });
 
+  it('reads count format and duration', () => {
+    expect(readOptions({ sonimateFormat: 'currency:PHP' })).toEqual({
+      format: { style: 'currency', currency: 'PHP' },
+    });
+    expect(readOptions({ sonimateFormat: 'integer', sonimateDuration: '1.2' })).toEqual({
+      format: { maximumFractionDigits: 0 },
+      duration: 1.2,
+    });
+    expect(readOptions({ sonimateFormat: 'decimal' })).toEqual({
+      format: { maximumFractionDigits: 2 },
+    });
+    expect(readOptions({ sonimateFormat: 'percent' })).toEqual({ format: { style: 'percent' } });
+    expect(readOptions({ sonimateFormat: 'roman', sonimateDuration: 'slow' })).toEqual({});
+  });
+
   it('drops unknown directions and non-numeric sizes', () => {
     expect(
       readOptions({

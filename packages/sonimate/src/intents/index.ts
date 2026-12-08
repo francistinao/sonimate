@@ -7,6 +7,7 @@ export {
   isIntentName,
   parseIntentNames,
 } from './attach-intent.ts';
+export { type CountControls, type CountOptions, count } from './count.ts';
 export { type DragIntentOptions, drag } from './drag.ts';
 export { type EffectIntentOptions, type EffectTrigger, effectIntent } from './effect.ts';
 export { type EnterOptions, enter } from './enter.ts';

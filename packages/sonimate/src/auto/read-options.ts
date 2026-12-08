@@ -17,6 +17,16 @@ export interface AutoIntentOptions extends IntentOptions {
   scale?: number;
   lift?: number;
   tilt?: number;
+  format?: Intl.NumberFormatOptions;
+  duration?: number;
+}
+
+function formatOf(value: string | undefined): Intl.NumberFormatOptions | undefined {
+  if (value === 'integer') return { maximumFractionDigits: 0 };
+  if (value === 'decimal') return { maximumFractionDigits: 2 };
+  if (value === 'percent') return { style: 'percent' };
+  const currency = value?.match(/^currency:([A-Za-z]{3})$/)?.[1];
+  return currency ? { style: 'currency', currency: currency.toUpperCase() } : undefined;
 }
 
 const numberOf = (value: string | undefined) => {
@@ -38,6 +48,8 @@ export function readOptions(
   const scale = numberOf(dataset.sonimateScale);
   const lift = numberOf(dataset.sonimateLift);
   const tilt = numberOf(dataset.sonimateTilt);
+  const format = formatOf(dataset.sonimateFormat);
+  const duration = numberOf(dataset.sonimateDuration);
   const effectName = dataset.sonimateEffect;
   return {
     ...(dataset.sonimateSound === 'false' ? { sound: false } : {}),
@@ -52,5 +64,7 @@ export function readOptions(
     ...(scale === undefined ? {} : { scale }),
     ...(lift === undefined ? {} : { lift }),
     ...(tilt === undefined ? {} : { tilt }),
+    ...(format ? { format } : {}),
+    ...(duration === undefined ? {} : { duration }),
   };
 }

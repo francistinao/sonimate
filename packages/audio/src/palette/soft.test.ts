@@ -22,7 +22,8 @@ const classicCues: readonly CueName[] = [
   'drop',
   'tick',
 ];
-const newCues = cueNames.filter((name) => !classicCues.includes(name));
+const laterCues: readonly CueName[] = ['hover'];
+const newCues = cueNames.filter((name) => !classicCues.includes(name) && !laterCues.includes(name));
 const sweepCues: readonly CueName[] = ['swoosh', 'swish', 'swipe', 'whoosh'];
 
 const rms = (samples: Float32Array) =>
@@ -119,5 +120,12 @@ describe('soft palette', () => {
 
   it('files notify as a notification', () => {
     expect(soft.cues.notify.category).toBe('notification');
+  });
+
+  it('keeps hover a quiet feedback cue', () => {
+    const peak = (samples: Float32Array) =>
+      samples.reduce((top, x) => Math.max(top, Math.abs(x)), 0);
+    expect(soft.cues.hover.category).toBe('feedback');
+    expect(peak(render('hover'))).toBeLessThan(peak(render('tap')));
   });
 });

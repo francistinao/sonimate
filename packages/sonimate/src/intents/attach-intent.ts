@@ -3,6 +3,7 @@ import { type DragIntentOptions, drag } from './drag.ts';
 import { type EffectIntentOptions, type EffectTrigger, effectIntent } from './effect.ts';
 import { type EnterOptions, enter } from './enter.ts';
 import { error } from './error.ts';
+import { type HoverOptions, hover } from './hover.ts';
 import { notify } from './notify.ts';
 import { open } from './open.ts';
 import { type PressOptions, press } from './press.ts';
@@ -24,7 +25,8 @@ export type IntentName =
   | 'icon'
   | 'effect'
   | 'swipe'
-  | 'pull';
+  | 'pull'
+  | 'hover';
 
 export type AnyIntentControls = IntentControls &
   Partial<Pick<PlayableControls, 'play'> & Pick<DisclosureControls, 'show' | 'hide'>>;
@@ -35,6 +37,7 @@ export type AnyIntentOptions = PressOptions &
   EnterOptions &
   SwipeOptions &
   PullOptions &
+  HoverOptions &
   Omit<EffectIntentOptions, 'trigger'> &
   Partial<Pick<IconOptions, 'choreography'>> & { trigger?: EffectTrigger };
 
@@ -62,6 +65,7 @@ const intents: Readonly<
   effect: effectIntent,
   swipe,
   pull,
+  hover,
 };
 
 export const isIntentName = (value: unknown): value is IntentName =>

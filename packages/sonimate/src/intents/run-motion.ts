@@ -10,7 +10,7 @@ import type { IntentOptions, Keyframes } from './types.ts';
 const atRest: Readonly<Record<string, (value: string) => boolean>> = {
   scale: (value) => value === '1',
   opacity: (value) => value === '1',
-  rotate: (value) => /^0(deg)?$/.test(value),
+  rotate: (value) => /(^|\s)0(deg)?$/.test(value),
   translate: (value) => /^0(px)?( 0(px)?)?$/.test(value),
 };
 

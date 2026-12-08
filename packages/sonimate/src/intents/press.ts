@@ -1,4 +1,5 @@
 import type { Transition } from '@sonimate/core';
+import { restOf } from './rest.ts';
 import { prepareAudio, runMotion } from './run-motion.ts';
 import type { IntentControls, IntentOptions } from './types.ts';
 
@@ -18,7 +19,7 @@ export function press(element: HTMLElement, options: PressOptions = {}): IntentC
     pressed = true;
     runMotion(
       element,
-      { scale: options.scale ?? pressedScale },
+      { scale: restOf(element).scale * (options.scale ?? pressedScale) },
       'press',
       { ...options, transition: pressIn },
       pressIn,
@@ -27,7 +28,7 @@ export function press(element: HTMLElement, options: PressOptions = {}): IntentC
   const lift = (cue: 'release' | null) => {
     if (!pressed) return;
     pressed = false;
-    runMotion(element, { scale: 1 }, cue, options, 'snappy');
+    runMotion(element, { scale: restOf(element).scale }, cue, options, 'snappy');
   };
   const pointerDown = (event: PointerEvent) => {
     if (event.button === 0) down();

@@ -40,6 +40,11 @@ describe('readOptions', () => {
     expect(readOptions({ sonimateScale: 'deep' })).toEqual({});
   });
 
+  it('reads hover lift and tilt', () => {
+    expect(readOptions({ sonimateLift: '4', sonimateTilt: '6' })).toEqual({ lift: 4, tilt: 6 });
+    expect(readOptions({ sonimateLift: 'high', sonimateTilt: '' })).toEqual({});
+  });
+
   it('drops unknown directions and non-numeric sizes', () => {
     expect(
       readOptions({

@@ -99,6 +99,12 @@ export const soft: Palette = {
       cooldownMs: 60,
       maxVoices: 2,
     },
+    hover: {
+      strikes: [{ material: 'tick', atSeconds: 0, pitch: 1.3, gain: 0.25 }],
+      category: 'feedback',
+      cooldownMs: 60,
+      maxVoices: 2,
+    },
     tick: {
       strikes: [{ material: 'tick', atSeconds: 0, pitch: 1.1, gain: 0.7 }],
       category: 'motion',

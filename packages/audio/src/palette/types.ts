@@ -25,7 +25,8 @@ export type CueName =
   | 'shimmer'
   | 'zip'
   | 'pageTurn'
-  | 'stretch';
+  | 'stretch'
+  | 'hover';
 
 export type Category = 'feedback' | 'motion' | 'notification';
 

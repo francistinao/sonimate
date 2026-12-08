@@ -15,6 +15,8 @@ export interface AutoIntentOptions extends IntentOptions {
   reveal?: number;
   threshold?: number;
   scale?: number;
+  lift?: number;
+  tilt?: number;
 }
 
 const numberOf = (value: string | undefined) => {
@@ -34,6 +36,8 @@ export function readOptions(
   const reveal = numberOf(dataset.sonimateReveal);
   const threshold = numberOf(dataset.sonimateThreshold);
   const scale = numberOf(dataset.sonimateScale);
+  const lift = numberOf(dataset.sonimateLift);
+  const tilt = numberOf(dataset.sonimateTilt);
   const effectName = dataset.sonimateEffect;
   return {
     ...(dataset.sonimateSound === 'false' ? { sound: false } : {}),
@@ -46,5 +50,7 @@ export function readOptions(
     ...(reveal === undefined ? {} : { reveal }),
     ...(threshold === undefined ? {} : { threshold }),
     ...(scale === undefined ? {} : { scale }),
+    ...(lift === undefined ? {} : { lift }),
+    ...(tilt === undefined ? {} : { tilt }),
   };
 }

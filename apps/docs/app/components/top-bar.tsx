@@ -6,6 +6,7 @@ import { setMuted, useMuted } from '../lib/sound.ts';
 import { setTheme, useTheme } from '../lib/theme.ts';
 import { GitHubMark } from './github-mark.tsx';
 import { SearchDialog } from './search-dialog.tsx';
+import { SonimateMark } from './sonimate-mark.tsx';
 
 const links = [
   { to: '/#try', label: 'Playground' },
@@ -34,7 +35,11 @@ export function TopBar({ onMenu }: { onMenu?(): void }) {
             <Menu size={17} aria-hidden />
           </button>
         ) : null}
-        <Link to="/" className="mr-4 font-semibold text-[15px] text-ink tracking-tight">
+        <Link
+          to="/"
+          className="mr-4 flex items-center gap-2 font-semibold text-[15px] text-ink tracking-tight"
+        >
+          <SonimateMark size={20} />
           Sonimate
         </Link>
         <div className="hidden items-center gap-1 sm:flex">

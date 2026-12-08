@@ -1,4 +1,11 @@
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.svg" />
+    <img src=".github/assets/logo-light.svg" width="96" height="96" alt="Sonimate" />
+  </picture>
+</p>
+
+<p align="center">
   <strong>Sonimate</strong>
 </p>
 

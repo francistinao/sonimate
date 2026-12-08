@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { footerColumns } from '../content/site-links.ts';
 import { GitHubMark } from './github-mark.tsx';
+import { SonimateMark } from './sonimate-mark.tsx';
 
 export function MadeBy({ className = '' }: { className?: string }) {
   return (
@@ -37,7 +38,10 @@ export function SiteFooter() {
           ))}
         </div>
         <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-line border-t-[0.5px] pt-6 text-[12.5px]">
-          <span className="font-semibold text-[14px] text-ink">Sonimate</span>
+          <span className="flex items-center gap-1.5 font-semibold text-[14px] text-ink">
+            <SonimateMark size={16} />
+            Sonimate
+          </span>
           <a
             href="https://github.com/francistinao/sonimate"
             className="flex items-center gap-1.5 text-ink-soft hover:text-ink"

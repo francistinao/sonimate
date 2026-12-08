@@ -6,7 +6,10 @@ import stylesheet from './app.css?url';
 import { startSound } from './lib/sound.ts';
 import { themeScript } from './lib/theme.ts';
 
-export const links: Route.LinksFunction = () => [{ rel: 'stylesheet', href: stylesheet }];
+export const links: Route.LinksFunction = () => [
+  { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+  { rel: 'stylesheet', href: stylesheet },
+];
 
 export function Layout({ children }: { children: ReactNode }) {
   return (

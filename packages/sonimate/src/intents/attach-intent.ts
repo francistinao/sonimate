@@ -12,6 +12,8 @@ import { open } from './open.ts';
 import { type PressOptions, press } from './press.ts';
 import { progress } from './progress.ts';
 import { type PullOptions, pull } from './pull.ts';
+import { type ScrollIntentOptions, scrollIntent } from './scroll-intent.ts';
+import { snap } from './snap.ts';
 import { success } from './success.ts';
 import { type SwipeOptions, swipe } from './swipe.ts';
 import { type ToggleOptions, toggle } from './toggle.ts';
@@ -36,7 +38,9 @@ export type IntentName =
   | 'progress'
   | 'count'
   | 'loading'
-  | 'typing';
+  | 'typing'
+  | 'scroll'
+  | 'snap';
 
 export type AnyIntentControls = IntentControls &
   Partial<
@@ -54,6 +58,7 @@ export type AnyIntentOptions = PressOptions &
   HoverOptions &
   CountOptions &
   TypingOptions &
+  ScrollIntentOptions &
   Omit<EffectIntentOptions, 'trigger'> &
   Partial<Pick<IconOptions, 'choreography'>> & { trigger?: EffectTrigger };
 
@@ -87,6 +92,8 @@ const intents: Readonly<
   count,
   loading,
   typing,
+  scroll: scrollIntent,
+  snap,
 };
 
 export const isIntentName = (value: unknown): value is IntentName =>

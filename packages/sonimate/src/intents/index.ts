@@ -21,6 +21,8 @@ export { type PressOptions, press } from './press.ts';
 export { progress } from './progress.ts';
 export { type PullOptions, pull, type RefreshDetail } from './pull.ts';
 export { type Rest, restOf, setRest } from './rest.ts';
+export { type ScrollIntentOptions, type ScrollPreset, scrollIntent } from './scroll-intent.ts';
+export { snap } from './snap.ts';
 export { success } from './success.ts';
 export { type SwipeOptions, swipe } from './swipe.ts';
 export { type ToggleOptions, toggle } from './toggle.ts';

@@ -65,6 +65,14 @@ describe('readOptions', () => {
     expect(readOptions({ sonimateStagger: 'fast' })).toEqual({});
   });
 
+  it('reads the scroll preset and speed', () => {
+    expect(readOptions({ sonimatePreset: 'parallax', sonimateSpeed: '0.4' })).toEqual({
+      preset: 'parallax',
+      speed: 0.4,
+    });
+    expect(readOptions({ sonimatePreset: 'zoom', sonimateSpeed: 'fast' })).toEqual({});
+  });
+
   it('drops unknown directions and non-numeric sizes', () => {
     expect(
       readOptions({

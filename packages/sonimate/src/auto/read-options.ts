@@ -3,6 +3,7 @@ import type { EffectTrigger } from '../intents/effect.ts';
 import type { IntentOptions } from '../intents/types.ts';
 
 const presets = ['smooth', 'snappy', 'bouncy'] as const;
+const scrollPresets = ['parallax', 'fade', 'progress'] as const;
 const triggers: readonly EffectTrigger[] = ['click', 'hover', 'in-view', 'mount', 'manual'];
 const axes = ['x', 'y'] as const;
 const travels: readonly Travel[] = ['left', 'right', 'up', 'down'];
@@ -20,6 +21,8 @@ export interface AutoIntentOptions extends IntentOptions {
   format?: Intl.NumberFormatOptions;
   duration?: number;
   stagger?: number;
+  preset?: (typeof scrollPresets)[number];
+  speed?: number;
 }
 
 function formatOf(value: string | undefined): Intl.NumberFormatOptions | undefined {
@@ -52,6 +55,8 @@ export function readOptions(
   const format = formatOf(dataset.sonimateFormat);
   const duration = numberOf(dataset.sonimateDuration);
   const stagger = numberOf(dataset.sonimateStagger);
+  const preset = scrollPresets.find((option) => option === dataset.sonimatePreset);
+  const speed = numberOf(dataset.sonimateSpeed);
   const effectName = dataset.sonimateEffect;
   return {
     ...(dataset.sonimateSound === 'false' ? { sound: false } : {}),
@@ -69,5 +74,7 @@ export function readOptions(
     ...(format ? { format } : {}),
     ...(duration === undefined ? {} : { duration }),
     ...(stagger === undefined ? {} : { stagger }),
+    ...(preset ? { preset } : {}),
+    ...(speed === undefined ? {} : { speed }),
   };
 }

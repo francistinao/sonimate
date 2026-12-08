@@ -6,6 +6,7 @@ import { error } from './error.ts';
 import { notify } from './notify.ts';
 import { open } from './open.ts';
 import { press } from './press.ts';
+import { type PullOptions, pull } from './pull.ts';
 import { success } from './success.ts';
 import { type SwipeOptions, swipe } from './swipe.ts';
 import { type ToggleOptions, toggle } from './toggle.ts';
@@ -22,7 +23,8 @@ export type IntentName =
   | 'enter'
   | 'icon'
   | 'effect'
-  | 'swipe';
+  | 'swipe'
+  | 'pull';
 
 export type AnyIntentControls = IntentControls &
   Partial<Pick<PlayableControls, 'play'> & Pick<DisclosureControls, 'show' | 'hide'>>;
@@ -31,6 +33,7 @@ export type AnyIntentOptions = ToggleOptions &
   DragIntentOptions &
   EnterOptions &
   SwipeOptions &
+  PullOptions &
   Omit<EffectIntentOptions, 'trigger'> &
   Partial<Pick<IconOptions, 'choreography'>> & { trigger?: EffectTrigger };
 
@@ -57,6 +60,7 @@ const intents: Readonly<
   icon: iconIntent,
   effect: effectIntent,
   swipe,
+  pull,
 };
 
 export const isIntentName = (value: unknown): value is IntentName =>

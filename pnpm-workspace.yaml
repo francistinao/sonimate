@@ -5,6 +5,8 @@ packages:
   - tools/*
 
 minimumReleaseAge: 20160
+saveExact: true
+engineStrict: true
 
 catalog:
   "@arethetypeswrong/cli": 0.18.5

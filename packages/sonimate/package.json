@@ -13,6 +13,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./intents": {
+      "types": "./dist/intents.d.ts",
+      "default": "./dist/intents.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

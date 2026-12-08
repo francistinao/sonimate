@@ -36,14 +36,13 @@ export default function DocPage({ params }: Route.ComponentProps) {
     <>
       <TopBar onMenu={() => drawer.current?.showModal()} />
       <div className={sideBySide}>
-        <aside className="sticky top-12 hidden h-[calc(100dvh-3rem)] w-60 shrink-0 overflow-y-auto border-line border-r bg-[color-mix(in_srgb,var(--surface)_70%,transparent)] lg:block">
+        <aside className="sticky top-12 hidden h-[calc(100dvh-3rem)] w-60 shrink-0 overflow-y-auto material border-line border-r-[0.5px] lg:block">
           <Sidebar />
           <MadeBy className="px-5 pb-6" />
         </aside>
         <main className="min-w-0 flex-1 px-5 pt-10 pb-20 sm:px-10">
-          <article className="mx-auto max-w-[820px]">
-            <p className="m-0 text-[12.5px] text-ink-faint">Docs</p>
-            <h1 className="m-0 mt-1 font-bold text-[34px] tracking-tight">{topic.title}</h1>
+          <article className="mx-auto max-w-[760px]">
+            <h1 className="m-0 font-bold text-[34px] tracking-tight">{topic.title}</h1>
             <p className="m-0 mt-2 mb-8 text-[17px] text-ink-soft leading-relaxed">
               {topic.description}
             </p>

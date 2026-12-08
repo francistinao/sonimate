@@ -1,5 +1,6 @@
 import { Check, Copy } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { play } from 'sonimate';
 import { type CodeLanguage, useHighlighted } from '../lib/highlight.ts';
 
 const copiedMs = 1400;
@@ -8,8 +9,10 @@ export function CopyButton({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const copy = () => {
+  const copy = (event: MouseEvent<HTMLButtonElement>) => {
+    const element = event.currentTarget;
     void navigator.clipboard.writeText(code).then(() => {
+      play('success', { element });
       setCopied(true);
       clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setCopied(false), copiedMs);

@@ -16,6 +16,13 @@
   --color-fill: var(--fill);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-material: var(--material);
+}
+
+.material {
+  background: var(--material);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
 }
 
 :root {
@@ -30,6 +37,11 @@
   --accent: #0071e3;
   --accent-soft: rgb(0 113 227 / 0.12);
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.06), 0 0 0 0.5px rgb(0 0 0 / 0.06);
+  --material: rgb(246 246 248 / 0.72);
+  --shadow-panel:
+    0 24px 64px rgb(0 0 0 / 0.18), 0 2px 8px rgb(0 0 0 / 0.08), 0 0 0 0.5px rgb(0 0 0 / 0.1);
+  --stage-top: #fbfbfd;
+  --stage-bottom: #f2f2f5;
   color-scheme: light;
 }
 
@@ -45,6 +57,11 @@
   --accent: #0a84ff;
   --accent-soft: rgb(10 132 255 / 0.18);
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 0.5px rgb(255 255 255 / 0.08);
+  --material: rgb(30 30 32 / 0.72);
+  --shadow-panel:
+    0 24px 64px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.3), 0 0 0 0.5px rgb(255 255 255 / 0.1);
+  --stage-top: #1c1c1e;
+  --stage-bottom: #161618;
   color-scheme: dark;
 }
 

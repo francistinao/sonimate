@@ -13,18 +13,16 @@ export function DemoWorkbench({ demo }: { demo: Demo }) {
   const [state, update] = useDemoState(demo);
   const { Stage } = demo;
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <div className="flex min-w-0 flex-col gap-4">
-        <DemoStage tall>
-          <Stage state={state} />
-        </DemoStage>
-        <CodePanel snippets={demo.code(state)} />
-      </div>
-      <div className="h-fit rounded-2xl bg-raised px-4 py-1 shadow-[var(--shadow-raised)]">
+    <div className="flex min-w-0 flex-col gap-4">
+      <DemoStage tall>
+        <Stage state={state} />
+      </DemoStage>
+      <div className="rounded-xl bg-raised px-4 shadow-[var(--shadow-raised)]">
         {demo.controls.map((control) => (
           <ControlRow key={control.key} control={control} state={state} update={update} />
         ))}
       </div>
+      <CodePanel snippets={demo.code(state)} />
     </div>
   );
 }

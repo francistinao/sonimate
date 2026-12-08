@@ -4,6 +4,7 @@ import {
   feedbackControls,
   feedbackInitial,
   feedbackOf,
+  isCustomSpring,
   presetAttribute,
   printableTransition,
   transitionControls,
@@ -21,10 +22,9 @@ function scaleOf(state: DemoState) {
 }
 
 function PressStage({ state }: { state: DemoState }) {
-  const transition = transitionOf(state);
   const ref = useIntent<HTMLButtonElement>('press', {
     ...scaleOf(state),
-    ...(transition ? { transition } : {}),
+    transition: transitionOf(state),
     ...feedbackOf(state),
   });
   return (
@@ -38,9 +38,18 @@ export const pressDemo: Demo = {
   id: 'press',
   title: 'Press',
   tagline: 'Buttons that dip and click.',
-  initial: { scale: 0.9, ...transitionInitial, transition: 'bouncy', ...feedbackInitial },
+  initial: { scale: 0.9, ...transitionInitial('snappy'), ...feedbackInitial },
   controls: [
-    { kind: 'slider', key: 'scale', label: 'Scale', min: 0.8, max: 1, step: 0.01, quick: true },
+    {
+      kind: 'slider',
+      key: 'scale',
+      label: 'Scale',
+      hint: 'How far it dips',
+      min: 0.8,
+      max: 1,
+      step: 0.01,
+      quick: true,
+    },
     ...transitionControls,
     ...feedbackControls,
   ],
@@ -51,14 +60,17 @@ export const pressDemo: Demo = {
       component: 'SaveButton',
       tag: 'button',
       label: 'Save changes',
-      options: { ...scaleOf(state), transition: printableTransition(state), ...feedbackOf(state) },
-      attributes:
-        transitionOf(state) && !presetAttribute(state)
-          ? null
-          : {
-              scale: num(state, 'scale') === restScale ? undefined : String(num(state, 'scale')),
-              transition: presetAttribute(state),
-              ...feedbackAttributes(state),
-            },
+      options: {
+        ...scaleOf(state),
+        transition: printableTransition(state, 'snappy'),
+        ...feedbackOf(state),
+      },
+      attributes: isCustomSpring(state)
+        ? null
+        : {
+            scale: num(state, 'scale') === restScale ? undefined : String(num(state, 'scale')),
+            transition: presetAttribute(state, 'snappy'),
+            ...feedbackAttributes(state),
+          },
     }),
 };

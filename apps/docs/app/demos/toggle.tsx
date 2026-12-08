@@ -5,6 +5,7 @@ import {
   feedbackControls,
   feedbackInitial,
   feedbackOf,
+  isCustomSpring,
   presetAttribute,
   printableTransition,
   transitionControls,
@@ -16,9 +17,8 @@ import type { Demo, DemoState } from './types.ts';
 
 function ToggleStage({ state }: { state: DemoState }) {
   const [checked, setChecked] = useState(true);
-  const transition = transitionOf(state);
   const ref = useIntent<HTMLButtonElement>('toggle', {
-    ...(transition ? { transition } : {}),
+    transition: transitionOf(state),
     ...feedbackOf(state),
   });
   return (
@@ -43,7 +43,7 @@ export const toggleDemo: Demo = {
   id: 'toggle',
   title: 'Toggle',
   tagline: 'Switches with weight.',
-  initial: { ...transitionInitial, ...feedbackInitial },
+  initial: { ...transitionInitial('snappy'), ...feedbackInitial },
   controls: [...transitionControls, ...feedbackControls],
   Stage: ToggleStage,
   code: (state) =>
@@ -53,10 +53,9 @@ export const toggleDemo: Demo = {
       tag: 'button',
       label: '<span data-part="thumb" />',
       extra: ' role="switch" aria-checked="true"',
-      options: { transition: printableTransition(state), ...feedbackOf(state) },
-      attributes:
-        transitionOf(state) && !presetAttribute(state)
-          ? null
-          : { transition: presetAttribute(state), ...feedbackAttributes(state) },
+      options: { transition: printableTransition(state, 'snappy'), ...feedbackOf(state) },
+      attributes: isCustomSpring(state)
+        ? null
+        : { transition: presetAttribute(state, 'snappy'), ...feedbackAttributes(state) },
     }),
 };

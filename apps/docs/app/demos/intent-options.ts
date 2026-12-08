@@ -1,18 +1,28 @@
-import type { Transition } from 'sonimate';
+import type { CurveTransition } from '../lib/curve.ts';
 import type { Printable } from '../lib/literal.ts';
 import { type Control, type DemoState, flag, num, text } from './types.ts';
 
-export const transitionNames = ['default', 'smooth', 'snappy', 'bouncy', 'spring'] as const;
+export const transitionNames = ['smooth', 'snappy', 'bouncy', 'spring'] as const;
 
-const isSpring = (state: DemoState) => text(state, 'transition') === 'spring';
+export type Preset = 'smooth' | 'snappy' | 'bouncy';
 
-export const transitionInitial = { transition: 'default', duration: 0.5, bounce: 0.3 } as const;
+const isPreset = (name: string): name is Preset =>
+  name === 'smooth' || name === 'snappy' || name === 'bouncy';
+
+export const isCustomSpring = (state: DemoState) => text(state, 'transition') === 'spring';
+
+export const transitionInitial = (preset: Preset) => ({
+  transition: preset,
+  duration: 0.5,
+  bounce: 0.3,
+});
 
 export const transitionControls: readonly Control[] = [
   {
     kind: 'segmented',
     key: 'transition',
     label: 'Transition',
+    hint: 'How it springs back',
     options: transitionNames,
     quick: true,
   },
@@ -20,42 +30,42 @@ export const transitionControls: readonly Control[] = [
     kind: 'slider',
     key: 'duration',
     label: 'Duration',
+    hint: 'Length of the spring',
     min: 0.15,
     max: 1.2,
     step: 0.05,
     unit: 's',
-    enabledWhen: isSpring,
+    enabledWhen: isCustomSpring,
   },
   {
     kind: 'slider',
     key: 'bounce',
     label: 'Bounce',
+    hint: 'How far it overshoots',
     min: 0,
     max: 0.6,
     step: 0.05,
-    enabledWhen: isSpring,
+    enabledWhen: isCustomSpring,
   },
 ];
 
 export const feedbackInitial = { sound: true, motion: true } as const;
 
 export const feedbackControls: readonly Control[] = [
-  { kind: 'switch', key: 'sound', label: 'Sound', quick: true },
-  { kind: 'switch', key: 'motion', label: 'Motion' },
+  { kind: 'switch', key: 'sound', label: 'Sound', hint: 'Plays its cues', quick: true },
+  { kind: 'switch', key: 'motion', label: 'Motion', hint: 'Off keeps only the sound' },
 ];
 
-export function transitionOf(state: DemoState): Transition | undefined {
+export function transitionOf(state: DemoState): CurveTransition {
   const name = text(state, 'transition');
-  if (name === 'smooth' || name === 'snappy' || name === 'bouncy') return name;
-  if (name === 'spring') {
-    return { type: 'spring', duration: num(state, 'duration'), bounce: num(state, 'bounce') };
-  }
-  return undefined;
+  if (isPreset(name)) return name;
+  return { type: 'spring', duration: num(state, 'duration'), bounce: num(state, 'bounce') };
 }
 
-export function printableTransition(state: DemoState): Printable | undefined {
-  const transition = transitionOf(state);
-  if (transition === undefined || typeof transition === 'string') return transition;
+export function printableTransition(state: DemoState, fallback: Preset): Printable | undefined {
+  const name = text(state, 'transition');
+  if (name === fallback) return undefined;
+  if (isPreset(name)) return name;
   return { type: 'spring', duration: num(state, 'duration'), bounce: num(state, 'bounce') };
 }
 
@@ -79,9 +89,9 @@ export function feedbackAttributes(state: DemoState): Record<string, string | un
   };
 }
 
-export function presetAttribute(state: DemoState): string | undefined {
+export function presetAttribute(state: DemoState, fallback: Preset): string | undefined {
   const name = text(state, 'transition');
-  return name === 'smooth' || name === 'snappy' || name === 'bouncy' ? name : undefined;
+  return isPreset(name) && name !== fallback ? name : undefined;
 }
 
 export const optInFeedbackInitial = { sound: false, motion: true } as const;

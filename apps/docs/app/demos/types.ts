@@ -6,6 +6,7 @@ export type DemoState = Readonly<Record<string, Value>>;
 interface BaseControl {
   key: string;
   label: string;
+  hint?: string;
   quick?: boolean;
   enabledWhen?(state: DemoState): boolean;
 }

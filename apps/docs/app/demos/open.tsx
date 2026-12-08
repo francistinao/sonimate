@@ -6,6 +6,7 @@ import {
   feedbackInitial,
   feedbackOf,
   htmlAttributes,
+  isCustomSpring,
   presetAttribute,
   printableTransition,
   transitionControls,
@@ -13,12 +14,11 @@ import {
   transitionOf,
 } from './intent-options.ts';
 import { autoScript } from './snippets.ts';
-import type { Demo, DemoState } from './types.ts';
+import { type Demo, type DemoState, text } from './types.ts';
 
 function OpenStage({ state }: { state: DemoState }) {
-  const transition = transitionOf(state);
   const sheet = useIntent<HTMLDialogElement>('open', {
-    ...(transition ? { transition } : {}),
+    ...(text(state, 'transition') === 'smooth' ? {} : { transition: transitionOf(state) }),
     ...feedbackOf(state),
   });
   return (
@@ -47,12 +47,12 @@ export const openDemo: Demo = {
   id: 'open',
   title: 'Open & close',
   tagline: 'Sheets, dialogs and popovers.',
-  initial: { ...transitionInitial, ...feedbackInitial },
+  initial: { ...transitionInitial('smooth'), ...feedbackInitial },
   controls: [...transitionControls, ...feedbackControls],
   Stage: OpenStage,
   code: (state) => {
-    const options = { transition: printableTransition(state), ...feedbackOf(state) };
-    const plain = !(transitionOf(state) && !presetAttribute(state));
+    const options = { transition: printableTransition(state, 'smooth'), ...feedbackOf(state) };
+    const plain = !isCustomSpring(state);
     return {
       react: `import { useIntent } from '@sonimate/react';
 
@@ -105,7 +105,7 @@ export function ShareSheet() {
 }`,
       html: plain
         ? `<button onclick="share.showModal()">Share</button>
-<dialog id="share" data-sonimate="open"${htmlAttributes({ transition: presetAttribute(state), ...feedbackAttributes(state) })}>
+<dialog id="share" data-sonimate="open"${htmlAttributes({ transition: presetAttribute(state, 'smooth'), ...feedbackAttributes(state) })}>
   <button onclick="share.close()">Done</button>
 </dialog>
 

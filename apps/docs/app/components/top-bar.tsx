@@ -1,5 +1,6 @@
 import { Menu, Moon, Sun, Volume2, VolumeX } from 'lucide-react';
 import { Link, NavLink } from 'react-router';
+import { play } from 'sonimate';
 import { paletteNames, setPalette, usePalette } from '../lib/palette.ts';
 import { setMuted, useMuted } from '../lib/sound.ts';
 import { setTheme, useTheme } from '../lib/theme.ts';
@@ -56,7 +57,10 @@ export function TopBar({ onMenu }: { onMenu?(): void }) {
                 key={name}
                 type="button"
                 aria-pressed={palette === name}
-                onClick={() => setPalette(name)}
+                onClick={() => {
+                  setPalette(name);
+                  play('tap');
+                }}
                 className={`rounded-[5px] px-2 py-0.5 capitalize ${palette === name ? 'bg-raised text-ink shadow-[var(--shadow-raised)]' : 'text-ink-soft hover:text-ink'}`}
               >
                 {name}
@@ -66,7 +70,15 @@ export function TopBar({ onMenu }: { onMenu?(): void }) {
           <button
             type="button"
             className={iconButton}
-            onClick={() => setMuted(!muted)}
+            onClick={() => {
+              if (muted) {
+                setMuted(false);
+                play('toggleOn');
+              } else {
+                play('toggleOff');
+                setMuted(true);
+              }
+            }}
             aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
             aria-pressed={!muted}
           >

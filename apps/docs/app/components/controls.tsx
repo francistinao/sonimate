@@ -165,10 +165,13 @@ export function ControlRow({
   const stacked = control.kind === 'segmented' && control.options.length > 3;
   return (
     <div
-      className={`flex min-h-10 gap-x-4 gap-y-2 border-line border-b py-2 text-[13px] last:border-0 ${stacked ? 'flex-col items-stretch [&_fieldset]:flex-nowrap [&_fieldset_button]:flex-1' : 'items-center justify-between'} ${enabled ? '' : 'pointer-events-none opacity-40'}`}
+      className={`flex min-h-11 gap-x-4 gap-y-2 border-line border-b-[0.5px] py-2.5 text-[13px] last:border-0 ${stacked ? 'flex-col items-stretch sm:flex-row sm:items-center sm:justify-between [&_fieldset]:flex-nowrap max-sm:[&_fieldset_button]:flex-1' : 'items-center justify-between'} ${enabled ? '' : 'pointer-events-none opacity-40'}`}
       aria-disabled={!enabled}
     >
-      <span className="text-ink">{control.label}</span>
+      <span className="flex min-w-0 flex-col">
+        <span className="text-ink">{control.label}</span>
+        {control.hint ? <span className="text-[11.5px] text-ink-faint">{control.hint}</span> : null}
+      </span>
       <ControlInput control={control} state={state} update={update} />
     </div>
   );

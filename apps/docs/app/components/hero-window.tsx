@@ -2,6 +2,7 @@ import { useIntent } from '@sonimate/react';
 import { Bell, Moon, Trash, Volume2 } from 'lucide-react';
 import { type ComponentType, useEffect, useRef, useState } from 'react';
 import { MacWindow } from './mac-window.tsx';
+import { SoundStrip } from './sound-strip.tsx';
 
 const toastMs = 2200;
 
@@ -88,6 +89,11 @@ export function HeroWindow() {
   const save = useIntent<HTMLButtonElement>('press', { scale: 0.94 });
   const toast = useIntent<HTMLOutputElement>('notify');
   const timer = useRef(0);
+  const stage = useRef<HTMLDivElement>(null);
+  const lastInteraction = useRef<number | null>(null);
+  const touched = () => {
+    lastInteraction.current = performance.now();
+  };
   useEffect(() => () => clearTimeout(timer.current), []);
   const saved = () => {
     void toast.show();
@@ -95,30 +101,35 @@ export function HeroWindow() {
     timer.current = window.setTimeout(() => void toast.hide(), toastMs);
   };
   return (
-    <MacWindow title="Settings">
-      <div className="relative grid gap-3 bg-surface p-4 sm:grid-cols-2">
-        <div className="divide-y divide-[var(--line)] overflow-hidden rounded-xl bg-raised shadow-[var(--shadow-raised)]">
-          <SettingRow icon={Bell} tint="#ff3b30" label="Notifications" initial />
-          <SettingRow icon={Volume2} tint="#ff9500" label="Interface sounds" initial />
-          <SettingRow icon={Moon} tint="#5856d6" label="Focus" initial={false} />
-        </div>
-        <div className="flex flex-col gap-3">
-          <div className="overflow-hidden rounded-xl bg-raised shadow-[var(--shadow-raised)]">
-            <DraftRow />
+    <div ref={stage} onPointerDownCapture={touched} onKeyDownCapture={touched}>
+      <MacWindow
+        title="Settings"
+        footer={<SoundStrip stage={stage} lastInteraction={lastInteraction} />}
+      >
+        <div className="relative grid gap-3 bg-surface p-4 sm:grid-cols-2">
+          <div className="divide-y divide-[var(--line)] overflow-hidden rounded-xl bg-raised shadow-[var(--shadow-raised)]">
+            <SettingRow icon={Bell} tint="#ff3b30" label="Notifications" initial />
+            <SettingRow icon={Volume2} tint="#ff9500" label="Interface sounds" initial />
+            <SettingRow icon={Moon} tint="#5856d6" label="Focus" initial={false} />
           </div>
-          <button ref={save} type="button" onClick={saved} className="mac-button justify-center">
-            Save changes
-          </button>
+          <div className="flex flex-col gap-3">
+            <div className="overflow-hidden rounded-xl bg-raised shadow-[var(--shadow-raised)]">
+              <DraftRow />
+            </div>
+            <button ref={save} type="button" onClick={saved} className="mac-button justify-center">
+              Save changes
+            </button>
+          </div>
+          <output
+            ref={toast}
+            hidden
+            className="toast-output absolute right-4 bottom-4 left-4 flex items-center gap-2 rounded-xl bg-raised px-3 py-2.5 text-[13px] shadow-[0_8px_30px_rgb(0_0_0/0.15),0_0_0_0.5px_var(--line)] sm:left-auto"
+          >
+            <span className="size-2 rounded-full bg-[#34c759]" />
+            Settings saved
+          </output>
         </div>
-        <output
-          ref={toast}
-          hidden
-          className="toast-output absolute right-4 bottom-4 left-4 flex items-center gap-2 rounded-xl bg-raised px-3 py-2.5 text-[13px] shadow-[0_8px_30px_rgb(0_0_0/0.15),0_0_0_0.5px_var(--line)] sm:left-auto"
-        >
-          <span className="size-2 rounded-full bg-[#34c759]" />
-          Settings saved
-        </output>
-      </div>
-    </MacWindow>
+      </MacWindow>
+    </div>
   );
 }

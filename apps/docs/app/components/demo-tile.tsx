@@ -11,7 +11,7 @@ export function DemoTile({ demo, wide }: { demo: Demo; wide?: boolean }) {
   const { Stage } = demo;
   return (
     <article
-      className={`flex min-w-0 flex-col gap-4 rounded-[28px] bg-surface p-5 sm:p-6 ${wide ? 'lg:col-span-2' : ''}`}
+      className={`flex min-w-0 flex-col gap-4 rounded-2xl bg-surface p-5 sm:p-6 ${wide ? 'lg:col-span-2' : ''}`}
     >
       <header>
         <h3 className="m-0 font-semibold text-[21px] tracking-tight">{demo.title}</h3>

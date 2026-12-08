@@ -44,26 +44,23 @@ export function SoundStrip({
       <p aria-live="polite" className="m-0 min-w-0 flex-1 truncate text-ink-faint tabular-nums">
         {traceLabel(burst, muted) || 'Sounds you trigger show here'}
       </p>
-      <div
-        aria-hidden="true"
-        className="flex h-5 w-[120px] shrink-0 items-center justify-end gap-px"
-      >
-        {first
-          ? burst.flatMap((entry, cueIndex) =>
-              entry.peaks.map((peak, bin) => (
-                <span
-                  key={`${entry.startTime}-${bin}`}
-                  data-bar
-                  className={`strip-bar w-[1.5px] rounded-full ${cueIndex === burst.length - 1 ? 'bg-accent' : 'bg-ink-faint/60'} ${bin === 0 && cueIndex > 0 ? 'ml-1' : ''}`}
-                  style={{
-                    height: `${Math.max(2, Math.sqrt(peak) * 20)}px`,
-                    animationDelay: `${entry.startTime - first.startTime + (bin / barsPerCue) * entry.duration * 1000}ms`,
-                  }}
-                />
-              )),
-            )
-          : null}
-      </div>
+      {first ? (
+        <div aria-hidden="true" className="flex h-5 shrink-0 items-center gap-px">
+          {burst.flatMap((entry, cueIndex) =>
+            entry.peaks.map((peak, bin) => (
+              <span
+                key={`${entry.startTime}-${bin}`}
+                data-bar
+                className={`strip-bar w-[1.5px] rounded-full ${cueIndex === burst.length - 1 ? 'bg-accent' : 'bg-ink-faint/60'} ${bin === 0 && cueIndex > 0 ? 'ml-1' : ''}`}
+                style={{
+                  height: `${Math.max(2, Math.sqrt(peak) * 20)}px`,
+                  animationDelay: `${entry.startTime - first.startTime + (bin / barsPerCue) * entry.duration * 1000}ms`,
+                }}
+              />
+            )),
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

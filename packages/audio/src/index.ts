@@ -6,6 +6,7 @@ export type {
   AudioEngine,
   AudioOptions,
   FollowOptions,
+  LiveFollow,
   PlayOptions,
   Voice,
 } from './engine/create-audio.ts';

@@ -51,12 +51,21 @@ export interface Voice {
 export interface AudioEngine {
   play(cue: CueName, options?: PlayOptions): Promise<Voice | null>;
   follow(sound: keyof Palette['follow'], options: FollowOptions): Promise<boolean>;
+  followLive(sound: keyof Palette['follow'], options?: { element?: Element }): LiveFollow;
   configure(options: Omit<AudioOptions, 'context'>): void;
   unlockOnFirstGesture(target?: EventTarget): () => void;
   readonly activeVoices: number;
   readonly context: BaseAudioContext | null;
   dispose(): Promise<void>;
 }
+
+export interface LiveFollow {
+  set(level: number): void;
+  stop(): void;
+}
+
+const silentFollow: LiveFollow = { set() {}, stop() {} };
+const liveSmoothingSeconds = 0.03;
 
 interface Graph {
   context: BaseAudioContext;
@@ -254,6 +263,49 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       if (!(await waitForRunning(context)) || followOptions.signal?.aborted) return false;
       startFollow(context, master, spec, followOptions, gainScale);
       return true;
+    },
+    followLive(name, liveOptions = {}) {
+      const spec = palette().follow[name];
+      const gainScale = settings.categories?.motion ?? 1;
+      if (volume() <= 0 || gainScale <= 0) return silentFollow;
+      const { context, master } = ensureGraph();
+      const [low, high] = spec.bandHz;
+      const source = context.createBufferSource();
+      source.buffer = noiseFor(context);
+      source.loop = true;
+      const filter = context.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = spec.q;
+      filter.frequency.value = low;
+      const shape = context.createGain();
+      shape.gain.value = 0;
+      const panner = context.createStereoPanner();
+      panner.pan.value = placementOf(liveOptions.element).pan;
+      source.connect(filter);
+      filter.connect(shape);
+      shape.connect(panner);
+      panner.connect(master);
+      source.start();
+      let stopped = false;
+      return {
+        set(level) {
+          if (stopped) return;
+          const amount = Math.min(1, Math.max(0, level));
+          const now = context.currentTime;
+          filter.frequency.setTargetAtTime(low + (high - low) * amount, now, liveSmoothingSeconds);
+          shape.gain.setTargetAtTime(spec.gain * gainScale * amount, now, liveSmoothingSeconds);
+        },
+        stop() {
+          if (stopped) return;
+          stopped = true;
+          const now = context.currentTime;
+          const end = now + cancelFadeMs / 1000;
+          shape.gain.cancelScheduledValues(now);
+          shape.gain.setValueAtTime(shape.gain.value, now);
+          shape.gain.linearRampToValueAtTime(0, end);
+          source.stop(end);
+        },
+      };
     },
     async play(cue, playOptions = {}) {
       const { signal } = playOptions;

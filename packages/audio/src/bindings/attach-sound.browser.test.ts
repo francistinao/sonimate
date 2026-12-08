@@ -41,6 +41,7 @@ function recording(engine: AudioEngine) {
       call.voice = await engine.play(cue, options);
       return call.voice;
     },
+    followLive: (name, options) => engine.followLive(name, options),
     follow(name, options) {
       const entry = { aborted: false };
       follows.push(entry);

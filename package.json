@@ -15,7 +15,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "size": "turbo run build && size-limit",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "pack:all": "turbo run build && pnpm -r --filter \"./packages/*\" pack --pack-destination .packs"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",

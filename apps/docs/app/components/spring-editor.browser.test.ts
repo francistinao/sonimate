@@ -36,10 +36,10 @@ describe('SpringEditor', () => {
         }),
       );
     flushSync(() => at('pointerdown', 0.1, 0.9, box));
-    flushSync(() => at('pointermove', 0.75, 0.25, window));
-    flushSync(() => at('pointerup', 0.75, 0.25, window));
+    flushSync(() => at('pointermove', 0.5, 0.1752, window));
+    flushSync(() => at('pointerup', 0.5, 0.1752, window));
     expect(onCommit).toHaveBeenCalledTimes(1);
-    expect(onCommit).toHaveBeenCalledWith({ duration: 0.94, bounce: 0.45 });
+    expect(onCommit).toHaveBeenCalledWith({ duration: 0.8, bounce: 0.3 });
   });
 
   it('nudges with the keyboard', () => {

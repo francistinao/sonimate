@@ -1,21 +1,34 @@
 import { type KeyboardEvent, type PointerEvent, useState } from 'react';
 import { type CurveTransition, curveOf, momentTimes, type SoundMoment } from '../lib/curve.ts';
 import {
-  handleToSpring,
+  clampSpring,
   type NudgeKey,
   nudge,
   readout,
   type SpringValues,
   springOf,
-  springToHandle,
 } from '../lib/spring-handle.ts';
 
-const plotSeconds = 2.4;
+const plotSeconds = 1.6;
+const padX = 4;
+const spanX = 92;
 const restLine = 82;
 const valueSpan = 52;
+const overshootPerBounce = 0.8;
 
-const xOf = (seconds: number) => 4 + (Math.min(seconds, plotSeconds) / plotSeconds) * 92;
+const xOf = (seconds: number) => padX + (Math.min(seconds, plotSeconds) / plotSeconds) * spanX;
 const yOf = (value: number) => restLine - value * valueSpan;
+
+const handleOf = ({ duration, bounce }: SpringValues) => ({
+  x: xOf(duration),
+  y: yOf(1 + bounce * overshootPerBounce),
+});
+
+const springAt = (x: number, y: number): SpringValues =>
+  clampSpring({
+    duration: ((x - padX) / spanX) * plotSeconds,
+    bounce: ((restLine - y) / valueSpan - 1) / overshootPerBounce,
+  });
 
 const isNudgeKey = (key: string): key is NudgeKey =>
   key === 'ArrowLeft' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowDown';
@@ -50,7 +63,7 @@ export function SpringEditor({
     if (!values) return;
     const box = event.currentTarget.getBoundingClientRect();
     const at = (clientX: number, clientY: number) =>
-      handleToSpring(clientX - box.left, clientY - box.top, box.width, box.height);
+      springAt(((clientX - box.left) / box.width) * 100, ((clientY - box.top) / box.height) * 100);
     let latest = at(event.clientX, event.clientY);
     setDragging(latest);
     const listening = new AbortController();
@@ -87,7 +100,7 @@ export function SpringEditor({
     onCommit(nudge(values, event.key, event.shiftKey));
   };
 
-  const handle = values ? springToHandle(values, 100, 100) : null;
+  const handle = values ? handleOf(values) : null;
   return (
     <div className="flex flex-col gap-1.5">
       <div

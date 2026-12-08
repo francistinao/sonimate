@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { handleToSpring, nudge, readout, springOf, springToHandle } from './spring-handle.ts';
+import { clampSpring, nudge, readout, springOf } from './spring-handle.ts';
 
 describe('spring handle', () => {
   it('reads presets and custom springs, and nothing from a tween', () => {
@@ -11,14 +11,13 @@ describe('spring handle', () => {
     expect(springOf({ type: 'tween', duration: 0.3 })).toBeNull();
   });
 
-  it('clamps a handle dragged outside the box', () => {
-    expect(handleToSpring(-50, 999, 200, 100)).toEqual({ duration: 0.15, bounce: 0 });
-    expect(handleToSpring(500, -20, 200, 100)).toEqual({ duration: 1.2, bounce: 0.6 });
-  });
-
-  it('maps a spring to the handle and back', () => {
-    const { x, y } = springToHandle({ duration: 0.5, bounce: 0.3 }, 200, 100);
-    expect(handleToSpring(x, y, 200, 100)).toEqual({ duration: 0.5, bounce: 0.3 });
+  it('clamps and rounds a spring dragged past its limits', () => {
+    expect(clampSpring({ duration: -1, bounce: -0.2 })).toEqual({ duration: 0.15, bounce: 0 });
+    expect(clampSpring({ duration: 3, bounce: 0.9 })).toEqual({ duration: 1.2, bounce: 0.6 });
+    expect(clampSpring({ duration: 0.4567, bounce: 0.2049 })).toEqual({
+      duration: 0.46,
+      bounce: 0.2,
+    });
   });
 
   it('nudges by small and big steps within the limits', () => {

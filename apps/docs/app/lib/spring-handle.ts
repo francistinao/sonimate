@@ -15,7 +15,7 @@ const clamp = (value: number, [min, max]: readonly [number, number]) =>
   Math.min(max, Math.max(min, value));
 const round = (value: number) => Math.round(value * 100) / 100;
 
-const limited = ({ duration, bounce }: SpringValues): SpringValues => ({
+export const clampSpring = ({ duration, bounce }: SpringValues): SpringValues => ({
   duration: round(clamp(duration, durationRange)),
   bounce: round(clamp(bounce, bounceRange)),
 });
@@ -29,26 +29,6 @@ export function springOf(transition: CurveTransition): SpringValues | null {
   return { duration: transition.duration ?? 0.5, bounce: transition.bounce ?? 0 };
 }
 
-export function handleToSpring(x: number, y: number, width: number, height: number): SpringValues {
-  const [shortest, longest] = durationRange;
-  return limited({
-    duration: shortest + (x / width) * (longest - shortest),
-    bounce: (1 - y / height) * bounceRange[1],
-  });
-}
-
-export function springToHandle(
-  { duration, bounce }: SpringValues,
-  width: number,
-  height: number,
-): { x: number; y: number } {
-  const [shortest, longest] = durationRange;
-  return {
-    x: ((duration - shortest) / (longest - shortest)) * width,
-    y: (1 - bounce / bounceRange[1]) * height,
-  };
-}
-
 export function nudge(values: SpringValues, key: NudgeKey, big: boolean): SpringValues {
   const durationStep = big ? 0.2 : 0.05;
   const bounceStep = big ? 0.15 : 0.05;
@@ -58,7 +38,7 @@ export function nudge(values: SpringValues, key: NudgeKey, big: boolean): Spring
     ArrowUp: { duration: 0, bounce: bounceStep },
     ArrowDown: { duration: 0, bounce: -bounceStep },
   };
-  return limited({
+  return clampSpring({
     duration: values.duration + change[key].duration,
     bounce: values.bounce + change[key].bounce,
   });

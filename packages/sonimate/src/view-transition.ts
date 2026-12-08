@@ -20,9 +20,12 @@ export async function viewTransition(
     return;
   }
   if (typeof document.startViewTransition === 'function' && !prefersReducedMotion()) {
-    await document.startViewTransition(async () => {
+    const transition = document.startViewTransition(async () => {
       await update();
-    }).finished;
+    });
+    transition.ready.catch(() => {});
+    transition.updateCallbackDone.catch(() => {});
+    await transition.finished;
     return;
   }
   await update();

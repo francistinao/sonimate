@@ -1,6 +1,6 @@
 {
   "name": "@sonimate/vue",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Vue directive and composables for Sonimate intents and motion",
   "keywords": [
     "vue",

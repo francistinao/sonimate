@@ -1,6 +1,6 @@
 {
   "name": "@sonimate/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Headless spring physics and motion for Sonimate",
   "keywords": [
     "animation",

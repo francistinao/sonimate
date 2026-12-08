@@ -1,8 +1,10 @@
 import { soft } from '../palette/soft.ts';
 import type { Category, CueName, Palette } from '../palette/types.ts';
+import { toAudioTime } from '../scheduler/clock-map.ts';
 import { renderCue } from '../sources/cue.ts';
 import type { Material, MaterialName } from '../sources/materials.ts';
 import { createBufferCache } from './buffer-cache.ts';
+import { isLiveContext } from './live-context.ts';
 import { preferAmbientSession } from './session.ts';
 import { onFirstGesture } from './unlock.ts';
 import { createVoicePool } from './voice-pool.ts';
@@ -23,6 +25,7 @@ export interface PlayOptions {
   gainDb?: number;
   pitch?: number;
   atAudioTime?: number;
+  atMs?: number;
   pan?: number;
 }
 
@@ -53,9 +56,7 @@ const stealFadeMs = 20;
 const duckFloor = 0.42;
 const duckFromMs = 75;
 const duckToMs = 550;
-
-const isLive = (context: BaseAudioContext): context is AudioContext =>
-  typeof AudioContext !== 'undefined' && context instanceof AudioContext;
+const limiterLookaheadSeconds = 0.006;
 
 const smoothstep = (from: number, to: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
@@ -63,7 +64,7 @@ const smoothstep = (from: number, to: number, value: number) => {
 };
 
 function waitForRunning(context: BaseAudioContext): Promise<boolean> {
-  if (!isLive(context) || context.state === 'running') return Promise.resolve(true);
+  if (!isLiveContext(context) || context.state === 'running') return Promise.resolve(true);
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
       context.removeEventListener('statechange', check);
@@ -111,7 +112,7 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
     master.connect(limiter);
     limiter.connect(context.destination);
     preferAmbientSession();
-    if (isLive(context) && typeof document !== 'undefined') {
+    if (isLiveContext(context) && typeof document !== 'undefined') {
       const onVisibility = () => {
         if (document.visibilityState === 'hidden') void context.suspend();
         else void context.resume();
@@ -150,12 +151,18 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       const entry = palette().cues[cue];
       const categoryGain = settings.categories?.[entry.category] ?? 1;
       if (volume() <= 0 || categoryGain <= 0) return null;
-      const nowMs = performance.now();
+      const whenMs = playOptions.atMs ?? performance.now();
       const last = lastPlayedMs.get(cue);
-      if (last !== undefined && nowMs - last < entry.cooldownMs) return null;
+      if (last !== undefined && Math.abs(whenMs - last) < entry.cooldownMs) return null;
       const { context, master } = ensureGraph();
-      lastPlayedMs.set(cue, nowMs);
-      const duck = duckFor(cue, nowMs);
+      const requestedAudioTime =
+        playOptions.atAudioTime ??
+        (playOptions.atMs === undefined
+          ? 0
+          : toAudioTime(context, playOptions.atMs, settings.latencyOffsetMs ?? 0) -
+            limiterLookaheadSeconds);
+      const duck = duckFor(cue, whenMs);
+      lastPlayedMs.set(cue, whenMs);
       if (!(await waitForRunning(context))) return null;
 
       const variant = (variants.get(cue) ?? 0) % variantCount;
@@ -170,17 +177,21 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       source.connect(gain);
       gain.connect(panner);
       panner.connect(master);
-      const startAudioTime = Math.max(context.currentTime, playOptions.atAudioTime ?? 0);
+      const startAudioTime = Math.max(context.currentTime, requestedAudioTime);
 
       const voice: VoiceHandle = {
         cue,
         variant,
         startAudioTime,
         stop(fadeMs) {
-          const at = Math.max(context.currentTime, startAudioTime);
+          voices.remove(voice);
+          if (context.currentTime < startAudioTime) {
+            source.stop(startAudioTime);
+            return;
+          }
+          const at = context.currentTime;
           gain.gain.setTargetAtTime(0, at, fadeMs / 1000 / 3);
           source.stop(at + fadeMs / 1000);
-          voices.remove(voice);
         },
         release(fadeMs = stealFadeMs) {
           voice.stop(fadeMs);
@@ -205,7 +216,7 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       if (!eventTarget) return () => {};
       return onFirstGesture(eventTarget, () => {
         const { context } = ensureGraph();
-        if (isLive(context)) void context.resume();
+        if (isLiveContext(context)) void context.resume();
       });
     },
     get activeVoices() {
@@ -220,7 +231,7 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       const context = graph?.context;
       graph = null;
       cache.clear();
-      if (context && isLive(context) && context.state !== 'closed') await context.close();
+      if (context && isLiveContext(context) && context.state !== 'closed') await context.close();
     },
   };
 }

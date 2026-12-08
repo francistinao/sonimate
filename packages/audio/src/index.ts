@@ -9,6 +9,11 @@ export type {
   Palette,
   PaletteCue,
 } from './palette/types.ts';
+export { toAudioTime } from './scheduler/clock-map.ts';
+export type { Crossing } from './scheduler/predict.ts';
+export { atProgress, crossings } from './scheduler/predict.ts';
+export type { ScheduledCue } from './scheduler/schedule-cues.ts';
+export { scheduleCues } from './scheduler/schedule-cues.ts';
 export type { Cue, CueRenderOptions, Strike } from './sources/cue.ts';
 export { compressPitch, renderCue } from './sources/cue.ts';
 export type { Material, MaterialName, Mode } from './sources/materials.ts';

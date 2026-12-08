@@ -1,8 +1,10 @@
-import { createElement } from 'react';
+import { createElement, type ReactNode, StrictMode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
+import { recordSounds } from '../../sonimate/test/record-sounds.ts';
 import { Presence } from './presence.ts';
+import { useIntent } from './use-intent.ts';
 
 const quick = { type: 'tween', duration: 0.05 } as const;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -58,6 +60,73 @@ describe('Presence', () => {
     render(['a']);
     render(['a', 'b']);
     await wait(250);
+    expect(shown(container)).toEqual(['a', 'b']);
+  });
+});
+
+function mount(node: ReactNode): HTMLElement {
+  const container = document.body.querySelector('div') ?? document.createElement('div');
+  if (!container.isConnected) document.body.append(container);
+  root ??= createRoot(container);
+  flushSync(() => root?.render(node));
+  return container;
+}
+
+function Pressable({ renders }: { renders: number }) {
+  const press = useIntent<HTMLButtonElement>('press');
+  return createElement(
+    Presence,
+    { exit: { opacity: 0 } },
+    createElement(
+      'button',
+      { key: 'only', type: 'button', ref: press, 'data-renders': renders },
+      'press',
+    ),
+  );
+}
+
+describe('Presence with refs and StrictMode', () => {
+  it('attaches a child intent once across re-renders', async () => {
+    const sounds = recordSounds();
+    const container = mount(createElement(Pressable, { renders: 0 }));
+    mount(createElement(Pressable, { renders: 1 }));
+    mount(createElement(Pressable, { renders: 2 }));
+    container.querySelector('button')?.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        pointerId: 1,
+        isPrimary: true,
+        button: 0,
+      }),
+    );
+    await sounds.settle(50);
+    expect(sounds.calls.filter((call) => call.cue === 'press')).toHaveLength(1);
+  });
+
+  it('brings a returning child back to full opacity under StrictMode', async () => {
+    const strictList = (items: readonly string[]) =>
+      mount(
+        createElement(
+          StrictMode,
+          null,
+          createElement(
+            Presence,
+            {
+              enter: { opacity: 0 },
+              exit: { opacity: 0 },
+              transition: { type: 'tween', duration: 0.2 },
+            },
+            items.map((item) => createElement('p', { key: item, 'data-item': item }, item)),
+          ),
+        ),
+      );
+    const container = strictList(['a', 'b']);
+    strictList(['a']);
+    await wait(80);
+    strictList(['a', 'b']);
+    await wait(500);
+    const returned = container.querySelector('[data-item="b"]');
+    expect(returned ? getComputedStyle(returned).opacity : 'missing').toBe('1');
     expect(shown(container)).toEqual(['a', 'b']);
   });
 });

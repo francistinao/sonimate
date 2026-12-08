@@ -1,4 +1,4 @@
-import { animate } from '../animation/animate.ts';
+import { animate, releaseKeys } from '../animation/animate.ts';
 import type { AnimationControls, AnimationOptions } from '../animation/types.ts';
 
 type Styled = HTMLElement | SVGElement;
@@ -16,6 +16,11 @@ export function flip(
   const list = 'style' in elements ? [elements] : [...elements];
   const before = list.map((element) => element.getBoundingClientRect());
   mutate();
+  for (const element of list) {
+    releaseKeys(element, ['translate', 'scale']);
+    element.style.removeProperty('translate');
+    element.style.removeProperty('scale');
+  }
   return list.flatMap((element, index) => {
     const first = before[index];
     const last = element.getBoundingClientRect();

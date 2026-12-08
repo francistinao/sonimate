@@ -48,3 +48,20 @@ describe('flip', () => {
     expect(flip(element, () => {})).toEqual([]);
   });
 });
+
+describe('flip interrupted', () => {
+  const tween = { transition: { type: 'tween', duration: 0.3 } } as const;
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  it('starts a reversed flip from where the running one is', async () => {
+    const element = document.createElement('div');
+    element.style.cssText = 'width:50px;height:50px;margin-left:0px';
+    document.body.append(element);
+    flip(element, () => (element.style.marginLeft = '200px'), tween);
+    await wait(150);
+    const before = element.getBoundingClientRect().left;
+    flip(element, () => (element.style.marginLeft = '0px'), tween);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(Math.abs(element.getBoundingClientRect().left - before)).toBeLessThan(15);
+  });
+});

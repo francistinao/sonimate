@@ -25,70 +25,78 @@ export interface PresenceProps {
 }
 
 type Child = ReactElement<{ ref?: Ref<Element> }>;
+type Wrapper = (node: Element | null) => (() => void) | undefined;
 
 const keyOf = (element: Child): Key => element.key ?? '';
 
-function assign(ref: Ref<Element> | undefined, node: Element | null): void {
-  if (typeof ref === 'function') ref(node);
-  else if (ref) ref.current = node;
-}
-
 const isStyled = (node: Element | undefined): node is HTMLElement | SVGElement =>
   node instanceof HTMLElement || node instanceof SVGElement;
+
+function attach(ref: Ref<Element> | undefined, node: Element): () => void {
+  if (typeof ref === 'function') {
+    const cleanup = ref(node);
+    return typeof cleanup === 'function' ? cleanup : () => ref(null);
+  }
+  if (!ref) return () => {};
+  ref.current = node;
+  return () => {
+    ref.current = null;
+  };
+}
+
+function merge(previous: readonly Child[], current: readonly Child[]): Child[] {
+  const keys = new Set(current.map(keyOf));
+  const merged = [...current];
+  previous.forEach((element, index) => {
+    if (!keys.has(keyOf(element))) merged.splice(Math.min(index, merged.length), 0, element);
+  });
+  return merged;
+}
 
 export function Presence({ children, enter, exit, transition }: PresenceProps): ReactElement {
   const current = Children.toArray(children).filter((child): child is Child =>
     isValidElement<{ ref?: Ref<Element> }>(child),
   );
-  const leaving = useRef(new Map<Key, Child>());
-  const rendered = useRef<Child[]>([]);
+  const committed = useRef<Child[]>([]);
+  const latestKeys = useRef(new Set<Key>());
+  const exiting = useRef(new Map<Key, object>());
   const nodes = useRef(new Map<Key, Element>());
-  const exits = useRef(new Set<Key>());
+  const wrappers = useRef(new Map<Key, { own: Ref<Element> | undefined; wrapper: Wrapper }>());
   const mounted = useRef(false);
   const [, rerender] = useReducer((count: number) => count + 1, 0);
-  const options = transition ? { transition } : {};
 
   const currentKeys = new Set(current.map(keyOf));
-  const returned = [...leaving.current.keys()].filter((key) => currentKeys.has(key));
-  for (const key of returned) leaving.current.delete(key);
-  for (const element of rendered.current) {
-    const key = keyOf(element);
-    if (!currentKeys.has(key) && !leaving.current.has(key)) leaving.current.set(key, element);
-  }
-  const merged = [...current];
-  rendered.current.forEach((element, index) => {
-    if (leaving.current.get(keyOf(element)) === element) {
-      merged.splice(Math.min(index, merged.length), 0, element);
-    }
-  });
+  const merged = merge(committed.current, current);
 
   useLayoutEffect(() => {
-    const before = new Set(rendered.current.map(keyOf));
-    rendered.current = merged;
-    for (const key of returned) {
-      const node = nodes.current.get(key);
-      exits.current.delete(key);
-      if (!isStyled(node)) continue;
-      const style = getComputedStyle(node);
-      const from = Object.fromEntries(
-        Object.keys(exit).map((name) => [name, style.getPropertyValue(name)]),
-      );
-      void enterElement(node, from, options);
-    }
+    const before = new Set(committed.current.map(keyOf));
+    committed.current = merged;
+    latestKeys.current = currentKeys;
+    const options = transition ? { transition } : {};
     for (const element of merged) {
       const key = keyOf(element);
       const node = nodes.current.get(key);
-      if (leaving.current.has(key) && !exits.current.has(key)) {
-        exits.current.add(key);
-        const done = () => {
-          if (leaving.current.get(key) !== element) return;
-          leaving.current.delete(key);
-          exits.current.delete(key);
-          rendered.current = rendered.current.filter((entry) => keyOf(entry) !== key);
+      if (!currentKeys.has(key)) {
+        if (exiting.current.has(key)) continue;
+        const token = {};
+        exiting.current.set(key, token);
+        const finish = () => {
+          if (exiting.current.get(key) !== token || latestKeys.current.has(key)) return;
+          exiting.current.delete(key);
+          wrappers.current.delete(key);
+          committed.current = committed.current.filter((entry) => keyOf(entry) !== key);
           rerender();
         };
-        if (node) void exitElement(node, exit, options).then(done);
-        else done();
+        if (node) void exitElement(node, exit, options).then(finish, finish);
+        else finish();
+      } else if (exiting.current.has(key)) {
+        exiting.current.delete(key);
+        if (!isStyled(node)) continue;
+        const style = getComputedStyle(node);
+        const from = Object.fromEntries(
+          Object.keys(exit).map((name) => [name, style.getPropertyValue(name)]),
+        );
+        void enterElement(node, from, options);
       } else if (mounted.current && enter && !before.has(key) && isStyled(node)) {
         void enterElement(node, enter, options);
       }
@@ -96,18 +104,27 @@ export function Presence({ children, enter, exit, transition }: PresenceProps): 
     mounted.current = true;
   });
 
+  const refFor = (key: Key, own: Ref<Element> | undefined): Wrapper => {
+    const cached = wrappers.current.get(key);
+    if (cached && cached.own === own) return cached.wrapper;
+    const wrapper: Wrapper = (node) => {
+      if (!node) return undefined;
+      nodes.current.set(key, node);
+      const release = attach(own, node);
+      return () => {
+        if (nodes.current.get(key) === node) nodes.current.delete(key);
+        release();
+      };
+    };
+    wrappers.current.set(key, { own, wrapper });
+    return wrapper;
+  };
+
   return createElement(
     Fragment,
     null,
-    merged.map((element) => {
-      const key = keyOf(element);
-      const own = element.props.ref;
-      return cloneElement(element, {
-        ref: (node: Element | null) => {
-          if (node) nodes.current.set(key, node);
-          assign(own, node);
-        },
-      });
-    }),
+    merged.map((element) =>
+      cloneElement(element, { ref: refFor(keyOf(element), element.props.ref) }),
+    ),
   );
 }

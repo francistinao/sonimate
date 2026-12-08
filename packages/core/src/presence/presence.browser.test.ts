@@ -36,3 +36,33 @@ describe('presence', () => {
     expect(getComputedStyle(element).opacity).toBe('0.5');
   });
 });
+
+describe('enterElement hand-back', () => {
+  const tween = { transition: { type: 'tween', duration: 0.3 } } as const;
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  it('hands scale and opacity back to the stylesheet', async () => {
+    const element = card();
+    await enterElement(element, { opacity: 0, scale: 0.96 }, quick);
+    expect([element.style.opacity, element.style.scale]).toEqual(['', '']);
+  });
+
+  it('enters from a two-value translate', async () => {
+    const element = card();
+    await enterElement(element, { translate: '0px 8px' }, quick);
+    expect(element.style.translate).toBe('');
+  });
+
+  it('rises from where a running exit left it', async () => {
+    const element = card();
+    element.textContent = 'x';
+    void exitElement(element, { opacity: 0 }, tween);
+    await wait(150);
+    const from = Number(getComputedStyle(element).opacity);
+    const entering = enterElement(element, { opacity: from }, tween);
+    await wait(150);
+    expect(Number(getComputedStyle(element).opacity)).toBeGreaterThan(from + 0.1);
+    await entering;
+    expect(getComputedStyle(element).opacity).toBe('1');
+  });
+});

@@ -1,4 +1,4 @@
-import { animate } from '../animation/animate.ts';
+import { animate, releaseKeys } from '../animation/animate.ts';
 import type { AnimationOptions } from '../animation/types.ts';
 import { readStyle } from '../targets/dom-style.ts';
 import type { Keyframe } from '../targets/types.ts';
@@ -19,6 +19,7 @@ export async function enterElement(
   options?: AnimationOptions,
 ): Promise<void> {
   const keys = Object.keys(from);
+  releaseKeys(element, keys);
   for (const key of keys) element.style.removeProperty(key);
   const resting = Object.fromEntries(keys.map((key) => [key, readStyle(element, key)]));
   const keyframes = Object.fromEntries(
@@ -27,6 +28,8 @@ export async function enterElement(
   const controls = animate(element, keyframes, options);
   await controls.finished;
   for (const key of keys) {
-    if (readStyle(element, key) === resting[key]) element.style.removeProperty(key);
+    if (String(readStyle(element, key)) === String(resting[key])) {
+      element.style.removeProperty(key);
+    }
   }
 }

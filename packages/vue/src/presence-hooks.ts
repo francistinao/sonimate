@@ -26,7 +26,11 @@ export function presenceHooks(options: {
       void enterElement(element, options.enter, animation).then(done);
     },
     onLeave(element, done) {
-      void exitElement(element, options.exit, animation).then(done);
+      void exitElement(element, options.exit, animation).then(() => {
+        done();
+        if (!isStyled(element)) return;
+        for (const key of Object.keys(options.exit)) element.style.removeProperty(key);
+      });
     },
   };
 }

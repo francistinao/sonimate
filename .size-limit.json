@@ -4,5 +4,12 @@
     "path": "packages/core/dist/index.js",
     "limit": "25 KB",
     "brotli": true
+  },
+  {
+    "name": "@sonimate/core { animate, spring }",
+    "path": "packages/core/dist/index.js",
+    "import": "{ animate, spring }",
+    "limit": "6 KB",
+    "brotli": true
   }
 ]

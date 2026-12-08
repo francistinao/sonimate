@@ -409,7 +409,7 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
         },
       };
     },
-    play(cue, playOptions = {}) {
+    async play(cue, playOptions = {}) {
       const entry = palette().cues[cue];
       return start(
         { name: cue, strikes: entry.strikes, cacheKey: `${palette().name}/${cue}`, entry },
@@ -418,7 +418,12 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
     },
     playCue(id, strikes, playOptions = {}) {
       return start(
-        { name: id, strikes, cacheKey: `custom/${id}`, entry: customEntry },
+        {
+          name: id,
+          strikes,
+          cacheKey: `custom/${id}/${JSON.stringify(strikes)}`,
+          entry: customEntry,
+        },
         playOptions,
       );
     },

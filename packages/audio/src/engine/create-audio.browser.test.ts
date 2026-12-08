@@ -159,3 +159,23 @@ describe('custom cues', () => {
     expect(await audio.playCue('icon:check', [{ material: 'tick', atSeconds: 0 }])).toBeNull();
   });
 });
+
+describe('custom cue identity', () => {
+  it('renders new strikes when an id is reused with different strikes', async () => {
+    const context = offline();
+    const audio = createAudio({ context: () => context });
+    await audio.playCue('icon:reused', [{ material: 'tick', atSeconds: 0 }], { variant: 0 });
+    await audio.playCue('icon:reused', [{ material: 'tick', atSeconds: 0.3 }], { variant: 0 });
+    const channel = (await context.startRendering()).getChannelData(0);
+    expect(windowEnergy(channel, 0.3, 0.33)).toBeGreaterThan(1e-4);
+  });
+
+  it('reports an unknown palette cue as a rejection, not a throw', async () => {
+    const audio = createAudio({ context: offline });
+    let result: unknown = null;
+    expect(() => {
+      result = Reflect.apply(audio.play, audio, ['nope']);
+    }).not.toThrow();
+    await expect(Promise.resolve(result)).rejects.toThrow();
+  });
+});

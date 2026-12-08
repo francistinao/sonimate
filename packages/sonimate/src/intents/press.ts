@@ -1,16 +1,28 @@
+import type { Transition } from '@sonimate/core';
 import { prepareAudio, runMotion } from './run-motion.ts';
 import type { IntentControls, IntentOptions } from './types.ts';
 
+export interface PressOptions extends IntentOptions {
+  scale?: number;
+}
+
 const pressedScale = 0.97;
+const pressIn: Transition = { type: 'spring', duration: 0.15, bounce: 0 };
 const activationKeys = new Set(['Enter', ' ']);
 
-export function press(element: HTMLElement, options: IntentOptions = {}): IntentControls {
+export function press(element: HTMLElement, options: PressOptions = {}): IntentControls {
   prepareAudio(options);
   let pressed = false;
   const down = () => {
     if (pressed) return;
     pressed = true;
-    runMotion(element, { scale: pressedScale }, 'press', options, 'snappy');
+    runMotion(
+      element,
+      { scale: options.scale ?? pressedScale },
+      'press',
+      { ...options, transition: pressIn },
+      pressIn,
+    );
   };
   const lift = (cue: 'release' | null) => {
     if (!pressed) return;

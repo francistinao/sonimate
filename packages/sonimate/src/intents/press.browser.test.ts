@@ -24,7 +24,7 @@ describe('press', () => {
     const element = button();
     press(element, { transition: quick });
     pointer(element, 'pointerdown');
-    await sounds.settle(80);
+    await sounds.settle(250);
     expect(getComputedStyle(element).scale).toBe('0.97');
     expect(sounds.calls.map((call) => call.cue)).toEqual(['press']);
     expect(sounds.calls[0]?.element).toBe(element);
@@ -39,6 +39,35 @@ describe('press', () => {
     await sounds.settle(80);
     expect(getComputedStyle(element).scale).toMatch(/^(1|none)$/);
     expect(sounds.calls.map((call) => call.cue)).toEqual(['press', 'release']);
+  });
+
+  it('dips to the scale option', async () => {
+    const sounds = recordSounds();
+    const element = button();
+    press(element, { transition: quick, scale: 0.9 });
+    pointer(element, 'pointerdown');
+    await sounds.settle(250);
+    expect(getComputedStyle(element).scale).toBe('0.9');
+  });
+
+  it('presses in quickly even when the transition is slow', async () => {
+    const sounds = recordSounds();
+    const element = button();
+    press(element, { transition: { type: 'tween', duration: 5 } });
+    pointer(element, 'pointerdown');
+    await sounds.settle(250);
+    expect(Number(getComputedStyle(element).scale)).toBeCloseTo(0.97, 2);
+  });
+
+  it('springs back with the chosen transition', async () => {
+    const sounds = recordSounds();
+    const element = button();
+    press(element, { transition: { type: 'tween', duration: 5 } });
+    pointer(element, 'pointerdown');
+    await sounds.settle(250);
+    pointer(element, 'pointerup');
+    await sounds.settle(150);
+    expect(Number(getComputedStyle(element).scale)).toBeLessThan(0.98);
   });
 
   it('stays silent when the pointer leaves without a press', async () => {
@@ -67,7 +96,7 @@ describe('press', () => {
     const element = button();
     press(element, { transition: quick, sound: false });
     pointer(element, 'pointerdown');
-    await sounds.settle(80);
+    await sounds.settle(250);
     expect(getComputedStyle(element).scale).toBe('0.97');
     expect(sounds.calls).toEqual([]);
   });

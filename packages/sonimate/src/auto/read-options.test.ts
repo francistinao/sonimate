@@ -35,6 +35,11 @@ describe('readOptions', () => {
     ).toEqual({ axis: 'x', directions: ['left', 'right'], reveal: 72, threshold: 0.3 });
   });
 
+  it('reads the press scale', () => {
+    expect(readOptions({ sonimateScale: '0.92' })).toEqual({ scale: 0.92 });
+    expect(readOptions({ sonimateScale: 'deep' })).toEqual({});
+  });
+
   it('drops unknown directions and non-numeric sizes', () => {
     expect(
       readOptions({

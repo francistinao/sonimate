@@ -126,6 +126,19 @@ describe('viewTransition', () => {
     expect(axisOf(framesFor(spy, oldRoot).at(-1), 1)).toBeGreaterThan(0);
   });
 
+  it.each<PageStyle>(['push', 'pop', 'cover', 'reveal', 'zoom'])(
+    '%s keeps both pages opaque and unblended',
+    async (style) => {
+      recordSounds();
+      stubTransitions();
+      const spy = spyRootAnimations();
+      await viewTransition(() => {}, { style });
+      for (const frame of [...framesFor(spy, oldRoot), ...framesFor(spy, newRoot)]) {
+        expect(frame).toMatchObject({ opacity: 1, mixBlendMode: 'normal' });
+      }
+    },
+  );
+
   it('zoom clips the new root from the from element rect', async () => {
     recordSounds();
     stubTransitions();

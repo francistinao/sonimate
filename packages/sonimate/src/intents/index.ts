@@ -11,7 +11,7 @@ export { type EnterOptions, enter } from './enter.ts';
 export { error } from './error.ts';
 export { notify } from './notify.ts';
 export { open } from './open.ts';
-export { press } from './press.ts';
+export { type PressOptions, press } from './press.ts';
 export { type PullOptions, pull, type RefreshDetail } from './pull.ts';
 export { success } from './success.ts';
 export { type SwipeOptions, swipe } from './swipe.ts';

@@ -5,7 +5,7 @@ import { type EnterOptions, enter } from './enter.ts';
 import { error } from './error.ts';
 import { notify } from './notify.ts';
 import { open } from './open.ts';
-import { press } from './press.ts';
+import { type PressOptions, press } from './press.ts';
 import { type PullOptions, pull } from './pull.ts';
 import { success } from './success.ts';
 import { type SwipeOptions, swipe } from './swipe.ts';
@@ -29,7 +29,8 @@ export type IntentName =
 export type AnyIntentControls = IntentControls &
   Partial<Pick<PlayableControls, 'play'> & Pick<DisclosureControls, 'show' | 'hide'>>;
 
-export type AnyIntentOptions = ToggleOptions &
+export type AnyIntentOptions = PressOptions &
+  ToggleOptions &
   DragIntentOptions &
   EnterOptions &
   SwipeOptions &

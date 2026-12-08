@@ -28,8 +28,11 @@ const styleSounds: Readonly<Record<PageStyle, { cue: CueName; travel?: Travel }>
   reveal: { cue: 'swish' },
 };
 
+const solid = { opacity: 1, mixBlendMode: 'normal' } as const;
+const still: Frames = [solid, solid];
+
 const slide = (from: string, to: string, above = false): Frames =>
-  [from, to].map((translate) => ({ translate, opacity: 1, ...(above ? { zIndex: 1 } : {}) }));
+  [from, to].map((translate) => ({ translate, ...solid, ...(above ? { zIndex: 1 } : {}) }));
 
 function insetOf(element: Element | undefined): string {
   if (!element) return 'inset(50% 50% 50% 50%)';
@@ -46,14 +49,15 @@ function framesFor(style: PageStyle, inset: string): { old?: Frames; fresh?: Fra
     case 'pop':
       return { old: slide('0 0', '100% 0', true), fresh: slide('-30% 0', '0 0') };
     case 'cover':
-      return { fresh: slide('0 100%', '0 0') };
+      return { old: still, fresh: slide('0 100%', '0 0') };
     case 'reveal':
-      return { old: slide('0 0', '0 100%', true) };
+      return { old: slide('0 0', '0 100%', true), fresh: still };
     case 'zoom':
       return {
+        old: still,
         fresh: [
-          { clipPath: inset, opacity: 1 },
-          { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
+          { clipPath: inset, ...solid },
+          { clipPath: 'inset(0px 0px 0px 0px round 0px)', ...solid },
         ],
       };
     case 'crossfade':

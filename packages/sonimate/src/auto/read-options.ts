@@ -14,6 +14,7 @@ export interface AutoIntentOptions extends IntentOptions {
   directions?: readonly Travel[];
   reveal?: number;
   threshold?: number;
+  scale?: number;
 }
 
 const numberOf = (value: string | undefined) => {
@@ -32,6 +33,7 @@ export function readOptions(
     .flatMap((word) => travels.filter((travel) => travel === word));
   const reveal = numberOf(dataset.sonimateReveal);
   const threshold = numberOf(dataset.sonimateThreshold);
+  const scale = numberOf(dataset.sonimateScale);
   const effectName = dataset.sonimateEffect;
   return {
     ...(dataset.sonimateSound === 'false' ? { sound: false } : {}),
@@ -43,5 +45,6 @@ export function readOptions(
     ...(directions?.length ? { directions } : {}),
     ...(reveal === undefined ? {} : { reveal }),
     ...(threshold === undefined ? {} : { threshold }),
+    ...(scale === undefined ? {} : { scale }),
   };
 }

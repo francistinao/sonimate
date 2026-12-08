@@ -9,11 +9,14 @@ import { IconRow } from './components/icon-row.tsx';
 import { PopoverMenu } from './components/popover-menu.tsx';
 import { PressButton } from './components/press-button.tsx';
 import { PublishButton } from './components/publish-button.tsx';
+import { PullPanel } from './components/pull-panel.tsx';
 import { RouteSwitch } from './components/route-switch.tsx';
 import { SegmentedControl } from './components/segmented-control.tsx';
 import { Sheet } from './components/sheet.tsx';
 import { SnapSlider } from './components/snap-slider.tsx';
 import { StarRating } from './components/star-rating.tsx';
+import { SwipeDeleteRow } from './components/swipe-delete-row.tsx';
+import { SwipeList } from './components/swipe-list.tsx';
 import { TaskList } from './components/task-list.tsx';
 import { Toast } from './components/toast.tsx';
 import { ToggleSwitch } from './components/toggle-switch.tsx';
@@ -85,6 +88,15 @@ function Demos() {
       </Demo>
       <Demo title="Free drag">
         <FreeDrag />
+      </Demo>
+      <Demo title="Swipe">
+        <SwipeList />
+      </Demo>
+      <Demo title="Swipe to delete">
+        <SwipeDeleteRow />
+      </Demo>
+      <Demo title="Pull to refresh">
+        <PullPanel />
       </Demo>
       <Demo title="Sheet">
         <Sheet />

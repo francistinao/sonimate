@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { effectScenarios } from './effects.ts';
+import { gestureScenarios } from './gestures.ts';
 import { iconScenarios } from './icons.ts';
 import { listAndPageScenarios } from './lists-and-pages.ts';
 import { styleOf, voiceRecord, watchVoices } from './voices.ts';
@@ -209,3 +210,5 @@ test('the config panel lists every easing curve', async ({ page }) => {
   const ease = page.locator('select').filter({ has: page.locator('option[value="easeOutBack"]') });
   await expect(ease.locator('option')).toHaveCount(34);
 });
+
+gestureScenarios();

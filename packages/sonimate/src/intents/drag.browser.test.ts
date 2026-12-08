@@ -119,4 +119,14 @@ describe('drag intent', () => {
     expect(sounds.follows.at(-1)).toBe('level zero');
     pointer(element, 'pointerup', 90);
   });
+  it('plays stretch once when elastic overscroll passes 24 px', async () => {
+    const sounds = recordSounds();
+    const element = box();
+    drag(element, { axis: 'x', bounds: { left: 0, right: 0 }, momentum: false });
+    await swipe(element, [0, 60, 120, 0, 120]);
+    expect(sounds.heard().filter((cue) => cue === 'stretch')).toHaveLength(1);
+    await wait(900);
+    await swipe(element, [0, 60, 120]);
+    expect(sounds.heard().filter((cue) => cue === 'stretch')).toHaveLength(2);
+  });
 });

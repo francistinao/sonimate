@@ -4,6 +4,8 @@ import { toAudioTime } from '../scheduler/clock-map.ts';
 import { renderCue } from '../sources/cue.ts';
 import type { Material, MaterialName } from '../sources/materials.ts';
 import { seededRandom } from '../sources/random.ts';
+import { depthFromScale } from '../spatial/depth.ts';
+import { panFromRect } from '../spatial/stereo.ts';
 import { createBufferCache } from './buffer-cache.ts';
 import { isLiveContext } from './live-context.ts';
 import { preferAmbientSession } from './session.ts';
@@ -74,6 +76,17 @@ const smoothstep = (from: number, to: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return t * t * (3 - 2 * t);
 };
+
+function placementOf(element: Element | undefined): {
+  pan: number;
+  gain: number;
+  cutoffHz: number;
+} {
+  if (!element || typeof window === 'undefined') return { pan: 0, ...depthFromScale(1) };
+  const pan = panFromRect(element.getBoundingClientRect(), window.innerWidth);
+  const scale = Number.parseFloat(getComputedStyle(element).scale);
+  return { pan, ...depthFromScale(Number.isNaN(scale) ? 1 : scale) };
+}
 
 function waitForRunning(context: BaseAudioContext): Promise<boolean> {
   if (!isLiveContext(context) || context.state === 'running') return Promise.resolve(true);
@@ -272,12 +285,19 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       const source = context.createBufferSource();
       source.buffer = bufferFor(context, cue, variant);
       source.playbackRate.value = playOptions.pitch ?? 1;
+      const placement = placementOf(playOptions.element);
       const gain = context.createGain();
-      gain.gain.value = categoryGain * duck * 10 ** ((playOptions.gainDb ?? 0) / 20);
+      gain.gain.value =
+        categoryGain * duck * placement.gain * 10 ** ((playOptions.gainDb ?? 0) / 20);
+      const lowpass = context.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.Q.value = 0;
+      lowpass.frequency.value = Math.min(placement.cutoffHz, context.sampleRate / 2);
       const panner = context.createStereoPanner();
-      panner.pan.value = playOptions.pan ?? 0;
+      panner.pan.value = playOptions.pan ?? placement.pan;
       source.connect(gain);
-      gain.connect(panner);
+      gain.connect(lowpass);
+      lowpass.connect(panner);
       panner.connect(master);
       const startAudioTime = Math.max(context.currentTime, requestedAudioTime);
 

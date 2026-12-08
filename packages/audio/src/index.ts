@@ -32,3 +32,5 @@ export { seededRandom } from './sources/random.ts';
 export type { StrikeOptions } from './sources/render-strike.ts';
 export { renderStrike } from './sources/render-strike.ts';
 export { seedOf } from './sources/seed.ts';
+export { depthFromScale } from './spatial/depth.ts';
+export { panFromRect } from './spatial/stereo.ts';

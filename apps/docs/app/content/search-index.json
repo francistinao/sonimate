@@ -287,6 +287,42 @@
     ]
   },
   {
+    "slug": "gestures",
+    "group": "Custom animations",
+    "title": "Gestures",
+    "description": "Drag with sonimate/gesture and add your own reactions: a friction sound that follows speed and a drop on release.",
+    "headings": [
+      {
+        "id": "callbacks",
+        "text": "Callbacks"
+      },
+      {
+        "id": "sound-that-follows-a-finger",
+        "text": "Sound that follows a finger"
+      }
+    ]
+  },
+  {
+    "slug": "intents-and-motion",
+    "group": "Custom animations",
+    "title": "Intents + your motion",
+    "description": "Tune intents through options, keep only their sound with motion: false, and play any cue on its own.",
+    "headings": [
+      {
+        "id": "tuning-an-intent",
+        "text": "Tuning an intent"
+      },
+      {
+        "id": "keeping-only-the-sound",
+        "text": "Keeping only the sound"
+      },
+      {
+        "id": "sounds-on-their-own",
+        "text": "Sounds on their own"
+      }
+    ]
+  },
+  {
     "slug": "effects",
     "group": "Custom animations",
     "title": "Effects",

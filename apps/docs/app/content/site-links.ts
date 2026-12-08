@@ -30,6 +30,8 @@ export const footerColumns: readonly FooterColumn[] = [
       { label: 'Your own effects', to: '/docs/custom-effects' },
       { label: 'Sequences & stagger', to: '/docs/sequences' },
       { label: 'Scroll-linked', to: '/docs/scroll-linked' },
+      { label: 'Gestures', to: '/docs/gestures' },
+      { label: 'Intents + your motion', to: '/docs/intents-and-motion' },
       { label: 'Effects', to: '/docs/effects' },
       { label: 'Easings', to: '/docs/easings' },
       { label: 'Page transitions', to: '/docs/page-transitions' },

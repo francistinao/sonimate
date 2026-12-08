@@ -6,7 +6,9 @@ import { effectsDemo } from './effects.tsx';
 import { enterDemo } from './enter.tsx';
 import { feedbackDemo } from './feedback.tsx';
 import { focusDemo } from './focus.tsx';
+import { gesturesDemo } from './gestures.tsx';
 import { hoverDemo } from './hover.tsx';
+import { intentsAndMotionDemo } from './intents-and-motion.tsx';
 import { loadingDemo } from './loading.tsx';
 import { motionWithSoundDemo } from './motion-with-sound.tsx';
 import { notifyDemo } from './notify.tsx';
@@ -47,6 +49,8 @@ export const demos: readonly Demo[] = [
   customEffectDemo,
   sequencesDemo,
   scrollLinkedDemo,
+  gesturesDemo,
+  intentsAndMotionDemo,
 ];
 
 export function demoById(id: string): Demo | undefined {

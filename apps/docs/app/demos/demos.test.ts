@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { demoById, demos } from './index.ts';
 
-const scripted = ['motion-with-sound', 'custom-effects', 'sequences', 'scroll-linked'];
+const scripted = [
+  'motion-with-sound',
+  'custom-effects',
+  'sequences',
+  'scroll-linked',
+  'gestures',
+  'intents-and-motion',
+];
 
 function demo(id: string) {
   const found = demoById(id);
@@ -40,5 +47,18 @@ describe('demos', () => {
     expect(sequences.code({ ...sequences.initial, from: 'center' }).js).toContain(
       "{ from: 'center' }",
     );
+  });
+
+  it('keep the intent sound and hand motion to your code when motion is off', () => {
+    const mixed = demo('intents-and-motion');
+    expect(mixed.code(mixed.initial).react).not.toContain('motion: false');
+    expect(mixed.code({ ...mixed.initial, motion: false }).react).toContain('motion: false');
+    expect(mixed.code({ ...mixed.initial, motion: false }).react).toContain('animate(');
+  });
+
+  it('travel the sound only when a direction is chosen', () => {
+    const mixed = demo('intents-and-motion');
+    expect(mixed.code({ ...mixed.initial, travel: 'none' }).js).not.toContain('travel');
+    expect(mixed.code({ ...mixed.initial, travel: 'left' }).js).toContain("travel: 'left'");
   });
 });

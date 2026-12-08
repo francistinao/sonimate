@@ -6,10 +6,12 @@ import {
   ChartSpline,
   CircleCheck,
   Code,
+  Combine,
   Download,
   Focus,
   GalleryHorizontal,
   Gauge,
+  Grab,
   Hand,
   Hash,
   Layers,
@@ -34,6 +36,8 @@ import {
 import type { ComponentType } from 'react';
 import {
   CustomEffectsPage,
+  GesturesPage,
+  IntentsAndMotionPage,
   MotionWithSoundPage,
   ScrollLinkedPage,
   SequencesPage,
@@ -321,6 +325,26 @@ export const topicGroups: readonly TopicGroup[] = [
         tint: '#64d2ff',
         demoId: 'scroll-linked',
         Body: ScrollLinkedPage,
+      },
+      {
+        slug: 'gestures',
+        title: 'Gestures',
+        description:
+          'Drag with sonimate/gesture and add your own reactions: a friction sound that follows speed and a drop on release.',
+        icon: Grab,
+        tint: '#bf5af2',
+        demoId: 'gestures',
+        Body: GesturesPage,
+      },
+      {
+        slug: 'intents-and-motion',
+        title: 'Intents + your motion',
+        description:
+          'Tune intents through options, keep only their sound with motion: false, and play any cue on its own.',
+        icon: Combine,
+        tint: '#ff9f0a',
+        demoId: 'intents-and-motion',
+        Body: IntentsAndMotionPage,
       },
       {
         slug: 'effects',

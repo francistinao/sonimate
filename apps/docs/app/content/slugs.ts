@@ -26,6 +26,8 @@ export const docSlugs = [
   'custom-effects',
   'sequences',
   'scroll-linked',
+  'gestures',
+  'intents-and-motion',
   'effects',
   'easings',
   'page-transitions',

@@ -184,3 +184,69 @@ export function ScrollLinkedPage() {
     </Prose>
   );
 }
+
+export function GesturesPage() {
+  return (
+    <Prose>
+      <p>
+        <code>drag(element, options)</code> from <code>sonimate/gesture</code> gives you the drag
+        that the Drag intent is built on, with no sound of its own. Bounds, rubber-band edges,
+        momentum and snap points are options. The callbacks are where your reactions go.
+      </p>
+      <h2>Callbacks</h2>
+      <ul>
+        <li>
+          <code>onStart</code>, <code>onMove</code> and <code>onEnd</code> follow the pointer, with
+          the position and velocity.
+        </li>
+        <li>
+          <code>onSettle</code> runs when the momentum and any snap have finished.
+        </li>
+      </ul>
+      <h2>Sound that follows a finger</h2>
+      <p>
+        <code>
+          followLive('friction', {'{'} element {'}'})
+        </code>{' '}
+        starts a continuous sound and returns <code>set(level)</code> and <code>stop()</code>. Set
+        the level from the speed in <code>onMove</code>, stop it in <code>onEnd</code>, and play a
+        one-shot such as <code>drop</code> when it settles. The sound pans with the element.
+      </p>
+      <p>
+        For the ready-made version with detents and a drop, use the{' '}
+        <Link to="/docs/drag">Drag</Link> intent.
+      </p>
+    </Prose>
+  );
+}
+
+export function IntentsAndMotionPage() {
+  return (
+    <Prose>
+      <p>
+        Intents and your own animations mix freely. Tune an intent through its options, turn off its
+        motion when something else moves the element, and play any cue on its own.
+      </p>
+      <h2>Tuning an intent</h2>
+      <p>
+        Every intent takes a <code>transition</code>, and most take a few values of their own, such
+        as <code>scale</code> for Press. Drag the spring above to try one.
+      </p>
+      <h2>Keeping only the sound</h2>
+      <p>
+        <code>motion: false</code> keeps the intent's sound and timing and leaves the movement to
+        your code. Use it next to framer-motion, which also writes transforms: two libraries
+        animating the same property fight over it.
+      </p>
+      <h2>Sounds on their own</h2>
+      <p>
+        <code>
+          play(cue, {'{'} element, travel {'}'})
+        </code>{' '}
+        plays any cue from the element's position. <code>travel: 'left'</code> or{' '}
+        <code>'right'</code> pans it across, <code>'up'</code> brightens it and <code>'down'</code>{' '}
+        darkens it.
+      </p>
+    </Prose>
+  );
+}

@@ -2,6 +2,7 @@
 import { presenceHooks, useIntent, vSonimate } from '@sonimate/vue';
 import { configureAudio, play, viewTransition } from 'sonimate';
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { glyphs } from './glyphs.ts';
 
 const gallery = ref<HTMLElement | null>(null);
 const sheetElement = ref<HTMLDialogElement | null>(null);
@@ -85,6 +86,34 @@ function showToast() {
       <button v-sonimate="'press'" type="button" class="button" data-testid="press-button">
         Save changes
       </button>
+    </section>
+    <section>
+      <h2>Icons</h2>
+      <div class="icon-row">
+        <button
+          v-for="glyph in glyphs"
+          :key="glyph.label"
+          v-sonimate="{ intent: 'icon', choreography: glyph.choreography }"
+          type="button"
+          class="icon-button"
+          :aria-label="glyph.label"
+          :data-testid="`icon-${glyph.label}`"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <g v-for="(paths, part) in glyph.parts" :key="part" :data-part="part">
+              <path v-for="path in paths" :key="path" :d="path" />
+            </g>
+          </svg>
+        </button>
+      </div>
     </section>
     <section>
       <h2>Toggle</h2>

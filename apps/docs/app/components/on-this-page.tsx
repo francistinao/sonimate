@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router';
 import { headingId } from '../lib/heading-id.ts';
 
 interface Heading {
@@ -8,6 +9,7 @@ interface Heading {
 
 export function OnThisPage({ slug }: { slug: string }) {
   const [headings, setHeadings] = useState<Heading[]>([]);
+  const { hash } = useLocation();
   useEffect(() => {
     const found = Array.from(document.querySelectorAll<HTMLHeadingElement>('article h2'), (h2) => {
       const text = h2.textContent ?? '';
@@ -15,7 +17,8 @@ export function OnThisPage({ slug }: { slug: string }) {
       return { id: h2.id, text };
     });
     setHeadings(slug ? found : []);
-  }, [slug]);
+    if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+  }, [slug, hash]);
   if (headings.length < 2) return null;
   return (
     <nav aria-label="On this page" className="sticky top-20 text-[12.5px]">

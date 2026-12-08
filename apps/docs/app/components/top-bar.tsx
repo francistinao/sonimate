@@ -5,6 +5,7 @@ import { paletteNames, setPalette, usePalette } from '../lib/palette.ts';
 import { setMuted, useMuted } from '../lib/sound.ts';
 import { setTheme, useTheme } from '../lib/theme.ts';
 import { GitHubMark } from './github-mark.tsx';
+import { SearchDialog } from './search-dialog.tsx';
 
 const links = [
   { to: '/#try', label: 'Playground' },
@@ -50,6 +51,7 @@ export function TopBar({ onMenu }: { onMenu?(): void }) {
           ))}
         </div>
         <div className="ml-auto flex items-center gap-0.5">
+          <SearchDialog />
           <fieldset className="mr-1.5 hidden min-[400px]:flex rounded-[7px] bg-fill p-0.5 text-[12px]">
             <legend className="sr-only">Sound palette</legend>
             {paletteNames.map((name) => (

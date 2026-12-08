@@ -11,8 +11,8 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { CuePanel } from './cue-panel.tsx';
 import { MaterialPanel } from './material-panel.tsx';
-import { type LabState, loadSaved, save } from './saved-state.ts';
-import { materialsToSource, paletteToSource } from './to-source.ts';
+import { type LabState, labPalette, loadSaved, save } from './saved-state.ts';
+import { labToSource } from './to-source.ts';
 
 const travels = ['none', 'left', 'right', 'up', 'down'] as const;
 const palettes = [soft, crisp] as const;
@@ -51,7 +51,7 @@ export function App() {
   };
 
   useEffect(() => {
-    engine.configure({ materials: shown.materials, palette: shown.palette });
+    engine.configure({ materials: shown.materials, palette: labPalette(shown) });
   }, [engine, shown]);
 
   useEffect(() => engine.unlockOnFirstGesture(), [engine]);
@@ -76,7 +76,7 @@ export function App() {
   };
 
   const copy = () => {
-    const text = `${materialsToSource(working.materials)}\n${paletteToSource(working.palette)}`;
+    const text = labToSource(working);
     setSource(text);
     void navigator.clipboard?.writeText(text).catch(() => {});
   };

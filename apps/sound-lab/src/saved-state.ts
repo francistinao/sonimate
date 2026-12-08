@@ -18,9 +18,16 @@ const isLabState = (value: unknown): value is LabState =>
   typeof value.materials === 'object' &&
   typeof value.palette === 'object';
 
+export const labPalette = (state: LabState): Palette => ({
+  ...state.palette,
+  materials: state.materials,
+});
+
+const tableOf = (palette: Palette) => ({ ...materials, ...palette.materials });
+
 function withDefaults(saved: LabState, base: Palette): LabState {
   return {
-    materials: { ...materials, ...saved.materials },
+    materials: { ...tableOf(base), ...saved.materials },
     palette: {
       ...base,
       ...saved.palette,
@@ -31,7 +38,7 @@ function withDefaults(saved: LabState, base: Palette): LabState {
 }
 
 export function loadSaved(base: Palette = soft): LabState {
-  const fallback = { materials, palette: base };
+  const fallback = { materials: tableOf(base), palette: base };
   const raw = localStorage.getItem(keyFor(base));
   if (raw === null) return fallback;
   try {

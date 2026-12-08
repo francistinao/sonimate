@@ -8,6 +8,7 @@ import { depthFromScale } from '../spatial/depth.ts';
 import { panFromRect } from '../spatial/stereo.ts';
 import { createBufferCache } from './buffer-cache.ts';
 import { isLiveContext } from './live-context.ts';
+import { paletteMaterials } from './palette-materials.ts';
 import { preferAmbientSession } from './session.ts';
 import { onFirstGesture } from './unlock.ts';
 import { createVoicePool } from './voice-pool.ts';
@@ -216,7 +217,7 @@ export function createAudio(options: AudioOptions = {}): AudioEngine {
       id: sound.name,
       variant,
       sampleRate: context.sampleRate,
-      ...(settings.materials ? { materials: settings.materials } : {}),
+      materials: paletteMaterials(palette(), settings.materials),
     });
     const buffer = context.createBuffer(1, Math.max(1, samples.length), context.sampleRate);
     buffer.copyToChannel(samples, 0);

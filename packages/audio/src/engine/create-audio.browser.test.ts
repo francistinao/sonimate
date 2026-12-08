@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cueNames } from '../palette/cue-names.ts';
 import { soft } from '../palette/soft.ts';
 import type { CueName, Palette, PaletteCue } from '../palette/types.ts';
+import { materials } from '../sources/materials.ts';
 import { createAudio } from './create-audio.ts';
 
 const offline = () => new OfflineAudioContext(2, 48000, 48000);
@@ -24,6 +25,23 @@ const windowEnergy = (samples: Float32Array, fromSeconds: number, toSeconds: num
     .reduce((sum, x) => sum + x * x, 0);
 
 describe('audio engine', () => {
+  it('renders with the palette material overrides', async () => {
+    const tail = async (palette: Palette) => {
+      const context = new OfflineAudioContext(1, 48000, 48000);
+      await createAudio({ context: () => context, palette }).play('tick');
+      const samples = (await context.startRendering()).getChannelData(0);
+      return samples.findLastIndex((sample) => Math.abs(sample) > 1e-4);
+    };
+    const tick = soft.cues.tick.strikes[0];
+    const material = tick && 'material' in tick ? tick.material : 'tick';
+    const short: Palette = {
+      ...soft,
+      name: 'short',
+      materials: { [material]: { ...materials[material], tailSeconds: 0.02 } },
+    };
+    expect(await tail(short)).toBeLessThan(await tail(soft));
+  });
+
   it('skips sounds while the context is not running and never plays them later', async () => {
     const context = new AudioContext();
     const suspended = context.suspend();

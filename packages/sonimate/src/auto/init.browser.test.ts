@@ -98,4 +98,18 @@ describe('init', () => {
     await sounds.settle(20);
     expect(sounds.calls).toEqual([]);
   });
+
+  it('runs named effects from data attributes and ignores unknown names', async () => {
+    const sounds = recordSounds();
+    const known = node(
+      '<div data-sonimate="effect" data-sonimate-effect="nudge" data-sonimate-trigger="hover"></div>',
+    );
+    const unknown = node('<div data-sonimate="effect" data-sonimate-effect="explode"></div>');
+    document.body.append(known, unknown);
+    stop = init({ audio: false });
+    known.dispatchEvent(new PointerEvent('pointerenter'));
+    unknown.click();
+    await sounds.settle(30);
+    expect(cues(sounds.calls)).toEqual(['tap']);
+  });
 });

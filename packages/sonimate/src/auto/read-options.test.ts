@@ -15,4 +15,12 @@ describe('readOptions', () => {
   it('ignores unknown values', () => {
     expect(readOptions({ sonimateSound: 'no', sonimateTransition: 'wobbly' })).toEqual({});
   });
+
+  it('reads the effect name and trigger', () => {
+    expect(readOptions({ sonimateEffect: 'pulse', sonimateTrigger: 'hover' })).toEqual({
+      effectName: 'pulse',
+      trigger: 'hover',
+    });
+    expect(readOptions({ sonimateTrigger: 'sometimes' })).toEqual({});
+  });
 });

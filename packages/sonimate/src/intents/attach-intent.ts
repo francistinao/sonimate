@@ -1,5 +1,6 @@
 import { type IconOptions, icon } from '../icons/icon.ts';
 import { type DragIntentOptions, drag } from './drag.ts';
+import { type EffectIntentOptions, type EffectTrigger, effectIntent } from './effect.ts';
 import { type EnterOptions, enter } from './enter.ts';
 import { error } from './error.ts';
 import { notify } from './notify.ts';
@@ -18,7 +19,8 @@ export type IntentName =
   | 'error'
   | 'drag'
   | 'enter'
-  | 'icon';
+  | 'icon'
+  | 'effect';
 
 export type AnyIntentControls = IntentControls &
   Partial<Pick<PlayableControls, 'play'> & Pick<DisclosureControls, 'show' | 'hide'>>;
@@ -26,18 +28,32 @@ export type AnyIntentControls = IntentControls &
 export type AnyIntentOptions = ToggleOptions &
   DragIntentOptions &
   EnterOptions &
-  Partial<Pick<IconOptions, 'choreography' | 'trigger'>>;
+  Omit<EffectIntentOptions, 'trigger'> &
+  Partial<Pick<IconOptions, 'choreography'>> & { trigger?: EffectTrigger };
 
 const inert: IntentControls = { dispose() {} };
 
 const iconIntent = (element: HTMLElement, options: AnyIntentOptions = {}): AnyIntentControls => {
-  const { choreography } = options;
-  return choreography ? icon(element, { ...options, choreography }) : inert;
+  const { choreography, trigger } = options;
+  if (!choreography) return inert;
+  const iconTrigger = trigger === 'click' || trigger === 'hover' ? trigger : 'manual';
+  return icon(element, { ...options, choreography, trigger: trigger ? iconTrigger : 'click' });
 };
 
 const intents: Readonly<
   Record<IntentName, (element: HTMLElement, options?: AnyIntentOptions) => AnyIntentControls>
-> = { press, toggle, open, notify, success, error, drag, enter, icon: iconIntent };
+> = {
+  press,
+  toggle,
+  open,
+  notify,
+  success,
+  error,
+  drag,
+  enter,
+  icon: iconIntent,
+  effect: effectIntent,
+};
 
 export const isIntentName = (value: unknown): value is IntentName =>
   typeof value === 'string' && Object.hasOwn(intents, value);

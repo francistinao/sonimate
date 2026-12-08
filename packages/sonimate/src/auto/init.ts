@@ -1,4 +1,5 @@
 import { type AudioOptions, configureAudio } from '@sonimate/audio';
+import { type EffectName, effects } from '../effects/effect-table.ts';
 import {
   type AnyIntentControls,
   attachIntent,
@@ -20,6 +21,9 @@ interface Binding {
 
 const selector = '[data-sonimate]';
 
+const isEffectName = (name: string | undefined): name is EffectName =>
+  name !== undefined && Object.hasOwn(effects, name);
+
 export function init(options: AutoOptions = {}): () => void {
   if (options.audio !== false) configureAudio(options.audio ?? {});
   const root = options.root ?? document;
@@ -38,7 +42,12 @@ export function init(options: AutoOptions = {}): () => void {
     if (bound.get(element)?.name === name) return;
     unbind(element);
     if (!isIntentName(name)) return;
-    const controls = attachIntent(name, element, readOptions(element.dataset));
+    const { effectName, ...read } = readOptions(element.dataset);
+    const controls = attachIntent(
+      name,
+      element,
+      isEffectName(effectName) ? { ...read, effect: effects[effectName] } : read,
+    );
     const listening = new AbortController();
     if (element.dataset.sonimateOn === 'click') {
       element.addEventListener('click', () => void (controls.play ?? controls.show)?.(), {
